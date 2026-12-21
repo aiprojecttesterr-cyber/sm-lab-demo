@@ -1,0 +1,609 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SM LAB — Modular Factory</title><style>
+
+:root{--bg:#f3f5f8;--paper:#fff;--ink:#14233a;--muted:#64748b;--line:#e0e6ee;--nav:#17283d;--accent:#116b65;--accent-weak:#ddf3eb;--blue:#2864b5;--amber:#aa6418;--red:#b43a3a;--radius:13px;--shadow:0 2px 8px #1f355409;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:14px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}h1,h2,h3,p{margin:0}h1{font-size:26px;line-height:1.3}h2{font-size:18px}h3{font-size:15px}small,.muted{color:var(--muted)}.shell{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;overflow:auto;background:var(--nav);color:#fff;padding:24px 16px;display:flex;flex-direction:column}.brand{display:flex;gap:11px;align-items:center;padding:0 6px 28px}.brand strong{font-size:21px;letter-spacing:.09em}.brand small{display:block;color:#9db5c9;font-size:10px;letter-spacing:.09em;margin-top:3px}.mark{width:42px;height:42px;border-radius:12px;background:#9ae1ca;color:#143a35;font-size:18px;font-weight:800;display:grid;place-items:center}.nav-title{font-size:11px;color:#a7b8cb;padding:0 8px 9px}.nav-item{width:100%;text-align:left;border:0;color:#d7e1ed;background:none;padding:11px 10px;border-radius:8px;display:flex;align-items:center;gap:10px;margin:2px 0}.nav-item .sym{display:grid;place-items:center;width:24px;height:24px;font-weight:bold;font-size:16px}.nav-item:hover{background:#233d55}.nav-item.active{background:#2b514e;color:#d5fff0;font-weight:650}.sidebar-bottom{margin-top:auto;padding:22px 8px 0;font-size:12px;color:#ceeadd;line-height:1.7}.sidebar-bottom small{display:block;color:#91a8bd}.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#62d7a8}.top{background:#fff;padding:20px 30px;display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line)}.top small{display:block;font-size:11px;letter-spacing:.025em;margin-bottom:5px}.toptools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.avatar{width:38px;height:38px;border-radius:50%;border:0;color:#fff;background:var(--nav);font-size:12px;font-weight:800}.mobile-nav{display:none}.content{max-width:1600px;margin:auto;padding:24px 30px}.hero{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:24px;background:linear-gradient(130deg,#153b40,#155e59);color:#fff;border-radius:var(--radius);margin-bottom:20px}.hero h2{font-size:25px;margin:5px 0 9px}.hero p{color:#d0e8e2;max-width:590px;line-height:1.7}.eyebrow{font-size:12px;color:#aee6d4;letter-spacing:.08em}.hero-actions{display:flex;gap:8px;flex-wrap:wrap;min-width:155px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:8px;background:var(--accent);padding:10px 15px;font-weight:650;color:#fff;white-space:nowrap;min-height:40px}.btn:hover{filter:brightness(.96)}.btn.secondary{background:#fff;border-color:#ced7e3;color:var(--ink)}.btn.light{background:#d5f5e8;color:#13564d}.btn.danger{background:#fff;color:var(--red);border-color:#f2c9c9}.btn.tiny{padding:5px 9px;min-height:30px;font-size:12px}.pill{font-size:11px;font-weight:650;border-radius:999px;background:#edf1f5;color:#536579;padding:6px 9px;white-space:nowrap;display:inline-block}.pill.ok{background:#e0f4e9;color:#19704c}.pill.warn{background:#fff2d8;color:#926017}.pill.bad{background:#fbe8e8;color:#a33838}.pill.blue{background:#e5eefb;color:#215aab}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}.kpi,.panel{border:1px solid var(--line);border-radius:var(--radius);background:#fff;box-shadow:var(--shadow)}.kpi{padding:18px}.kpi span{color:var(--muted);font-size:13px}.kpi strong{font-size:32px;display:block;font-weight:750;line-height:1.3;margin:6px 0 3px}.kpi small{display:block}.panel{padding:18px;margin-bottom:16px}.panel-head,.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}.section-head p{color:var(--muted);margin-top:5px}.columns{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.stack{display:flex;flex-direction:column;gap:10px}.bar{height:8px;width:100%;background:#e9edf2;overflow:hidden;border-radius:999px}.bar span{display:block;height:100%;background:#2c9c87;border-radius:999px}.dept-row{display:grid;grid-template-columns:80px 1fr 32px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eff2f6}.dept-row:last-child{border:0}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}th{background:#f7f9fb;color:#62748b;font-size:12px;font-weight:650}td,th{padding:12px 13px;border-bottom:1px solid #e9edf2}td{font-size:13px}tr:last-child td{border:0}.strong{font-weight:700}.empty{padding:26px;text-align:center;color:var(--muted);border:1px dashed #d5dfe9;border-radius:9px}.filters{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 14px}.input,select,textarea,input[type=date],input[type=number],input[type=email],input[type=password],input[type=text]{min-height:40px;background:white;border:1px solid #cdd7e2;color:var(--ink);padding:9px 10px;border-radius:8px;max-width:100%;font-size:14px}textarea{min-height:75px;resize:vertical}label.field{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:#42536a}.field input,.field select,.field textarea{width:100%}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-grid .wide{grid-column:1/-1}.actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}.board{display:grid;grid-template-columns:repeat(7,minmax(190px,1fr));gap:10px;overflow-x:auto;padding-bottom:10px}.lane{border:1px solid var(--line);background:#edf1f5;border-radius:10px;min-height:360px;padding:10px}.lane h3{font-size:13px;margin-bottom:4px}.lane .count{font-size:11px;color:var(--muted);margin-bottom:10px}.lane.over{background:#dcefe7;border-color:#75afa2}.job-card{background:#fff;border:1px solid #dce4ed;border-radius:9px;padding:11px;margin-bottom:9px;border-left:3px solid #458b92;cursor:grab}.job-card.urgent{border-left-color:#ce7345}.job-card h3{font-size:13px;margin:7px 0;line-height:1.4}.job-card small{display:block;margin-top:4px}.job-card .row{margin-top:9px;justify-content:space-between}.job-card .btn{white-space:normal}.timeline{display:grid;grid-template-columns:1fr auto;gap:12px;padding:11px 0;border-bottom:1px solid #eef2f5}.timeline:last-child{border:0}.notice{padding:12px 14px;background:#edf5ff;color:#245486;border:1px solid #d1e6fa;border-radius:8px;margin-bottom:14px;line-height:1.6}.notice.warn{background:#fff7e7;color:#895c18;border-color:#fbe0ad}.scan-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.camera{min-height:185px;background:#15283a;border-radius:10px;position:relative;display:grid;place-items:center;color:#aebdcd;text-align:center;overflow:hidden}.camera video{width:100%;display:block}.camera .reticle{position:absolute;inset:22% 13%;border:2px solid #9ee5cd;border-radius:9px;pointer-events:none}.scan-entry{display:flex;gap:8px;align-items:end;margin-bottom:12px}.scan-entry label{flex:1}.scan-record{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}.scan-record div{border:1px solid var(--line);padding:10px;border-radius:8px}.scan-record small{display:block;margin-bottom:4px}.samplebars{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.samplebar{border:1px solid var(--line);background:#fff;padding:8px;border-radius:8px;color:var(--ink);text-align:center;overflow:hidden}.samplebar svg{width:100%;height:45px;display:block}.samplebar small{font-size:11px;display:block;margin-top:3px}.task-cards,.module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.module{border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px;text-align:left;color:var(--ink);box-shadow:var(--shadow)}.module:hover{border-color:#7fbbb3}.module strong{display:block;margin:5px 0}.module small{display:block;line-height:1.5}.photo-box{border:1px dashed #c5d1df;min-height:210px;background:#f7f9fb;display:grid;place-items:center;border-radius:9px;text-align:center;padding:12px}.photo-box img{max-width:100%;max-height:300px;object-fit:contain}.part-sample{height:95px;background:#edf0f3;display:grid;place-items:center;border-radius:7px;overflow:hidden}.part-sample canvas{width:95px;height:95px}.auth{max-width:620px;margin:auto}dialog{border:0;border-radius:14px;box-shadow:0 22px 80px #11233b50;padding:0;width:min(620px,calc(100% - 24px));max-height:90vh;color:var(--ink)}dialog::backdrop{background:#0e203b66}.dialog-head{padding:18px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}#modalBody{padding:20px}.icon-btn{background:#edf1f6;border:0;border-radius:8px;width:32px;height:32px;font-size:23px;color:#52627a}#toast{position:fixed;right:20px;bottom:20px;max-width:min(400px,calc(100% - 40px));background:#18394a;color:#fff;border-radius:9px;padding:14px 18px;box-shadow:0 8px 24px #17284033;z-index:10;display:none}#toast.error{background:#a33b3b}footer{color:#8594a7;font-size:11px;padding:0 30px 20px}a{color:#176caa}@media(max-width:1050px){.shell{grid-template-columns:185px minmax(0,1fr)}.sidebar{padding:18px 10px}.content,.top{padding:18px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.columns,.scan-grid{grid-template-columns:1fr}.grid3,.task-cards,.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:720px){.shell{display:block}.sidebar{display:none}.top{padding:14px 12px;align-items:flex-start}h1{font-size:20px}.toptools{gap:4px}.toptools .pill{display:none}.toptools .btn{padding:8px;min-height:34px;font-size:12px}.avatar{width:34px;height:34px}.mobile-nav{background:var(--nav);display:flex;overflow:auto;white-space:nowrap;padding:6px 8px;gap:5px;position:sticky;top:0;z-index:5}.mobile-nav .nav-item{width:auto;white-space:nowrap;font-size:12px;padding:6px 9px;gap:3px}.mobile-nav .sym{font-size:12px;width:18px;height:18px}.content{padding:14px 10px}.hero{padding:16px;align-items:flex-start;flex-direction:column}.hero h2{font-size:21px}.hero-actions{width:100%}.kpi{padding:13px}.kpi strong{font-size:27px}.kpis{gap:8px}.panel{padding:13px}.grid2,.grid3,.task-cards,.module-grid{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.samplebars{grid-template-columns:1fr 1fr}.board{grid-template-columns:repeat(7,210px)}.scan-record{grid-template-columns:1fr 1fr}footer{padding:0 12px 20px}.section-head{align-items:flex-start}.tablewrap table{min-width:550px}.filters .input{width:100%}}@media(max-width:370px){.grid2,.grid3,.task-cards,.module-grid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.top h1{font-size:17px}}@media print{.sidebar,.toptools,.mobile-nav,.btn,footer,#toast{display:none!important}.shell{display:block}.content{padding:0}.panel{break-inside:avoid;box-shadow:none;border:1px solid #ddd}.board{grid-template-columns:repeat(7,minmax(0,1fr));overflow:visible}.lane{min-height:auto;padding:4px}.job-card{font-size:9px;padding:4px}body{background:#fff}.hero{background:#fff;color:#111}.hero p,.eyebrow{color:#555}} 
+
+.work-filters{align-items:end}
+.work-filters label:has(input[type=search]){flex:1 1 18rem;min-width:0}
+.work-filters input[type=search]{min-height:40px;border:1px solid #cdd7e2;border-radius:8px;padding:8px 10px}
+.work-list-meta{justify-content:space-between;margin:0 0 12px}
+.work-table td:first-child,.documents-last td:last-child{white-space:normal}
+.work-table td:first-child{min-width:10rem}
+.documents-last td:last-child{min-width:12rem}
+.work-documents{display:grid;gap:4px;font-size:12px}
+.work-document{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;overflow-wrap:anywhere}
+.work-document .pill{padding:3px 6px}
+.job-card .work-documents{margin-top:8px}
+.board{grid-template-columns:repeat(8,minmax(190px,1fr))}
+@media print{
+  .filters,.print-controls{display:none!important}
+  .print-no-documents .work-documents,
+  .print-no-documents .documents-last th:last-child,
+  .print-no-documents .documents-last td:last-child{display:none!important}
+  .content .panel{break-inside:auto}
+  .tablewrap{overflow:visible}
+  .content .tablewrap table{width:100%;min-width:0;white-space:normal}
+  .content .tablewrap :is(td,th){min-width:0;white-space:normal;overflow-wrap:anywhere;padding:4px;font-size:10px}
+  .content tr{break-inside:avoid}
+  .board{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .board .lane{min-width:0;overflow-wrap:anywhere}
+}
+
+.work-status{display:grid;justify-items:start;gap:3px}.work-status .bar{width:7rem;height:4px}
+@media print{.work-status .bar{max-width:100%}}
+[hidden]{display:none!important}
+
+/* V0.3 group navigation and module workspace; original form/table styles remain. */
+.sidebar{padding-top:18px}.brand{padding-bottom:20px}.nav-title{display:none}.nav-group{margin:0 0 15px}.nav-group h2{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#a3bbcf;font-weight:700;padding:4px 10px}.nav-group .nav-item{padding:7px 8px;min-height:36px;font-size:12px;line-height:1.25}.nav-group .nav-item .sym{flex:0 0 20px;height:20px}.sidebar-bottom{padding-top:10px}
+.stage-grid{display:grid;grid-template-columns:repeat(9,minmax(65px,1fr));gap:8px}.stage{border:1px solid var(--line);background:#f7f9fb;border-radius:9px;padding:10px 8px;display:flex;flex-direction:column;gap:7px;text-align:left;color:var(--ink);min-width:0}.stage span{font-size:12px;color:var(--muted)}.stage b{font-size:24px}.stage i{height:4px;display:block;background:linear-gradient(90deg,var(--accent) var(--fill),#e2e8f0 var(--fill));border-radius:4px}
+.module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.module-tile{display:grid;grid-template-columns:33px minmax(0,1fr) 12px;align-items:center;gap:11px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:13px 12px;color:var(--ink);min-height:78px}.module-tile:hover,.stage:hover{border-color:var(--accent);background:#f1f9f7}.module-tile b{display:block;font-size:14px;font-weight:700;overflow-wrap:anywhere}.module-tile small{display:block;color:var(--muted);font-size:11px;margin-top:5px;line-height:1.35;overflow-wrap:anywhere}.mod-icon{background:#e3f2ef;color:var(--accent);width:33px;height:33px;display:grid;place-items:center;border-radius:8px;font-size:19px}.tile-arrow{color:#70859a;font-size:21px}.capacity-inputs{margin:16px 0}.flow-line{display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:var(--ink)}.flow-line b{background:#ecf3f8;border:1px solid var(--line);border-radius:7px;padding:10px;font-size:12px}.section-gap{margin-top:14px}.contract-list{padding-left:22px;display:grid;gap:9px;color:var(--ink)}.module-select{display:flex;align-items:center;gap:8px;color:#e3eaf0;min-width:0;flex:1;font-size:12px}.module-select select{width:100%;min-width:0;background:#fff;border:0;border-radius:6px;padding:8px;font-size:14px;color:var(--ink)}.mobile-scan{flex:0 0 auto!important;background:#2b514e!important}.panel-head .btn+.btn{margin-left:5px}
+@media(max-width:1050px){.stage-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.mobile-nav{align-items:center;overflow:visible;min-height:45px}.stage-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.stage b{font-size:20px}.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.module-tile{grid-template-columns:25px minmax(0,1fr);padding:10px;gap:7px;min-height:88px}.mod-icon{width:25px;height:25px;font-size:15px}.tile-arrow{display:none}.module-tile b{font-size:12px}.module-tile small{font-size:10px}.panel-head .btn{white-space:normal}.top h1{overflow-wrap:anywhere}.top>div:first-child{min-width:0}}
+@media(max-width:370px){.module-grid{grid-template-columns:1fr}.stage-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.station-nav-title{font-size:10px;color:#a3bbcf;text-transform:uppercase;letter-spacing:.10em;font-weight:700;padding:12px 10px 4px}.stage-grid .stage{max-width:100%}
+
+</style></head><body><div class="shell"><aside class="sidebar"><div class="brand"><div class="mark">SM</div><div><strong>SM LAB</strong><small>SM NEXUS LAB</small></div></div><div class="nav-title">พื้นที่ทดลอง</div><nav id="nav"></nav><div class="sidebar-bottom"><span class="dot"></span> ข้อมูลสมมติบน Cloud เท่านั้น <small>V0.4 · ไม่เชื่อม Drive Y</small></div></aside><main><header class="top"><div><small id="crumb">SM LAB / ภาพรวมโรงงาน</small><h1 id="pageTitle">ภาพรวมโรงงาน</h1></div><div class="toptools"><span id="connection" class="pill">ต้องเข้าสู่ระบบออนไลน์</span><button class="btn secondary" id="syncBtn">↻ อัปเดต</button><button class="avatar" data-nav="settings" aria-label="บัญชีและการตั้งค่า">SM</button></div></header><nav class="mobile-nav" id="mobileNav"></nav><div class="content" id="content"></div><footer>SM LAB V0.4 · ออนไลน์ผ่าน Supabase / ข้อมูลสมมติเท่านั้น</footer></main></div><dialog id="modal"><div class="dialog-head"><h2 id="modalTitle"></h2><button class="icon-btn" id="closeModal" aria-label="ปิด">×</button></div><div id="modalBody"></div></dialog><div id="toast" role="status" aria-live="polite"></div><script>
+// ===== core/barcode.js =====
+(function(global){
+"use strict";
+const PATTERNS="212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112".split(" ").map(p=>p.split("").map(Number));
+function encode(value){const str=String(value);if(!/^[ -~]+$/.test(str))throw Error("Code 128 B ASCII required");const vals=[104,...Array.from(str,c=>c.charCodeAt(0)-32)];let sum=vals[0];for(let i=1;i<vals.length;i++)sum+=i*vals[i];vals.push(sum%103,106);return vals.flatMap(v=>PATTERNS[v]);}
+function toSVG(value){const runs=encode(value);const width=runs.reduce((a,b)=>a+b,0)+20;let x=10,rects="";for(let i=0;i<runs.length;i++){const w=runs[i];if(i%2===0)rects+='<rect x="'+x+'" y="0" width="'+w+'" height="44"/>';x+=w;}return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Barcode" viewBox="0 0 '+width+' 44" preserveAspectRatio="none" shape-rendering="crispEdges"><rect width="'+width+'" height="44" fill="white"/>'+rects+'</svg>';}
+function fit(runs,pos,pattern){if(pos+pattern.length>runs.length)return Infinity;let total=0,unit=pattern.reduce((a,b)=>a+b,0);for(let j=0;j<pattern.length;j++)total+=runs[pos+j];const m=total/unit;if(m<.7)return Infinity;let err=0;for(let j=0;j<pattern.length;j++){const d=Math.abs(runs[pos+j]/m-pattern[j]);if(d>1.35)return Infinity;err+=d;}return err/unit;}
+function best(runs,pos,lo,hi){let val=-1,error=Infinity;for(let c=lo;c<=hi;c++){let e=fit(runs,pos,PATTERNS[c]);if(e<error){error=e;val=c;}}return error<=.20?val:-1;}
+function decoded(vals){if(vals.length<3)return null;const checksum=vals[vals.length-1];let sum=vals[0];for(let j=1;j<vals.length-1;j++)sum+=j*vals[j];if(sum%103!==checksum)return null;let set=vals[0]===103?"A":vals[0]===104?"B":"C",s="",shift=false;for(let j=1;j<vals.length-1;j++){const n=vals[j];if(set==="C"){if(n<=99)s+=String(n).padStart(2,"0");else if(n===100)set="B";else if(n===101)set="A";else if(n!==102)return null;continue;}if(n===99){set="C";continue;}if(n===100&&set==="A"){set="B";continue;}if(n===101&&set==="B"){set="A";continue;}if(n===98){shift=true;continue;}if(n>=96){if(n===102)continue;return null;}const mode=shift?(set==="A"?"B":"A"):set;shift=false;const char=mode==="A"&&n>=64?n-64:n+32;if(char<32||char>126)return null;s+=String.fromCharCode(char);}return s||null;}
+function decodeRuns(runs,dark){for(let start=0;start+18<runs.length;start++){if((start%2===0)!==dark)continue;const code=best(runs,start,103,105);if(code<0)continue;let vals=[code],p=start+6;for(let k=0;k<80&&p+6<=runs.length;k++){if(vals.length>=3&&fit(runs,p,PATTERNS[106])<=.18){const t=decoded(vals);if(t)return t;}const n=best(runs,p,0,102);if(n<0)break;vals.push(n);p+=6;}}return null;}
+function fromLine(line){let lo=255,hi=0;for(const v of line){if(v<lo)lo=v;if(v>hi)hi=v;}if(hi-lo<65)return null;const cutoff=(hi+lo)/2;let state=line[0]<cutoff,firstDark=state,num=1,runs=[];for(let k=1;k<line.length;k++){const d=line[k]<cutoff;if(d===state){num++;}else{runs.push(num);num=1;state=d;}}runs.push(num);if(runs.length<19)return null;return decodeRuns(runs,firstDark);}
+function decodeFrame(image){const w=image.width,h=image.height,d=image.data;for(const frac of [.5,.4,.6,.3,.7,.2,.8]){const y=Math.min(h-1,Math.floor(h*frac));const a=new Uint8Array(w);for(let x=0;x<w;x++){const i=(y*w+x)*4;a[x]=Math.round((d[i]*77+d[i+1]*150+d[i+2]*29)/256);}const r=fromLine(a)||fromLine(a.reverse());if(r)return r;}return null;}
+global.Code128={encode,decodeRuns,decodeFrame,toSVG};if(typeof module!=="undefined")module.exports=global.Code128;
+})(typeof window==="undefined"?globalThis:window);
+
+
+// ===== core/state.js =====
+
+"use strict";
+const SB_URL="https://hriwwbwuxrhxotklyyxo.supabase.co", SB_KEY="sb_publishable_mWiseGMNkijpXL5KUpaQQQ_ZMbnEckz", V="0.4";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], el=(id)=>document.getElementById(id);
+const h=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])), num=v=>Number(v)||0, fmt=v=>num(v).toLocaleString('th-TH'), uid=()=>crypto.randomUUID(), stamp=()=>new Date().toISOString();
+const dateKey=(date=new Date())=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(date), addDays=(s,n)=>{const d=new Date(s+'T12:00:00+07:00');d.setDate(d.getDate()+n);return dateKey(d)}, today=()=>dateKey(), monday=s=>addDays(s,-((new Date(s+'T12:00:00+07:00').getDay()+6)%7));
+const shortDate=s=>s?new Date(s+'T12:00:00+07:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',timeZone:'Asia/Bangkok'}):'—', time=s=>s?new Date(s).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+const departments=['PMIX','ตัด','พับ','เชื่อม','เจียร','QC','แพ็ค'];
+const procs=[[10,'POS','ใบสั่งผลิต','รอผลิต',0],[20,'PMIXS','เริ่มมิกซ์','PMIX',1],[25,'PMIXF','มิกซ์เสร็จ','PMIX',1],[30,'CUS','เริ่มตัด','ตัด',2],[35,'CUF','ตัดเสร็จ','ตัด',2],[40,'BNS','เริ่มพับ','พับ',3],[45,'BNF','พับเสร็จ','พับ',3],[46,'WVD','รอเวนเดอร์','พับ',3],[47,'WST','รอโซดิก','พับ',3],[50,'WES','เริ่มเชื่อม','เชื่อม',4],[55,'WEF','เชื่อมเสร็จ','เชื่อม',4],[60,'GRS','เริ่มเจียร','เจียร',5],[65,'GRF','เจียรเสร็จ','เจียร',5],[70,'QCS','เริ่มตรวจ','QC',6],[75,'QCF','ตรวจเสร็จ','QC',6],[80,'PKS','เริ่มแพ็ค','แพ็ค',7],[85,'PKF','แพ็คเสร็จ','แพ็ค',7]];
+const employees=[['0001','พนักงานจำลอง 01','ตัด'],['0002','พนักงานจำลอง 02','พับ'],['0003','พนักงานจำลอง 03','เชื่อม'],['0004','พนักงานจำลอง 04','เจียร'],['0005','พนักงานจำลอง 05','QC'],['0006','พนักงานจำลอง 06','แพ็ค'],['0007','พนักงานจำลอง 07','PMIX']];
+const types=['job','plan','stock','movement','document','qc','delivery','task','part'];
+let page='settings', cloudReady=false, writing=false, week=monday(today()), dept='ทุกแผนก', search='', session=null, syncing=false, cloudError='', toastTimer, scanStep=0, scanValues=['','',''], scanPending=null, stream=null, cameraTimer=null, cameraBusy=false, detector=null, lastScan='', lastScanAt=0, selectedPhoto=null, visionModel=null;
+const blank=()=>Object.fromEntries([...types,'scan'].map(k=>[k,[]]));
+function seed(){const d=blank(),names=['แผ่นยึดมอเตอร์','ขายึดเซนเซอร์','ฝาครอบเครื่อง','โครง support','แผ่นฐาน','Bracket L','ตู้ควบคุม','แผ่นพับ U','ชิ้นส่วนทดลอง','ฝาปิดหน้า'],qs=[120,65,48,30,200,80,16,90,40,75],offset=[-2,0,1,2,2,3,4,5,6,8],codes=[40,30,55,20,75,85,10,35,10,60];names.forEach((name,i)=>{const id='SIM-'+String(i+1).padStart(6,'0')+'-10';d.job.push({id,name,material:'MAT-'+String(i+1).padStart(3,'0'),drawing:'DWG-SIM-'+String(i+1).padStart(3,'0'),po:'PO-SIM-'+String(i+1).padStart(3,'0'),qty:qs[i],due:addDays(today(),offset[i]),priority:i<3?'เร่งด่วน':'ปกติ',group:['A','B','C'][i%3],note:i===0?'รอตรวจขนาดก่อนพับต่อ':''});const p=procs.find(x=>x[0]===codes[i]);d.scan.push(makeScan(d.job[i],employees[Math.min(Math.max(p[4]-2,0),5)],p,new Date(Date.now()-(i+1)*3600000).toISOString()));if(i<7)d.plan.push({id:id+'|'+(p[3]==='รอผลิต'?'PMIX':p[3]),job:id,dept:p[3]==='รอผลิต'?'PMIX':p[3],date:addDays(monday(today()),i%6),order:i,note:''});if(i<5)d.document.push({id:'DOC-'+i,job:id,kind:i%2?'Check sheet':'Drawing',revision:'A',status:i<3?'พร้อม':'รอจัดทำ',note:'เอกสารสมมติ',updated:today()});});d.stock=[{id:'RM-001',name:'SUS304 แผ่น 1.5 mm',category:'วัตถุดิบ',unit:'แผ่น',opening:22,min:8,location:'RM-A01'},{id:'RM-002',name:'SPCC แผ่น 2.0 mm',category:'วัตถุดิบ',unit:'แผ่น',opening:57,min:20,location:'RM-A02'},{id:'FG-001',name:'Bracket L',category:'สินค้าสำเร็จ',unit:'ชิ้น',opening:110,min:25,location:'FG-B01'},{id:'WIP-001',name:'ฝาครอบเครื่อง',category:'งานระหว่างผลิต',unit:'ชิ้น',opening:18,min:0,location:'WIP-C01'}];d.movement=[{id:uid(),stock:'RM-001',kind:'เบิกออก',qty:5,date:today(),note:'สำหรับ SIM-000001-10'},{id:uid(),stock:'FG-001',kind:'รับเข้า',qty:20,date:today(),note:'ผลผลิตตัวอย่าง'}];d.qc=[{id:uid(),job:d.job[4].id,date:today(),sample:20,good:18,bad:2,issue:'รอยขีดข่วน',status:'รอแก้ไข'},{id:uid(),job:d.job[5].id,date:today(),sample:20,good:20,bad:0,issue:'',status:'ผ่าน'}];d.delivery=[{id:uid(),job:d.job[5].id,date:addDays(today(),1),qty:40,status:'วางแผน',note:'รอบเช้า'},{id:uid(),job:d.job[4].id,date:today(),qty:30,status:'ส่งแล้ว',note:'ข้อมูลส่งมอบจำลอง'}];d.task=[{id:uid(),title:'แก้รอยบนชิ้นงานก่อนแพ็ค',dept:'QC',owner:'หัวหน้า QC จำลอง',due:addDays(today(),1),status:'กำลังทำ',progress:50,note:'ติดตาม WI และจุดตรวจ'},{id:uid(),title:'เตรียม jig สำหรับงานพับ',dept:'Engineering',owner:'Engineer จำลอง',due:addDays(today(),3),status:'รอดำเนินการ',progress:0,note:'ตรวจแบบก่อนเริ่ม'},{id:uid(),title:'จัดพื้นที่ WIP ให้ชัดเจน',dept:'Production',owner:'หัวหน้างานจำลอง',due:addDays(today(),4),status:'เสร็จแล้ว',progress:100,note:'พื้นที่ตัวอย่าง'}];return d;}
+function makeScan(job,emp,p,when=stamp(),id=uid()){return {event_id:id,order_no:job.id,employee_code:emp[0],employee_name:emp[1],process_code:p[0],process_abbr:p[1],process_name:p[2],scanned_at:when,material_no:job.material,description:job.name,drawing_no:job.drawing,reference_qty:job.qty};}
+// V0.4: Cloud is authoritative. No local demo dataset and no local cache of records.
+let data=blank();
+const queue=[]; // compatibility with informational UI; writes go directly to Supabase.
+function persist(){} // intentionally no localStorage persistence of business data
+function assertWritable(){
+ if(!session)throw Error('กรุณาเข้าสู่ระบบเพื่อบันทึกข้อมูลออนไลน์');
+ if(!navigator.onLine)throw Error('ไม่มีอินเทอร์เน็ต — ยังไม่ได้บันทึกข้อมูล');
+ if(!cloudReady||cloudError)throw Error('Cloud ยังไม่พร้อม กรุณากดอัปเดตอีกครั้ง');
+ if(syncing||writing)throw Error('กำลังติดต่อ Supabase กรุณาลองอีกครั้ง');
+}
+async function writeCloud(operation){
+ assertWritable(); writing=true; connection();
+ try{const result=await operation();cloudError='';return result;}
+ catch(e){cloudError=e.message;throw Error('ยังไม่ได้บันทึกลง Cloud: '+e.message);}
+ finally{writing=false;connection();}
+}
+function toast(msg,bad=false){const e=el('toast');e.textContent=msg;e.className=bad?'error':'';e.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.style.display='none',4000)}
+function record(kind,id){return data[kind].find(x=>x.id===id)}const job=id=>record('job',id), allJobs=()=>[...data.job].sort((a,b)=>a.due.localeCompare(b.due)||a.id.localeCompare(b.id));const latest=id=>data.scan.filter(x=>x.order_no===id).sort((a,b)=>b.scanned_at.localeCompare(a.scanned_at)||b.event_id.localeCompare(a.event_id))[0];const procOf=j=>{const s=latest(j.id);if(s&&data.scan.some(x=>x.order_no===j.id&&x.scanned_at===s.scanned_at&&x.process_code!==s.process_code))return [0,'CONFLICT','ข้อมูลขัดกัน','ไม่ระบุ',0];return procs.find(p=>p[0]===s?.process_code)||procs[0]};const delivered=id=>data.delivery.filter(x=>x.job===id&&x.status==='ส่งแล้ว').reduce((n,x)=>n+num(x.qty),0);const remaining=j=>Math.max(0,num(j.qty)-delivered(j.id));const late=j=>remaining(j)>0&&j.due<today();const progress=j=>{const p=procOf(j);return p[0]===85?100:Math.round(p[4]/7*83+(p[1].endsWith('F')?8:0))};const stockQty=id=>{const r=record('stock',id);return num(r?.opening)+data.movement.filter(x=>x.stock===id).reduce((n,x)=>n+(x.kind==='รับเข้า'?1:-1)*num(x.qty),0)};
+async function setRecord(kind,value){
+ if(!types.includes(kind))throw Error('ชนิดข้อมูลไม่ถูกต้อง');
+ const owner=session?.user?.id;
+ await writeCloud(()=>request('/rest/v1/lab_records?on_conflict=owner_id,kind,record_id','POST',
+  {owner_id:owner,kind,record_id:value.id,payload:value,updated_at:stamp()},
+  {Prefer:'resolution=merge-duplicates,return=minimal'}));
+ const i=data[kind].findIndex(x=>x.id===value.id);
+ if(i<0)data[kind].push(value);else data[kind][i]=value;
+ return true;
+}
+async function delRecord(kind,id){
+ if(!types.includes(kind))throw Error('ชนิดข้อมูลไม่ถูกต้อง');
+ await writeCloud(()=>request('/rest/v1/lab_records?kind=eq.'+encodeURIComponent(kind)+'&record_id=eq.'+encodeURIComponent(id),'DELETE'));
+ data[kind]=data[kind].filter(x=>x.id!==id);
+ return true;
+}
+async function setScan(value){
+ if(data.scan.some(x=>x.event_id===value.event_id))return false;
+ const owner=session?.user?.id;
+ await writeCloud(()=>request('/rest/v1/lab_scans?on_conflict=owner_id,event_id','POST',
+  {...value,owner_id:owner}, {Prefer:'resolution=ignore-duplicates,return=minimal'}));
+ if(!data.scan.some(x=>x.event_id===value.event_id))data.scan.push(value);
+ return true;
+}
+async function request(path,method='GET',body=null,extra={},authenticated=true,retry=true){if(authenticated&&!session)throw Error('กรุณาเข้าสู่ระบบ');const headers={apikey:SB_KEY,'Content-Type':'application/json',...extra};if(authenticated)headers.Authorization='Bearer '+session.access_token;const res=await fetch(SB_URL+path,{method,headers,...(body===null?{}:{body:JSON.stringify(body)})});if(res.status===401&&authenticated&&retry){await refresh();return request(path,method,body,extra,authenticated,false)}let result=null;try{result=await res.json()}catch{}if(!res.ok)throw Error(result?.msg||result?.message||result?.error_description||result?.error||`HTTP ${res.status}`);return result;}
+function saveSession(s){session=s;sessionStorage.setItem('smlab-session-v04',JSON.stringify(s))}
+async function refresh(){
+ if(!session?.refresh_token)throw Error('กรุณาเข้าสู่ระบบอีกครั้ง');
+ const r=await request('/auth/v1/token?grant_type=refresh_token','POST',
+  {refresh_token:session.refresh_token},{},false);saveSession(r);
+}
+function connection(){
+ const e=el('connection');if(!e)return;
+ const offline=!navigator.onLine;
+ e.textContent=!session?'ยังไม่เข้าสู่ระบบ':offline?'Cloud · ออฟไลน์':writing?'Cloud · กำลังบันทึก':syncing?'Cloud · กำลังอัปเดต':cloudError?'Cloud · มีปัญหา':cloudReady?'Cloud · เชื่อมต่อแล้ว':'Cloud · รอเชื่อมต่อ';
+ e.className='pill '+(session&&cloudReady&&!cloudError&&!offline?'ok':'warn');
+}
+async function fetchCloud({initialize=false,quiet=false}={}){
+ if(!session){if(!quiet)toast('ต้องเข้าสู่ระบบเพื่อใช้งานออนไลน์',true);return}
+ if(!navigator.onLine){cloudReady=false;cloudError='ออฟไลน์';render();return}
+ if(syncing||writing)return;
+ syncing=true;connection();
+ try{
+  const [rows,scans]=await Promise.all([
+   request('/rest/v1/lab_records?select=kind,record_id,payload&limit=10000'),
+   request('/rest/v1/lab_scans?select=*&order=scanned_at.desc&limit=10000')]);
+  const next=blank();
+  for(const row of rows||[])if(types.includes(row.kind))next[row.kind].push({...row.payload,id:row.record_id});
+  next.scan=(scans||[]).map(({owner_id,...record})=>record);
+  data=next;cloudReady=true;cloudError='';
+  if(!quiet)toast('ดึงข้อมูลจาก Supabase สำเร็จ');
+ }catch(e){cloudReady=false;cloudError=e.message;if(!quiet)toast('เชื่อม Cloud ไม่ได้: '+e.message,true)}
+ finally{syncing=false;connection();if(!el('modal').open)render()}
+}
+async function auth(signup=false){
+ const email=el('email')?.value?.trim(),password=el('password')?.value;
+ if(!email||!password||password.length<8){toast('กรอกอีเมลและรหัสผ่านอย่างน้อย 8 ตัวอักษร',true);return}
+ try{
+  const s=await request(signup?'/auth/v1/signup':'/auth/v1/token?grant_type=password','POST',{email,password},{},false);
+  if(!s?.access_token){toast('โปรดยืนยันอีเมลก่อน แล้วกลับมาเข้าสู่ระบบ');return}
+  saveSession(s);data=blank();cloudReady=false;cloudError='';
+  await fetchCloud({initialize:true});if(cloudReady)page='dashboard';render();
+ }catch(e){toast('เข้าสู่ระบบไม่สำเร็จ: '+e.message,true)}
+}
+async function logout(){
+ if(writing||syncing){toast('ยังติดต่อ Supabase อยู่ กรุณาลองใหม่',true);return}
+ try{await request('/auth/v1/logout','POST')}catch{}
+ session=null;sessionStorage.removeItem('smlab-session-v04');data=blank();cloudReady=false;cloudError='';page='settings';render();
+}
+async function seedCloud(){
+ assertWritable();
+ if([...types,'scan'].some(k=>data[k]?.length))throw Error('บัญชีนี้มีข้อมูลแล้ว ไม่เพิ่มข้อมูลจำลองทับ');
+ if(!confirm('เพิ่มข้อมูลจำลอง 10 ใบผลิตและรายการตัวอย่างลงบัญชี Supabase นี้หรือไม่?'))return;
+ writing=true;connection();
+ try{
+  const example=seed(),owner=session.user.id;
+  const rows=types.flatMap(kind=>example[kind].map(value=>({owner_id:owner,kind,record_id:value.id,payload:value,updated_at:stamp()})));
+  if(rows.length)await request('/rest/v1/lab_records?on_conflict=owner_id,kind,record_id','POST',rows,{Prefer:'resolution=ignore-duplicates,return=minimal'});
+  if(example.scan.length)await request('/rest/v1/lab_scans?on_conflict=owner_id,event_id','POST',example.scan.map(s=>({...s,owner_id:owner})),{Prefer:'resolution=ignore-duplicates,return=minimal'});
+  cloudError='';
+ }catch(e){cloudError=e.message;throw Error('เพิ่มตัวอย่างไม่ครบ กรุณาอัปเดต Cloud: '+e.message)}
+ finally{writing=false;connection();await fetchCloud({quiet:true})}
+ toast('เพิ่มข้อมูลตัวอย่างลง Supabase สำเร็จ');
+}
+
+
+// ===== core/ui.js =====
+const button=(label,action,style='')=>`<button class="btn ${style}" data-action="${h(action)}">${label}</button>`, pill=(txt,style='')=>`<span class="pill ${style}">${h(txt)}</span>`, panel=(title,body,action='')=>`<section class="panel"><div class="panel-head"><h2>${h(title)}</h2>${action}</div>${body}</section>`, empty=(msg='ยังไม่มีรายการ')=>`<div class="empty">${h(msg)}</div>`, table=(headers,rows)=>rows.length?`<div class="tablewrap"><table><thead><tr>${headers.map(x=>`<th>${h(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')}</tbody></table></div>`:empty(), field=(label,name,value='',type='text',required=true,extra='')=>`<label class="field">${h(label)}<input name="${h(name)}" type="${type}" value="${h(value)}" ${required?'required':''} ${extra}></label>`, select=(label,name,options,value='',required=true)=>`<label class="field">${h(label)}<select name="${h(name)}" ${required?'required':''}>${options.map(a=>{const [v,t]=Array.isArray(a)?a:[a,a];return `<option value="${h(v)}" ${String(v)===String(value)?'selected':''}>${h(t)}</option>`}).join('')}</select></label>`, area=(label,name,value='')=>`<label class="field wide">${h(label)}<textarea name="${h(name)}">${h(value)}</textarea></label>`, jobOpts=()=>allJobs().map(j=>[j.id,j.id+' · '+j.name]), status=(j)=>{const p=procOf(j);return delivered(j.id)>=j.qty?pill('ส่งครบ','ok'):p[0]===85?pill('แพ็คเสร็จ','ok'):pill(p[2],p[0]===0||p[0]===46||p[0]===47?'warn':'blue')};
+function navigate(p){if(!session||!cloudReady){page='settings';render();toast('ต้องเข้าสู่ระบบเพื่อใช้งานออนไลน์',true);return;}if(!modules.some(m=>m[0]===p))return;stopCamera();page=p;search='';dept='ทุกแผนก';render();window.scrollTo({top:0,behavior:'instant'});}
+function kpi(label,n,sub=''){return `<div class="kpi"><span>${h(label)}</span><strong>${h(n)}</strong><small>${h(sub)}</small></div>`}
+function modal(title,body,onSubmit=null){el('modalTitle').textContent=title;el('modalBody').innerHTML=onSubmit?`<form id="editForm"><div class="form-grid">${body}</div><div class="actions"><button type="button" class="btn secondary" data-action="modal-close">ยกเลิก</button><button type="submit" class="btn">บันทึก</button></div></form>`:body;if(!el('modal').open)el('modal').showModal();if(onSubmit)el('editForm').onsubmit=async e=>{e.preventDefault();const form=el('editForm');if(form.saving)return;form.saving=true;const submit=form.querySelector?.('[type=submit]');if(submit)submit.disabled=true;const fd=Object.fromEntries(new FormData(e.target));try{if((await onSubmit(fd))!==false){el('modal').close();render();toast('บันทึกลง Supabase สำเร็จ')}}catch(err){toast(err.message,true)}finally{form.saving=false;if(submit)submit.disabled=false}};}
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}const csv=v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';function exportScan(){const hdr=['ใบสั่งเลขที่','รหัสพนักงาน','ชื่อ','ขั้นตอน','กระบวนการ','ลงเวลา','ลงวันที่','รหัสชิ้นงาน','ชื่อชิ้นงาน','แบบเลขที่','จำนวน'];const rows=[...data.scan].sort((a,b)=>b.scanned_at.localeCompare(a.scanned_at)).map(s=>[s.order_no,s.employee_code,s.employee_name,s.process_code,s.process_abbr,new Date(s.scanned_at).toLocaleTimeString('en-GB',{timeZone:'Asia/Bangkok'}),dateKey(new Date(s.scanned_at)),s.material_no,s.description,s.drawing_no,s.reference_qty]);download('SM_LAB_Workflag_SIM.csv','\uFEFF'+[hdr,...rows].map(r=>r.map(csv).join(',')).join('\r\n'),'text/csv;charset=utf-8');}
+
+
+// ===== core/workflow-shared.js =====
+const workDepartments=['ทุกแผนก','รอผลิต',...departments,'ไม่ระบุ'];
+let planMode='backlog', planPeriod='all', planStart='', planEnd='', workSort='due', printDocuments=true;
+
+function matchesWork(j){
+  const term=search.trim().toLocaleLowerCase('th');
+  return [j.id,j.po,j.name,j.drawing,j.material].some(value=>String(value??'').toLocaleLowerCase('th').includes(term));
+}
+function workDates(){
+  const now=today();
+  if(planPeriod==='today')return [now,now];
+  if(planPeriod==='week'){const start=monday(now);return [start,addDays(start,6)];}
+  if(planPeriod==='month'){
+    const start=now.slice(0,7)+'-01';
+    return [start,addDays(addDays(start,32).slice(0,7)+'-01',-1)];
+  }
+  return planPeriod==='custom'?[planStart,planEnd]:['',''];
+}
+function sortedWork(rows){
+  if(workSort==='due')return rows;
+  const [key,direction]=workSort.split('-');
+  return [...rows].sort((a,b)=>{
+    const first=String(a.job[key]??'');
+    const second=String(b.job[key]??'');
+    return first.localeCompare(second,'th',{numeric:true})*(direction==='desc'?-1:1);
+  });
+}
+function workFilters(planningPage=false,board=false){
+  const departmentOptions=board?['ทุกแผนก',...departments]:workDepartments;
+  const controls=select('มุมมอง','planMode',[['backlog','งานค้าง'],['planned','งานในแผน'],['board','กระดานรายสัปดาห์']],planMode);
+  const periods=select('ช่วงเวลา','planPeriod',[['all','ทั้งหมด'],['today','วันนี้'],['week','สัปดาห์นี้'],['month','เดือนนี้'],['custom','กำหนดเอง']],planPeriod);
+  return '<div class="filters work-filters">'+(planningPage?controls:'')
+    +field('ค้นหาใบผลิต / PO / ชื่องาน / Drawing / Material','search',search,'search',false)
+    +select('แผนก','deptFilter',departmentOptions,dept)
+    +(planningPage&&!board?periods+(planPeriod==='custom'?field('ตั้งแต่วันที่','planStart',planStart,'date',false)+field('ถึงวันที่','planEnd',planEnd,'date',false):''):'')
+    +(board?'':select('เรียงตาม','workSort',[
+      ['due',planMode==='planned'&&planningPage?'วันที่วางแผน':'วันส่ง'],
+      ['po-asc','PO ↑'],['po-desc','PO ↓'],['name-asc','ชื่องาน ↑'],['name-desc','ชื่องาน ↓']
+    ],workSort))
+    +'</div>';
+}
+function printTools(){
+  return '<div class="row print-controls"><label class="row"><input type="checkbox" name="printDocuments" '
+    +(printDocuments?'checked':'')+'> แสดงเอกสารในฉบับพิมพ์</label>'
+    +button('พิมพ์หน้านี้','print','secondary tiny')+'</div>';
+}
+function documentsFor(id){
+  const docs=data.document.filter(d=>d.job===id);
+  return '<div class="work-documents">'+(docs.length?docs.map(d=>
+    '<div class="work-document"><b>'+h(d.kind)+(d.revision?' · Rev. '+h(d.revision):'')+'</b>'
+    +pill(d.status,d.status==='พร้อม'?'ok':'warn')+'</div>').join('')
+    :'<span class="muted">ยังไม่มีเอกสาร</span>')+'</div>';
+}
+function trackingStatus(j){
+  const scan=latest(j.id), percent=progress(j);
+  const plan=data.plan.filter(p=>p.job===j.id).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  return '<div class="work-status">'+status(j)+(scan?'<small>สแกน '+h(time(scan.scanned_at))+'</small>':'')
+    +'<div class="bar" title="ความคืบหน้าตามขั้นสแกน" role="progressbar" aria-label="ความคืบหน้าตามขั้นสแกน" aria-valuenow="'+percent+'"><span style="width:'+percent+'%"></span></div>'
+    +(plan?'<small>แผน '+h(plan.dept)+' · '+h(shortDate(plan.date))+'</small>':'')+'</div>';
+}
+function workTable(rows,mode){
+  const planned=mode==='planned';
+  const headings=['ใบสั่งผลิต / ชิ้นงาน','PO','วันส่ง','สถานะล่าสุด','ค้างส่ง'];
+  if(planned)headings.push('แผนก / วันที่วางแผน');
+  const markup=table([...headings,'จัดการ','เอกสารการผลิต'],sortedWork(rows).map(({job:j,plan})=>{
+    const cells=[
+      '<b>'+h(j.id)+'</b><br><small>'+h(j.name)+'</small><br><small>'+h(j.drawing||'—')+'</small>',
+      h(j.po||'—'),late(j)?pill(shortDate(j.due),'bad'):h(shortDate(j.due)),
+      mode==='production'?trackingStatus(j):status(j),fmt(remaining(j))
+    ];
+    if(planned)cells.push(h(plan.dept)+'<br><small>'+h(shortDate(plan.date))+'</small>');
+    const action=planned?button('แก้แผน','plan-edit:'+plan.id,'secondary tiny')
+      :button('ดูงาน','job-view:'+j.id,'secondary tiny')+(mode==='backlog'?button('จัดแผน','plan-new:'+j.id,'secondary tiny'):'');
+    return [...cells,'<div class="row">'+action+'</div>',documentsFor(j.id)];
+  }));
+  return '<div class="work-table documents-last">'+markup+'</div>';
+}
+function bindWorkFilters(){
+  const bindings={
+    deptFilter:value=>{dept=value;},
+    planMode:value=>{
+      planMode=value;
+      if(value==='board'&&!departments.includes(dept))dept='ทุกแผนก';
+    },
+    planPeriod:value=>{planPeriod=value;},
+    planStart:value=>{planStart=value;},
+    planEnd:value=>{planEnd=value;},
+    workSort:value=>{workSort=value;}
+  };
+  for(const [name,update] of Object.entries(bindings)){
+    const input=document.querySelector('#content [name="'+name+'"]');
+    if(input)input.onchange=event=>{
+      update(event.target.value);
+      render();
+      document.querySelector('#content [name="'+name+'"]')?.focus({preventScroll:true});
+    };
+  }
+  const searchInput=document.querySelector('#content [name="search"]');
+  if(searchInput)searchInput.oninput=e=>{
+    if(e.isComposing || search===e.target.value)return;
+    const {selectionStart,selectionEnd,selectionDirection}=e.target;
+    search=e.target.value;
+    render();
+    const next=document.querySelector('#content [name="search"]');
+    next.focus({preventScroll:true});
+    next.setSelectionRange(selectionStart,selectionEnd,selectionDirection);
+  };
+  const toggle=document.querySelector('#content [name="printDocuments"]');
+  if(toggle)toggle.onchange=event=>{
+    printDocuments=event.target.checked;
+    applyPrintOptions();
+  };
+  applyPrintOptions();
+}
+function applyPrintOptions(){
+  el('content').className='content'+(printDocuments?'':' print-no-documents');
+}
+
+
+// ===== modules/planning.js =====
+function planning(){
+  if(planMode==='board')return planningBoard();
+  const [start,end]=workDates();
+  const inRange=date=>(!start||date>=start)&&(!end||date<=end);
+  const planned=planMode==='planned';
+  const rows=planned?data.plan.map(plan=>({plan,job:job(plan.job)}))
+    .filter(({plan,job:j})=>j&&matchesWork(j)&&(dept==='ทุกแผนก'||plan.dept===dept)&&inRange(plan.date))
+    .sort((a,b)=>a.plan.date.localeCompare(b.plan.date)||num(a.plan.order)-num(b.plan.order))
+    :allJobs().filter(j=>remaining(j)>0&&matchesWork(j)&&(dept==='ทุกแผนก'||procOf(j)[3]===dept)&&inRange(j.due))
+      .map(j=>({job:j}));
+  const invalid=start&&end&&start>end;
+  const help=invalid?'วันที่เริ่มต้นต้องไม่เกินวันที่สิ้นสุด':planned?'ช่วงเวลาอิงวันที่วางแผน':'ช่วงเวลาอิงวันส่ง · แสดงใบผลิตที่ยังส่งไม่ครบ';
+  return panel(planned?'งานในแผน':'งานค้าง',workFilters(true)+'<div class="row work-list-meta"><span class="muted">'
+    +h(help)+'</span><strong>'+rows.length+' รายการ</strong></div>'
+    +(invalid?'':workTable(rows,planMode)),button('+ ใบสั่งผลิต','job-new')+printTools());
+}
+function planningBoard(){const list=allJobs().filter(j=>remaining(j)>0&&matchesWork(j)),days=Array.from({length:7},(_,i)=>addDays(week,i)),filtered=dept==='ทุกแผนก'?list:list.filter(j=>data.plan.some(p=>p.job===j.id&&p.dept===dept)||procOf(j)[3]===dept);const plans=data.plan.filter(p=>job(p.job)&&matchesWork(job(p.job))&&(dept==='ทุกแผนก'||p.dept===dept));const queued=filtered.filter(j=>!plans.some(p=>p.job===j.id&&days.includes(p.date)));const card=(j,p)=>`<div class="job-card ${j.priority==='เร่งด่วน'||late(j)?'urgent':''}" draggable="true" data-drag="${h(p?p.id:'new|'+j.id)}"><small>${h(j.id)} ${late(j)?' · เกินวันส่ง':''}</small><h3>${h(j.name)}</h3><div class="row"><span>${fmt(j.qty)} ชิ้น</span>${pill(j.group)}</div><small>ส่ง ${shortDate(j.due)}${p?' · '+h(p.dept):''}</small>${p&&p.note?`<small>${h(p.note)}</small>`:''}${documentsFor(j.id)}<div class="row">${button(p?'แก้แผน':'จัดแผน',p?'plan-edit:'+p.id:'plan-new:'+j.id,'secondary tiny')}${p?button('นำออก','plan-del:'+p.id,'danger tiny'):''}</div></div>`;return `<div class="section-head"><div><h2>แผนรายสัปดาห์</h2><p>ลากการ์ดงานไปวันที่ต้องการ หรือแตะ “จัดแผน” บนมือถือ</p></div><div class="row">${button('‹','week-prev','secondary')}${button('วันนี้','week-today','secondary')}${button('›','week-next','secondary')}${printTools()}${button('+ ใบสั่งผลิต','job-new')}</div></div><div class="panel">${workFilters(true,true)}<div class="row work-list-meta"><b>${shortDate(week)} – ${shortDate(days[6])}</b><span class="muted">${plans.filter(p=>days.includes(p.date)).length} รายการในแผน</span></div><div class="board"><div class="lane" data-drop=""><h3>งานรอจัดแผน</h3><div class="count">${queued.length} ใบสั่งผลิต</div>${queued.map(j=>card(j,null)).join('')}</div>${days.map((d,i)=>{const ps=plans.filter(p=>p.date===d&&job(p.job)).sort((a,b)=>num(a.order)-num(b.order));return `<div class="lane" data-drop="${d}"><h3>${['จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์','อาทิตย์'][i]} ${shortDate(d)}</h3><div class="count">${ps.length} รายการ · ${fmt(ps.reduce((s,p)=>s+num(job(p.job).qty),0))} ชิ้น</div>${ps.map(p=>card(job(p.job),p)).join('')}</div>`}).join('')}</div></div><div class="notice">จำนวนในแผนคือจำนวนอ้างอิงของใบผลิต ไม่ใช่กำลังการผลิตหรือยอดผลิตจริง สามารถวางแผนหลายแผนกสำหรับใบเดียวกันได้</div>`;}
+function bindDrag(){let dragged=null;$$('[data-drag]').forEach(e=>{e.ondragstart=ev=>{dragged=e.dataset.drag;ev.dataTransfer.setData('text/plain',dragged);ev.dataTransfer.effectAllowed='move'};e.ondragend=()=>dragged=null});$$('[data-drop]').forEach(e=>{e.ondragover=ev=>{ev.preventDefault();e.classList.add('over')};e.ondragleave=()=>e.classList.remove('over');e.ondrop=async ev=>{ev.preventDefault();e.classList.remove('over');const id=dragged||ev.dataTransfer.getData('text/plain');const date=e.dataset.drop;if(id.startsWith('new|')){if(date)editPlan(null,id.slice(4),date)}else{const p=record('plan',id);if(!p)return;if(!date){await delRecord('plan',id);render();toast('ลบแผนจาก Supabase สำเร็จ')}else{await setRecord('plan',{...p,date,order:Date.now()});render();toast('ย้ายแผนบน Supabase แล้ว')}}}});}
+function editPlan(id,jid,date){const r=id?record('plan',id):null;const j=job(r?.job||jid);if(!j)return;const defaultDept=departments.includes(dept)?dept:departments.includes(procOf(j)[3])?procOf(j)[3]:'PMIX';modal('จัดแผน '+j.id,`<div class="wide notice">${h(j.name)} · ${fmt(j.qty)} ชิ้น · วันส่ง ${shortDate(j.due)}</div>`+select('แผนก','dept',departments,r?.dept||defaultDept)+field('วันที่วางแผน','date',r?.date||date||today(),'date')+field('ลำดับคิว','order',r?.order??data.plan.length+1,'number',true,'min="0" step="1"')+area('หมายเหตุ','note',r?.note),f=>{const newId=j.id+'|'+f.dept;if(r?.id!==newId&&record('plan',newId))throw Error('มีแผนของใบงานนี้ในแผนกแล้ว');const value={id:newId,job:j.id,dept:f.dept,date:f.date,order:num(f.order),note:f.note};if(r&&r.id!==newId)return setRecord('plan',value).then(()=>delRecord('plan',r.id));return setRecord('plan',value);});}
+
+
+// ===== modules/production.js =====
+function production(){
+  const rows=allJobs().filter(j=>matchesWork(j)&&(dept==='ทุกแผนก'||procOf(j)[3]===dept));
+  const open=rows.filter(j=>remaining(j)>0);
+  const summaries='<div class="kpis">'+kpi('งานค้างส่ง',open.length)
+    +kpi('เกินวันส่ง',open.filter(late).length)
+    +kpi('แพ็คเสร็จรอส่ง',open.filter(j=>procOf(j)[0]===85).length)
+    +kpi('แผนวันนี้',data.plan.filter(p=>p.date===today()&&(dept==='ทุกแผนก'||p.dept===dept)&&rows.some(j=>j.id===p.job)).length)+'</div>';
+  return summaries+panel('สถานะใบสั่งผลิต',workFilters()
+    +'<div class="row work-list-meta"><strong>'+rows.length+' รายการ</strong>'
+    +button('จัดการเอกสาร','nav-engineering','secondary tiny')+'</div>'
+    +workTable(rows.map(j=>({job:j})),'production'),button('+ ใบสั่งผลิต','job-new')+printTools());
+}
+function editJob(id){const j=id?job(id):null;modal(j?'แก้ไขใบสั่งผลิต':'สร้างใบสั่งผลิตจำลอง',field('เลขใบสั่งผลิต','id',j?.id||'SIM-'+String(data.job.length+1).padStart(6,'0')+'-10','text',true,j?'readonly':'')+field('ชื่องาน','name',j?.name)+field('เลข PO','po',j?.po||'PO-SIM-NEW')+field('Material No.','material',j?.material||'MAT-SIM')+field('Drawing No.','drawing',j?.drawing||'DWG-SIM')+field('จำนวนอ้างอิง','qty',j?.qty||1,'number',true,'min="1" step="1"')+field('วันส่ง','due',j?.due||today(),'date')+select('ความเร่งด่วน','priority',['ปกติ','เร่งด่วน'],j?.priority)+select('กลุ่มงาน','group',['A','B','C','อื่น'],j?.group)+area('หมายเหตุ','note',j?.note),f=>{if(!/^[A-Za-z0-9_-]{1,65}$/.test(f.id.trim()))throw Error('เลขใบผลิตต้องใช้ตัวอักษรอังกฤษ ตัวเลข - หรือ _ ไม่เกิน 65 ตัว');if(!j&&job(f.id.trim()))throw Error('เลขใบผลิตซ้ำ');if(num(f.qty)<delivered(f.id))throw Error('จำนวนอ้างอิงต่ำกว่ายอดส่งแล้ว');return setRecord('job',{...f,id:f.id.trim(),qty:num(f.qty)});});}
+function viewJob(id){const j=job(id);if(!j)return;const history=data.scan.filter(s=>s.order_no===id).sort((a,b)=>b.scanned_at.localeCompare(a.scanned_at));modal(j.id,`<div class="stack"><h2>${h(j.name)}</h2><div class="row">${status(j)}${pill(j.priority,j.priority==='เร่งด่วน'?'warn':'')} ${pillarDate(j.due)}</div><div class="scan-record"><div><small>Drawing</small><b>${h(j.drawing)}</b></div><div><small>Material</small><b>${h(j.material)}</b></div><div><small>จำนวนอ้างอิง</small><b>${fmt(j.qty)}</b></div><div><small>ส่งแล้ว</small><b>${fmt(delivered(id))}</b></div><div><small>ค้างส่ง</small><b>${fmt(remaining(j))}</b></div><div><small>PO</small><b>${h(j.po)}</b></div></div><p>${h(j.note||'')}</p><div class="row">${button('แก้ใบผลิต','job-edit:'+id,'secondary')}${button('จัดแผน','plan-new:'+id)}${button('สแกนงาน','scan-job:'+id,'secondary')}</div><h3>เอกสารการผลิต</h3>${documentsFor(id)}<div class="row">${button('+ เพิ่มเอกสาร','document-for:'+id,'secondary tiny')}</div><h3>ประวัติการสแกน</h3>${history.length?history.map(s=>`<div class="timeline"><div><b>${h(s.process_name)}</b><small style="display:block">${h(s.employee_code)}</small></div><small>${h(time(s.scanned_at))}</small></div>`).join(''):empty()}</div>`);}
+const pillarDate=d=>pill('ส่ง '+shortDate(d),d<today()?'bad':'');
+
+
+// ===== modules/scan.js =====
+function scanSampleJobs(){return allJobs().slice(0,6).map(j=>sampleBarcode(j.id,j.name,0)).join('');}
+function scanHistoryPanel(){return panel('ประวัติ Workflag',table(['ใบผลิต','พนักงาน','ขั้นตอน','เวลา','จำนวนอ้างอิง'],[...data.scan].sort((a,b)=>b.scanned_at.localeCompare(a.scanned_at)).slice(0,30).map(s=>[h(s.order_no),h(s.employee_code)+' · '+h(s.employee_name),pill(s.process_name,'blue'),h(time(s.scanned_at)),fmt(s.reference_qty)])),button('CSV 11 คอลัมน์','export-scan','secondary tiny'));}
+function refreshScanCloudView(){const history=el('scanCloudHistory');if(history)history.innerHTML=scanHistoryPanel();const jobs=el('scanCloudJobs');if(jobs&&scanStep===0&&!stream)jobs.innerHTML=scanSampleJobs();}
+function scan(){const labels=['เลขใบสั่งผลิต','รหัสพนักงาน','รหัส Process'];const j=job(scanValues[0]),emp=employees.find(e=>e[0]===scanValues[1]),p=procs.find(p=>p[0]===Number(scanValues[2]));return `<div class="notice">ขั้นตอน: ใบสั่งผลิต → พนักงาน → กระบวนการ → ยืนยันบันทึก (รหัสและข้อมูลจำลองเท่านั้น)</div><div class="scan-grid">${panel('สแกน Workflag',`<div class="camera" id="camera"><div id="cameraIdle">แตะเปิดกล้อง หรือกรอกเลขด้วยมือ</div><video id="video" playsinline muted hidden></video><div class="reticle" id="reticle" hidden></div></div><div class="row" style="margin:12px 0">${button('เปิดกล้อง','camera-start')}${button('ปิดกล้อง','camera-stop','secondary')}${button('เริ่มใหม่','scan-reset','secondary')}</div><div class="scan-entry"><label class="field">${scanStep<3?'ขั้นที่ '+(scanStep+1)+': '+labels[scanStep]:'พร้อมบันทึก'}<input id="scanInput" placeholder="${scanStep<3?h(labels[scanStep]):'ยืนยันข้อมูลด้านล่าง'}" ${scanStep>=3?'disabled':''} autocomplete="off" inputmode="${scanStep===2?'numeric':'text'}"></label>${button('รับรหัส','scan-enter','secondary')}</div><div class="stack">${labels.map((label,i)=>`<div class="timeline"><div><small>${i+1}. ${h(label)}</small><br><b>${h(scanValues[i]||'ยังไม่ได้สแกน')}</b></div>${pill(i<scanStep?'✓ รับแล้ว':i===scanStep?'รอรหัส':'รอคิว',i<scanStep?'ok':i===scanStep?'blue':'')}</div>`).join('')}</div>${j&&emp&&p?`<div class="scan-record"><div><small>ชิ้นงาน</small><b>${h(j.name)}</b></div><div><small>Drawing</small><b>${h(j.drawing)}</b></div><div><small>จำนวนอ้างอิง</small><b>${fmt(j.qty)}</b></div><div><small>พนักงาน</small><b>${h(emp[1])}</b></div><div><small>Process</small><b>${h(p[2])}</b></div><div><small>บันทึกเวลา</small><b>เวลาปัจจุบัน</b></div></div><div class="actions">${button('ยืนยันบันทึก 1 เหตุการณ์','scan-save')}</div>`:''}`)}${panel('ทดสอบโดยไม่ใช้กล้อง',`<p class="muted" style="margin-bottom:12px">แตะรหัสตามลำดับ หรือเปิดบาร์โค้ดบนอีกเครื่องแล้วสแกน</p><h3>ใบสั่งผลิต</h3><div id="scanCloudJobs" class="samplebars" style="margin:8px 0 15px">${scanSampleJobs()}</div><h3>พนักงาน</h3><div class="samplebars" style="margin:8px 0 15px">${employees.slice(0,3).map(e=>sampleBarcode(e[0],e[2],1)).join('')}</div><h3>Process</h3><div class="samplebars" style="margin-top:8px">${procs.filter(p=>[20,30,35,40,55,70,75,85].includes(p[0])).map(p=>sampleBarcode(String(p[0]),p[2],2)).join('')}</div>`)}</div><div id="scanCloudHistory">${scanHistoryPanel()}</div>`;}
+function sampleBarcode(code,label,step){return `<button class="samplebar" data-action="sample:${step}:${h(code)}">${Code128.toSVG(code)}<b>${h(code)}</b><small>${h(label)}</small></button>`;}
+function takeCode(raw){if(scanStep>2)return;raw=String(raw||'').trim();if(!raw)return toast('กรอกรหัสก่อน',true);let val=raw;if(scanStep===0){if(!job(raw))return toast('ไม่พบใบสั่งผลิต '+raw,true);}else if(scanStep===1){if(!employees.some(e=>e[0]===raw))return toast('ไม่พบรหัสพนักงาน '+raw,true);}else{const p=procs.find(p=>String(p[0])===raw||p[1]===raw.toUpperCase());if(!p)return toast('ไม่พบรหัส Process '+raw,true);val=String(p[0]);}scanValues[scanStep]=val;scanStep++;stopCamera();render();toast('รับรหัส '+val+' แล้ว');if(scanStep<3)el('scanInput')?.focus();}
+async function startCamera(){if(stream||scanStep>2)return;if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)return toast('ต้องเปิดผ่าน HTTPS หรือใช้ช่องกรอกรหัสแทน',true);try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});const video=el('video');video.srcObject=stream;video.hidden=false;el('cameraIdle').hidden=true;el('reticle').hidden=false;await video.play();try{if('BarcodeDetector'in window){const fs=await BarcodeDetector.getSupportedFormats();const formats=['code_128','qr_code','code_39','ean_13','ean_8'].filter(x=>fs.includes(x));if(formats.length)detector=new BarcodeDetector({formats})}}catch{detector=null}cameraTimer=setInterval(decodeCamera,180);toast('เล็งกล้องที่บาร์โค้ด');}catch(e){stopCamera();toast('เปิดกล้องไม่ได้: '+e.message,true)}}
+function stopCamera(){clearInterval(cameraTimer);cameraTimer=null;stream?.getTracks().forEach(t=>t.stop());stream=null;detector=null;const video=el('video');if(video){video.srcObject=null;video.hidden=true;el('cameraIdle').hidden=false;el('reticle').hidden=true;}}
+const buffer=document.createElement('canvas'),ctx=buffer.getContext('2d',{willReadFrequently:true});async function decodeCamera(){if(!stream||cameraBusy||page!=='scan'||scanStep>2)return;const v=el('video');if(!v||v.readyState<2)return;cameraBusy=true;try{let code=null;if(detector)try{const a=await detector.detect(v);code=a[0]?.rawValue}catch{detector=null}if(!code){buffer.width=Math.min(1150,v.videoWidth);buffer.height=Math.max(1,Math.round(buffer.width*v.videoHeight/v.videoWidth));ctx.drawImage(v,0,0,buffer.width,buffer.height);code=Code128.decodeFrame(ctx.getImageData(0,0,buffer.width,buffer.height))}if(code&&(code!==lastScan||Date.now()-lastScanAt>1500)){lastScan=code;lastScanAt=Date.now();takeCode(code)}}catch{}finally{cameraBusy=false}}
+
+
+// ===== modules/stock.js =====
+function stock(){return `<div class="kpis">${kpi('รายการ Stock',data.stock.length,'สินค้าจำลอง')}${kpi('ต่ำกว่าจุดสั่งซื้อ',data.stock.filter(x=>stockQty(x.id)<x.min).length,'ตรวจสอบสต็อก')}${kpi('รับเข้าวันนี้',data.movement.filter(x=>x.date===today()&&x.kind==='รับเข้า').length,'รายการ')}${kpi('เบิกวันนี้',data.movement.filter(x=>x.date===today()&&x.kind==='เบิกออก').length,'รายการ')}</div>${panel('Stock คงเหลือ',table(['รหัส','วัสดุ/ชิ้นงาน','ประเภท','ที่เก็บ','คงเหลือ','ขั้นต่ำ','จัดการ'],data.stock.map(r=>[h(r.id),`<b>${h(r.name)}</b>`,h(r.category),h(r.location),pill(fmt(stockQty(r.id))+' '+r.unit,stockQty(r.id)<r.min?'bad':'ok'),fmt(r.min),button('รับ/เบิก','movement-new:'+r.id,'secondary tiny')])),button('+ รายการ Stock','stock-new'))}${panel('ประวัติรับ–เบิก',table(['วันที่','รหัส','ประเภท','จำนวน','หมายเหตุ'],[...data.movement].reverse().map(x=>[h(shortDate(x.date)),h(x.stock),pill(x.kind,x.kind==='รับเข้า'?'ok':'warn'),fmt(x.qty),h(x.note)])),button('CSV','export-movement','secondary tiny'))}`;}
+function editStock(){modal('เพิ่มรายการ Stock',field('รหัส','id','ST-SIM-'+String(data.stock.length+1).padStart(3,'0'))+field('ชื่อ','name')+select('ประเภท','category',['วัตถุดิบ','งานระหว่างผลิต','สินค้าสำเร็จ'],'วัตถุดิบ')+field('หน่วย','unit','ชิ้น')+field('คงเหลือตั้งต้น','opening',0,'number',true,'min="0" step="1"')+field('ขั้นต่ำ','min',0,'number',true,'min="0" step="1"')+field('ตำแหน่ง','location','A01'),f=>{if(record('stock',f.id))throw Error('รหัสซ้ำ');return setRecord('stock',{...f,opening:num(f.opening),min:num(f.min)});});}
+function movement(id){const s=record('stock',id);modal('รับเข้า / เบิกออก',`<div class="wide notice">${h(s.name)} · คงเหลือ ${fmt(stockQty(id))} ${h(s.unit)}</div>`+select('ประเภท','kind',['รับเข้า','เบิกออก'],'รับเข้า')+field('จำนวน','qty',1,'number',true,'min="1" step="1"')+field('วันที่','date',today(),'date')+area('หมายเหตุ','note'),f=>{if(f.kind==='เบิกออก'&&num(f.qty)>stockQty(id))throw Error('ยอดเบิกมากกว่าคงเหลือ');return setRecord('movement',{...f,id:uid(),stock:id,qty:num(f.qty)});});}
+
+
+// ===== modules/engineering.js =====
+function engineering(){return panel('เอกสารการผลิต / Engineering',table(['ใบผลิต','ชิ้นงาน','ชนิดเอกสาร','Rev.','สถานะ','หมายเหตุ','จัดการ'],data.document.map(d=>[h(d.job),h(job(d.job)?.name||'—'),h(d.kind),h(d.revision),pill(d.status,d.status==='พร้อม'?'ok':'warn'),h(d.note),button('แก้ไข','document-edit:'+d.id,'secondary tiny')])),button('+ เอกสาร','document-new'))+panel('งานที่ยังไม่มี Drawing',table(['ใบผลิต','ชิ้นงาน','วันส่ง','จัดการ'],allJobs().filter(j=>!data.document.some(d=>d.job===j.id&&d.kind==='Drawing'&&d.status==='พร้อม')).map(j=>[h(j.id),h(j.name),h(shortDate(j.due)),button('เพิ่มเอกสาร','document-for:'+j.id,'secondary tiny')])));}
+function editDoc(id,jid){const r=id?record('document',id):null;modal('เอกสาร Engineering',select('ใบผลิต','job',jobOpts(),r?.job||jid||data.job[0]?.id)+select('ชนิดเอกสาร','kind',['Drawing','Check sheet','PMIX','WI','Program','Jig','อื่น'],r?.kind)+field('Revision','revision',r?.revision||'A')+select('สถานะ','status',['รอจัดทำ','พร้อม','ต้องแก้ไข'],r?.status)+area('หมายเหตุ / รายการเอกสาร','note',r?.note),f=>setRecord('document',{...f,id:r?.id||uid(),updated:today()}));}
+
+
+// ===== modules/qc.js =====
+function qc(){const s=data.qc.reduce((a,r)=>[a[0]+r.good,a[1]+r.bad],[0,0]);return `<div class="kpis">${kpi('ตรวจแล้ว',fmt(s[0]+s[1]),'ชิ้นตัวอย่าง')}${kpi('ผ่าน',fmt(s[0]),'ชิ้น')}${kpi('NG',fmt(s[1]),'ชิ้น')}${kpi('รอแก้ไข',data.qc.filter(x=>x.status==='รอแก้ไข').length,'รายการ')}</div>${panel('ผลตรวจคุณภาพ','<div class="documents-last">'+table(['ใบผลิต','วันที่','จำนวนตรวจ','ผ่าน','NG','ปัญหา','สถานะ','จัดการ','เอกสารการผลิต'],[...data.qc].reverse().map(r=>[h(r.job),h(shortDate(r.date)),fmt(r.sample),fmt(r.good),fmt(r.bad),h(r.issue||'—'),pill(r.status,r.status==='ผ่าน'?'ok':'warn'),button('แก้ไข','qc-edit:'+r.id,'secondary tiny'),documentsFor(r.job)]))+'</div>',button('+ บันทึกผลตรวจ','qc-new')+printTools())}`;}
+function editQC(id){const r=id?record('qc',id):null;modal('บันทึกผลตรวจ QC',select('ใบผลิต','job',jobOpts(),r?.job||data.job[0]?.id)+field('วันที่','date',r?.date||today(),'date')+field('จำนวนตรวจ','sample',r?.sample||1,'number',true,'min="1" step="1"')+field('จำนวน NG','bad',r?.bad||0,'number',true,'min="0" step="1"')+select('สถานะ','status',['ผ่าน','รอแก้ไข','แก้ไขแล้ว'],r?.status)+area('รายละเอียดปัญหา','issue',r?.issue),f=>{const sample=num(f.sample),bad=num(f.bad);if(bad>sample)throw Error('NG ต้องไม่เกินจำนวนตรวจ');if(bad>0&&f.status==='ผ่าน')throw Error('มี NG ให้เลือกสถานะรอแก้ไขหรือแก้ไขแล้ว');return setRecord('qc',{...f,id:r?.id||uid(),sample,bad,good:sample-bad});});}
+
+
+// ===== modules/delivery.js =====
+function delivery(){return `<div class="kpis">${kpi('ใบผลิตค้างส่ง',allJobs().filter(j=>remaining(j)>0).length,'งาน')}${kpi('ส่งวันนี้',fmt(data.delivery.filter(d=>d.date===today()&&d.status==='ส่งแล้ว').reduce((n,d)=>n+d.qty,0)),'ชิ้นตามบันทึก')}${kpi('แผนส่งวันนี้',data.delivery.filter(d=>d.date===today()&&d.status==='วางแผน').length,'รายการ')}${kpi('แพ็คเสร็จรอส่ง',allJobs().filter(j=>procOf(j)[0]===85&&remaining(j)>0).length,'งาน')}</div>${panel('แผนส่งมอบ','<div class="documents-last">'+table(['ใบผลิต','ชิ้นงาน','วันที่','จำนวน','สถานะ','หมายเหตุ','จัดการ','เอกสารการผลิต'],[...data.delivery].sort((a,b)=>a.date.localeCompare(b.date)).map(d=>[h(d.job),h(job(d.job)?.name||'—'),h(shortDate(d.date)),fmt(d.qty),pill(d.status,d.status==='ส่งแล้ว'?'ok':'blue'),h(d.note),button('แก้ไข','delivery-edit:'+d.id,'secondary tiny'),documentsFor(d.job)]))+'</div>',button('+ แผนส่งมอบ','delivery-new')+printTools())}${panel('ใบผลิตที่ยังส่งไม่ครบ','<div class="documents-last">'+table(['ใบผลิต','ชิ้นงาน','วันส่ง','ค้างส่ง','สถานะผลิต','จัดการ','เอกสารการผลิต'],allJobs().filter(j=>remaining(j)>0).map(j=>[h(j.id),h(j.name),h(shortDate(j.due)),fmt(remaining(j)),status(j),button('จัดส่ง','delivery-for:'+j.id,'secondary tiny'),documentsFor(j.id)]))+'</div>')}<div class="notice">แพ็คเสร็จไม่เท่ากับส่งแล้ว ระบบหักยอดค้างส่งเมื่อมีบันทึก “ส่งแล้ว” แยกต่างหากเท่านั้น</div>`;}
+function editDelivery(id,jid){const r=id?record('delivery',id):null;const j=job(r?.job||jid||data.job[0]?.id);modal('แผนส่งมอบ / ผลส่งมอบ',select('ใบผลิต','job',jobOpts(),j?.id)+field('วันที่','date',r?.date||today(),'date')+field('จำนวน','qty',r?.qty||1,'number',true,'min="1" step="1"')+select('สถานะ','status',['วางแผน','ส่งแล้ว'],r?.status)+area('หมายเหตุ','note',r?.note),f=>{const jj=job(f.job);const old=r?.status==='ส่งแล้ว'&&r.job===f.job?r.qty:0;if(f.status==='ส่งแล้ว'&&num(f.qty)>remaining(jj)+old)throw Error('จำนวนส่งเกินยอดค้างส่ง');return setRecord('delivery',{...f,id:r?.id||uid(),qty:num(f.qty)});});}
+
+
+// ===== modules/improvement.js =====
+function tasks(){return `<div class="section-head"><div><h2>ติดตามงานและปัญหา</h2><p>แยกผู้รับผิดชอบ กำหนดวัน และเป้าหมายความคืบหน้า</p></div>${button('+ เพิ่มงาน','task-new')}</div><div class="task-cards">${['รอดำเนินการ','กำลังทำ','เสร็จแล้ว'].map(st=>`<section class="panel"><div class="panel-head"><h3>${st}</h3>${pill(data.task.filter(t=>t.status===st).length)}</div>${data.task.filter(t=>t.status===st).map(t=>`<div class="job-card"><small>${h(t.dept)} · ส่ง ${shortDate(t.due)}</small><h3>${h(t.title)}</h3><p>${h(t.note||'')}</p><small>${h(t.owner)}</small><div class="row"><div class="bar" style="flex:1"><span style="width:${Math.min(100,Math.max(0,num(t.progress)))}%"></span></div><b>${fmt(t.progress)}%</b></div><div class="row">${button('แก้ไข','task-edit:'+t.id,'secondary tiny')}</div></div>`).join('')||empty()}</section>`).join('')}</div>`;}
+function editTask(id){const r=id?record('task',id):null;modal('งาน Improvement / ปัญหา',field('ชื่องาน','title',r?.title)+select('แผนก','dept',['Planning','Engineering','Production','Stock','QC','Delivery',...departments.filter(d=>d!=='QC')],r?.dept)+field('ผู้รับผิดชอบ (สมมติ)','owner',r?.owner)+field('กำหนดเสร็จ','due',r?.due||today(),'date')+select('สถานะ','status',['รอดำเนินการ','กำลังทำ','เสร็จแล้ว'],r?.status)+field('ความคืบหน้า %','progress',r?.progress||0,'number',true,'min="0" max="100" step="1"')+area('รายละเอียด','note',r?.note),f=>setRecord('task',{...f,id:r?.id||uid(),progress:f.status==='เสร็จแล้ว'?100:num(f.progress)}));}
+
+
+// ===== modules/vision.js =====
+function vision(){return `<div class="notice">ทดลองวิเคราะห์ภาพในอุปกรณ์เท่านั้น ไม่ส่งภาพไปฐานข้อมูล หลีกเลี่ยงการใช้ภาพหรือ Drawing จริงในเดโมนี้</div><div class="grid2">${panel('ภาพที่ต้องการทดสอบ',`<label class="field">เลือกภาพ / ถ่ายภาพ<input id="photoInput" type="file" accept="image/*" capture="environment"></label><div id="photoBox" class="photo-box" style="margin-top:12px">ยังไม่ได้เลือกภาพ</div><div class="row" style="margin-top:12px">${button('ค้นหาชิ้นส่วนรูปทรง','vision-part')}${button('จำแนกวัตถุ AI','vision-ai','secondary')}</div><small>AI ใช้ MobileNet ที่โหลดฟรีผ่านอินเทอร์เน็ต · ไม่ใช่โมเดล QC งานจริง</small>`)}${panel('ผลการทดลอง',`<div id="visionResult">${empty('เลือกภาพแล้วกดวิเคราะห์')}</div>`)} </div>${panel('ชิ้นงานตัวอย่างสำหรับทดลองเทียบรูปทรง',`<div class="grid3">${['washer','plate','bracket','triangle','square','slot'].map((k,i)=>`<div><button class="module" style="width:100%" data-action="vision-sample:${k}"><div class="part-sample"><canvas id="part-${k}" width="120" height="120"></canvas></div><strong>${['แหวนกลม','แผ่นรู 4 มุม','ขายึด L','แผ่นสามเหลี่ยม','แผ่นสี่เหลี่ยม','แผ่นรูยาว'][i]}</strong><small>แตะเพื่อใช้เป็นภาพทดสอบ</small></button></div>`).join('')}</div>`)}`;}
+function drawPart(c,key){const x=c.getContext('2d');x.fillStyle='#f3f4f6';x.fillRect(0,0,120,120);x.fillStyle='#354657';x.beginPath();if(key==='washer'){x.arc(60,60,43,0,Math.PI*2);x.arc(60,60,19,0,Math.PI*2,true);x.fill('evenodd');}else if(key==='plate'){x.fillRect(17,22,86,76);x.fillStyle='#f3f4f6';for(const a of [32,88])for(const b of [37,83]){x.beginPath();x.arc(a,b,7,0,Math.PI*2);x.fill();}}else if(key==='bracket'){x.fillRect(18,20,28,82);x.fillRect(18,74,84,28);}else if(key==='triangle'){x.moveTo(60,12);x.lineTo(108,104);x.lineTo(12,104);x.closePath();x.fill();}else if(key==='square')x.fillRect(22,22,76,76);else{x.fillRect(12,37,96,46);x.fillStyle='#f3f4f6';x.beginPath();x.roundRect(32,51,56,18,9);x.fill();}}
+function imageFeatures(img){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,32,32);const w=img.naturalWidth||img.width,hh=img.naturalHeight||img.height,scale=32/Math.max(w,hh);x.drawImage(img,(32-w*scale)/2,(32-hh*scale)/2,w*scale,hh*scale);const a=x.getImageData(0,0,32,32).data,gray=[];for(let i=0;i<a.length;i+=4)gray.push((a[i]*.3+a[i+1]*.59+a[i+2]*.11));const avg=gray.reduce((a,b)=>a+b,0)/gray.length;return gray.map(g=>g<avg-10?1:0);}
+function photoSet(url){selectedPhoto=url;el('photoBox').innerHTML=`<img id="visionPhoto" alt="ภาพทดสอบ" src="${h(url)}">`;el('visionResult').innerHTML=empty('พร้อมวิเคราะห์');}
+function partCompare(){const img=el('visionPhoto');if(!img||!img.complete)return toast('กรุณาเลือกภาพก่อน',true);const f=imageFeatures(img);const names={washer:'แหวนกลม',plate:'แผ่นรู 4 มุม',bracket:'ขายึด L',triangle:'แผ่นสามเหลี่ยม',square:'แผ่นสี่เหลี่ยม',slot:'แผ่นรูยาว'};const rows=Object.keys(names).map(k=>{const ref=imageFeatures(el('part-'+k)),dist=f.reduce((a,b,i)=>a+(b!==ref[i]?1:0),0);return {name:names[k],score:Math.round((1-dist/f.length)*100)}}).sort((a,b)=>b.score-a.score);el('visionResult').innerHTML='<h3>ความคล้ายรูปทรง (ภาพต้นแบบ)</h3>'+rows.map(r=>`<div class="dept-row"><b>${h(r.name)}</b><div class="bar"><span style="width:${r.score}%"></span></div>${r.score}%</div>`).join('')+'<small>เป็นการเปรียบเทียบพิกเซลกับรูปจำลอง ไม่ใช่ความมั่นใจของ AI และไม่สามารถตัดสินงาน QC ได้</small>';}
+function scriptLoad(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(Error('โหลดโมเดลไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต'));document.head.appendChild(s)})}async function classify(){const img=el('visionPhoto');if(!img||!img.complete)return toast('กรุณาเลือกภาพก่อน',true);const out=el('visionResult');out.textContent='กำลังดาวน์โหลดและประมวลผลโมเดลฟรี…';try{if(!visionModel){if(!window.tf)await scriptLoad('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');if(!window.mobilenet)await scriptLoad('https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js');visionModel=await mobilenet.load({version:2,alpha:0.5});}const r=await visionModel.classify(img,3);out.innerHTML='<h3>MobileNet · ผลจำแนกวัตถุ</h3>'+r.map(x=>`<div class="timeline"><div><b>${h(x.className)}</b><div class="bar"><span style="width:${x.probability*100}%"></span></div></div><b>${Math.round(x.probability*100)}%</b></div>`).join('')+'<small>โมเดลทั่วไป ไม่ได้ฝึกให้แยกชิ้นงานหรือความเสียหายของโรงงาน</small>';}catch(e){out.innerHTML=empty(e.message);}}
+
+
+// ===== modules/settings.js =====
+function settings(){
+ const title='SM LAB Online · Supabase';
+ if(!session)return `<div class="auth">${panel(title,`<div class="notice">ระบบออนไลน์: ข้อมูลอยู่ใน Supabase ไม่ใช่ในเครื่องนี้ กรุณาเข้าสู่ระบบก่อนใช้งานทุกโมดูล และใช้บัญชีเดียวกันเพื่อดูข้อมูลจากหลายอุปกรณ์</div><div class="stack"><label class="field">อีเมลบัญชีทดลอง<input id="email" type="email" autocomplete="email" placeholder="อีเมล"></label><label class="field">รหัสผ่าน<input id="password" type="password" minlength="8" autocomplete="current-password" placeholder="อย่างน้อย 8 ตัวอักษร"></label><div class="row">${button('เข้าสู่ระบบออนไลน์','login')}${button('สร้างบัญชีทดลอง','signup','secondary')}</div><small>ห้ามใช้รหัสผ่านบริษัทหรือข้อมูลจริง หากสมัครใหม่แล้วต้องยืนยันอีเมล ให้เปิดอีเมลยืนยันก่อน</small></div>`)}</div>`;
+ const ready=cloudReady&&!cloudError&&navigator.onLine;
+ return `<div class="auth">${panel(title,`<div class="notice">บัญชี: ${h(session.user.email||session.user.id)}<br>สถานะ: ${ready?'เชื่อมต่อ Supabase แล้ว':'ยังไม่ได้เชื่อมต่อสำเร็จ'}<br>ข้อมูลแยกตามบัญชี ไม่ใช่พื้นที่ทำงานร่วมกันหลายบัญชี</div><div class="stack"><div class="timeline"><b>ฐานข้อมูลส่วนกลาง</b>${pill(ready?'เชื่อมต่อ':'ต้องตรวจสอบ',ready?'ok':'warn')}</div>${cloudError?`<div class="notice warn">${h(cloudError)}</div>`:''}<div class="row">${button('ดึงข้อมูลล่าสุด','sync')}${button('ออกจากระบบ','logout','secondary')}</div></div>`)}`
+ +(ready?panel('ข้อมูลบน Cloud',`<p>ใบสั่งผลิต ${fmt(data.job.length)} รายการ · Workflag ${fmt(data.scan.length)} เหตุการณ์</p><div class="row">${button('ส่งออก JSON','export-all','secondary')}${button('ส่งออก Workflag CSV','export-scan','secondary')}</div>${[...types,'scan'].every(k=>data[k].length===0)?`<div class="notice warn" style="margin-top:15px">บัญชีใหม่ยังไม่มีข้อมูล ต้องสร้างใบผลิตเองหรือกดเพิ่มข้อมูลสมมติบน Cloud ก่อน</div><div class="row">${button('เพิ่มข้อมูลสมมติลง Cloud','seed-cloud','secondary')}</div>`:''}`):'')
+ +panel('ขอบเขต',`<p class="muted">V0.4 Cloud-first · บันทึกลง Supabase ก่อนแจ้งสำเร็จ · ไม่มีโหมดเก็บข้อมูลธุรกิจในเครื่อง · ไม่เชื่อม Drive Y, POonline หรือระบบจริง · ใช้ข้อมูลสมมติเท่านั้น · ค่าใช้จ่ายเพิ่ม 0 บาท</p>`)+ '</div>';
+}
+
+
+// ===== modules/stations/shared.js =====
+// Read-only station adapter; each station has its own module entry. Routing remains job-specific.
+function stationWorkspace(config){
+ const d=config.department;
+ const active=d?allJobs().filter(j=>remaining(j)>0&&procOf(j)[3]===d):[];
+ const plans=d?data.plan.filter(p=>p.dept===d&&job(p.job)).sort((a,b)=>a.date.localeCompare(b.date)||num(a.order)-num(b.order)):[];
+ const statusMarkup=config.mapped?'<div class="notice">ใช้สถานะและแผนจาก Workflag จำลอง ไม่ใช่ Routing บังคับของทุกชิ้นงาน</div>':'<div class="notice">Spot Nut ยังไม่มี Process Code หรือ Routing ที่ยืนยันแล้ว จึงยังไม่ผูกกับ Workflag หรือสร้างเหตุการณ์สแกนใหม่</div>';
+ const k='<div class="kpis">'+kpi('งานตามสถานะปัจจุบัน',config.mapped?active.length:'—')+kpi('แผนวันนี้',config.mapped?plans.filter(p=>p.date===today()).length:'—')+kpi('งานเกินกำหนด',config.mapped?active.filter(late).length:'—')+kpi('แผนทั้งหมด',config.mapped?plans.length:'—')+'</div>';
+ return statusMarkup+k+panel('งานปัจจุบัน',active.length?table(['ใบผลิต','ชิ้นงาน','สถานะ','วันส่ง','ค้างส่ง','จัดการ'],active.map(j=>[h(j.id),h(j.name),status(j),h(shortDate(j.due)),fmt(remaining(j)),button('ดูงาน','job-view:'+j.id,'secondary tiny')])):empty(config.mapped?'ยังไม่มีงานที่อยู่ขั้นตอนนี้':'ยังไม่กำหนดแหล่งข้อมูล'),config.mapped?button('Workflag Scan','nav-scan'):button('Vision Lab','nav-vision','secondary'))+
+ panel('คิวงานตามแผน',plans.length?table(['วันที่','คิว','ใบผลิต','ชิ้นงาน','สถานะ','จัดการ'],plans.map(p=>[h(shortDate(p.date)),fmt(p.order),h(p.job),h(job(p.job).name),status(job(p.job)),button('ดูงาน','job-view:'+p.job,'secondary tiny')])):empty(config.mapped?'ยังไม่มีแผนของแผนก':'รอ Mapping แผนและ Routing'),button('Production Planning','nav-planning','secondary'))+
+ panel('ขอบเขตการพัฒนารายแผนก','<p class="muted">'+h(config.notes)+'</p>',button('Engineering','nav-engineering','secondary'));
+}
+
+
+// ===== modules/stations/pmix.js =====
+function pmixStation(){return stationWorkspace({department:'PMIX',mapped:true,notes:'พื้นที่เตรียม PMIX / Cutting Program; ต้องยืนยันข้อมูลโปรแกรม วัสดุ และการปล่อยงานก่อนเชื่อมเครื่องจริง'})}
+
+
+// ===== modules/stations/cutting.js =====
+function cuttingStation(){return stationWorkspace({department:'ตัด',mapped:true,notes:'แยก Turret Punching และ Laser Cutting เมื่อมี Machine Master; ยังไม่ผูกข้อมูลกับเครื่องจริงหรือกำหนดกำลังผลิต'})}
+
+
+// ===== modules/stations/bending.js =====
+function bendingStation(){return stationWorkspace({department:'พับ',mapped:true,notes:'ต่อยอดคิวตามเครื่องพับ, Drawing, Program, Setup และ WI เมื่อยืนยัน Machine/Operation Master'})}
+
+
+// ===== modules/stations/spot.js =====
+function spotStation(){return stationWorkspace({department:null,mapped:false,notes:'เตรียม Module Spot Nut Inspection: จำนวน ตำแหน่ง ขนาด; OK / NG / REVIEW และพนักงานตัดสินขั้นสุดท้าย ยังไม่มีการตรวจภาพจริงหรือเชื่อมเครื่อง'})}
+
+
+// ===== modules/stations/welding.js =====
+function weldingStation(){return stationWorkspace({department:'เชื่อม',mapped:true,notes:'ต่อยอด Station / ประเภทงานเชื่อมและ Robot; รอ Routing, เวลาทำงาน และทรัพยากรที่ยืนยัน'})}
+
+
+// ===== modules/stations/grinding.js =====
+function grindingStation(){return stationWorkspace({department:'เจียร',mapped:true,notes:'ต่อยอดคิวตาม Station, จุดตรวจผิวงานและเกณฑ์รับส่ง; รอ Working Time และ WI ที่ยืนยัน'})}
+
+
+// ===== modules/dashboard.js =====
+function dashboard(){
+ const open=allJobs().filter(j=>remaining(j)>0),urgent=open.filter(late),packed=open.filter(j=>procOf(j)[0]===85),todayPlans=data.plan.filter(p=>p.date===today());
+ const tile=m=>`<button class="module-tile" data-nav="${h(m.id)}"><span class="mod-icon">${h(m.icon)}</span><span><b>${h(m.label)}</b><small>${h(m.summary)}</small></span><span class="tile-arrow">›</span></button>`;
+ const route={'PMIX':'pmix','ตัด':'cutting','พับ':'bending','เชื่อม':'welding','เจียร':'grinding','QC':'qc','แพ็ค':'packing'};const steps=['รอผลิต',...departments,'ไม่ระบุ'].map(d=>{const count=open.filter(j=>procOf(j)[3]===d).length;return `<button class="stage" data-nav="${route[d]||'production'}"><span>${h(d)}</span><b>${count}</b><i style="--fill:${open.length?Math.round(count/open.length*100):0}%"></i></button>`}).join('');
+ const attention=urgent.length?table(['ใบผลิต','งาน','วันส่ง','สถานะ','ค้างส่ง','จัดการ'],urgent.map(j=>[h(j.id),h(j.name),h(shortDate(j.due)),status(j),fmt(remaining(j)),button('ดูงาน','job-view:'+j.id,'secondary tiny')])):empty('ไม่มีงานเกินกำหนดในข้อมูลจำลอง');
+ return '<div class="kpis">'+kpi('งานค้างส่ง',open.length,'ใบผลิต')+kpi('เกินกำหนด',urgent.length,'ใบผลิต')+kpi('แผนวันนี้',todayPlans.length,'รายการ')+kpi('แพ็คเสร็จรอส่ง',packed.length,'ใบผลิต')+'</div>'+
+ panel('สถานะงานตามกระบวนการ','<div class="stage-grid">'+steps+'</div>',button('เปิด Production','nav-production','secondary'))+
+ panel('งานที่ต้องติดตาม',attention)+
+ moduleGroups.map(g=>panel(g.label,'<div class="module-grid">'+moduleRegistry.filter(m=>m.group===g.id&&m.id!=='dashboard').map(tile).join('')+'</div>')).join('');
+}
+
+
+// ===== modules/orders.js =====
+function orders(){
+ const groups=new Map();for(const j of allJobs()){const key=j.po||'ไม่ระบุ PO';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(j)}
+ const rows=[...groups].map(([po,jobs])=>[h(po),jobs.map(j=>h(j.id)).join('<br>'),jobs.map(j=>h(j.name)).join('<br>'),fmt(jobs.reduce((s,j)=>s+num(j.qty),0)),fmt(jobs.reduce((s,j)=>s+remaining(j),0)),h(shortDate(jobs[0]?.due)),jobs.map(j=>button('ดู '+h(j.id),'job-view:'+j.id,'secondary tiny')).join(' ')]);
+ return '<div class="kpis">'+kpi('PO จำลอง',groups.size)+kpi('ใบสั่งผลิต',data.job.length)+kpi('PO ค้างส่ง',[...groups.values()].filter(js=>js.some(j=>remaining(j)>0)).length)+kpi('เกินกำหนด',allJobs().filter(late).length)+'</div>'+panel('Customer PO / Production Order',table(['PO','ใบผลิต','ชิ้นงาน','จำนวนอ้างอิง','ค้างส่ง','วันส่งเร็วสุด','ดูรายละเอียด'],rows),button('+ ใบสั่งผลิต','job-new'))+panel('Forecast / การเปลี่ยนแปลง PO','<p class="muted">รอ Master PO, Forecast และกฎการแก้ไขจากทีม Planning ก่อนพัฒนาการนำเข้าและ Revision; ตารางด้านบนอ่านใบผลิตจำลอง ไม่ใช่ PO Master จริง</p>',button('วางแผนผลิต','nav-planning','secondary'));
+}
+
+
+// ===== modules/capacity.js =====
+let capacityConfig={date:null,minutes:4,hours:8,units:1};
+function capacity(){
+ const day=capacityConfig.date||today();
+ const rows=departments.map(d=>{
+   const ps=data.plan.filter(p=>p.date===day&&p.dept===d&&job(p.job));
+   const demand=ps.reduce((n,p)=>n+remaining(job(p.job)),0);
+   const load=demand*capacityConfig.minutes/60,avail=capacityConfig.hours*capacityConfig.units;
+   return [h(d),ps.length,fmt(demand),load.toFixed(1),avail.toFixed(1),avail>0?(load/avail*100).toFixed(0)+'%':'—',pill(load>avail?'เกินกำลังจำลอง':'อยู่ในกำลังจำลอง',load>avail?'warn':'ok')];
+ });
+ return panel('สมมติฐานการคำนวณ',`<div class="notice">เครื่องคิดเลขเบื้องต้นสำหรับทดลองเท่านั้น: เวลาต่อชิ้นและจำนวนทรัพยากรใช้ค่าเดียวกันทุกแผนก ไม่ใช่ Capacity จริง และไม่สมมติว่าโยกคนข้ามแผนกได้</div><div class="form-grid capacity-inputs"><label class="field">วันที่แผน<input id="capacityDate" type="date" value="${h(day)}"></label><label class="field">นาทีต่อชิ้น (สมมติ)<input id="capacityMinutes" type="number" min="0.1" max="600" step="0.1" value="${capacityConfig.minutes}"></label><label class="field">ชั่วโมงสุทธิต่อทรัพยากร<input id="capacityHours" type="number" min="0.1" max="24" step="0.1" value="${capacityConfig.hours}"></label><label class="field">จำนวนทรัพยากรต่อแผนก<input id="capacityUnits" type="number" min="1" max="100" step="1" value="${capacityConfig.units}"></label></div><button class="btn" id="capacityCalculate">คำนวณ</button>`)+panel('ภาระงานเทียบกำลังผลิตจำลอง',table(['แผนก','แผนงาน','ค้างส่งอ้างอิง','ชั่วโมงต้องใช้','ชั่วโมงที่มี','Load','ประเมิน'],rows),button('ไปหน้าวางแผน','nav-planning','secondary'))+panel('ข้อมูลที่ต้องยืนยันก่อนคำนวณจริง','<p class="muted">Routing, เวลาต่อ Model/Operation, Setup Time, ปฏิทินและเวลาสุทธิ, คนและเครื่องตาม Fixed Position, WIP, NG/Rework, OT</p>');
+}
+function bindCapacityControls(){
+ const b=el('capacityCalculate');if(!b)return;b.onclick=()=>{const date=el('capacityDate').value,mins=Number(el('capacityMinutes').value),hours=Number(el('capacityHours').value),units=Number(el('capacityUnits').value);if(!date||!Number.isFinite(mins)||mins<.1||mins>600||!Number.isFinite(hours)||hours<.1||hours>24||!Number.isInteger(units)||units<1||units>100)return toast('กรุณาระบุค่าจำลองในช่วงที่กำหนด',true);capacityConfig={date,minutes:mins,hours,units};render()};
+}
+
+
+// ===== modules/purchasing.js =====
+function purchasing(){
+ const rows=data.stock.filter(s=>s.category==='วัตถุดิบ'||s.category==='Purchased Parts').map(s=>{const q=stockQty(s.id),gap=Math.max(0,num(s.min)-q);return [h(s.id),h(s.name),fmt(q)+' '+h(s.unit),fmt(s.min),fmt(gap),gap?pill('ต่ำกว่าขั้นต่ำ','warn'):pill('เพียงพอตามขั้นต่ำ','ok'),button('ดู Stock','nav-stock','secondary tiny')]});
+ return panel('รายการที่ควรพิจารณาจัดซื้อ',table(['รหัส','วัสดุ','คงเหลือ','ขั้นต่ำ','ขาดจากขั้นต่ำ','สถานะ','จัดการ'],rows),button('จัดการ Stock','nav-stock','secondary'))+panel('Purchasing Workflow','<div class="flow-line"><b>Stock Request</b><span>→</span><b>ตรวจความต้องการ</b><span>→</span><b>Purchase Order</b><span>→</span><b>รับเข้า Stock</b></div><p class="muted section-gap">หน้านี้เป็นรายการแจ้งเตือนจาก Stock จำลอง ยังไม่ออกใบสั่งซื้อจริง ไม่คำนวณ Lead Time จากผู้ขาย และไม่ส่งคำสั่งไปภายนอก</p>');
+}
+
+
+// ===== modules/rework.js =====
+function rework(){
+ const rows=data.qc.filter(q=>q.bad>0||q.status==='รอแก้ไข');
+ return '<div class="kpis">'+kpi('รายการมี NG',rows.length)+kpi('ชิ้น NG ตามผลตรวจ',rows.reduce((s,q)=>s+num(q.bad),0))+kpi('รอแก้ไข',rows.filter(q=>q.status==='รอแก้ไข').length)+kpi('แก้ไขแล้ว',rows.filter(q=>q.status==='แก้ไขแล้ว').length)+'</div>'+panel('Defect / Rework',table(['ใบผลิต','ชิ้นงาน','NG','ปัญหา','สถานะ QC','จัดการ'],rows.map(q=>[h(q.job),h(job(q.job)?.name||'—'),fmt(q.bad),h(q.issue||'—'),pill(q.status,q.status==='รอแก้ไข'?'warn':'ok'),button('ดูผลตรวจ / แก้ไข','qc-edit:'+q.id,'secondary tiny')])),button('บันทึกผล QC','nav-qc','secondary'))+panel('ขอบเขตการทดลอง','<p class="muted">เชื่อมจากผล QC เดิม; ประวัติ Rework/Recheck แยกเหตุการณ์ สาเหตุขั้นตอน และผลกระทบ Capacity ยังต้องออกแบบเพิ่ม ไม่ถือว่าผู้พบ NG เป็นผู้ก่อเหตุ</p>');
+}
+
+
+// ===== modules/packing.js =====
+function packing(){
+ const jobs=allJobs().filter(j=>[75,80,85].includes(procOf(j)[0])&&remaining(j)>0);
+ return '<div class="kpis">'+kpi('ตรวจเสร็จ',jobs.filter(j=>procOf(j)[0]===75).length)+kpi('กำลังแพ็ค',jobs.filter(j=>procOf(j)[0]===80).length)+kpi('แพ็คเสร็จ',jobs.filter(j=>procOf(j)[0]===85).length)+kpi('ผล QC รอแก้ไข',jobs.filter(j=>data.qc.some(q=>q.job===j.id&&q.status==='รอแก้ไข')).length)+'</div>'+panel('งานเตรียมแพ็คและส่งมอบ',table(['ใบผลิต','ชิ้นงาน','สถานะล่าสุด','QC','ค้างส่ง','จัดการ'],jobs.map(j=>[h(j.id),h(j.name),status(j),data.qc.some(q=>q.job===j.id&&q.status==='รอแก้ไข')?pill('รอแก้ไข','warn'):pill('ตรวจผล QC ก่อนแพ็ค'),fmt(remaining(j)),button('ดูงาน','job-view:'+j.id,'secondary tiny')])),button('Workflag Scan','nav-scan','secondary')+button('Delivery','nav-delivery','secondary'))+panel('ข้อควรตรวจ','<p class="muted">สถานะ Workflag ไม่ได้ยืนยันจำนวน QC ผ่านหรือจำนวนสินค้าที่แพ็คจริง ต้องตรวจผล QC และยอดส่งมอบก่อนดำเนินการ</p>');
+}
+
+
+// ===== modules/assistant.js =====
+let assistantDept='ตัด';
+function assistant(){
+ const ps=data.plan.filter(p=>p.dept===assistantDept&&p.date===today()&&job(p.job)).sort((a,b)=>num(a.order)-num(b.order));
+ return panel('คิวงานวันนี้',`<label class="field">แผนก<select id="assistantDept">${departments.map(d=>`<option ${d===assistantDept?'selected':''}>${h(d)}</option>`).join('')}</select></label>`+(ps.length?table(['คิว','ใบผลิต','ชิ้นงาน','สถานะ','จำนวนอ้างอิง','จัดการ'],ps.map(p=>{const j=job(p.job);return [fmt(p.order),h(j.id),h(j.name),status(j),fmt(j.qty),button('ดูงาน / สแกน','job-view:'+j.id,'secondary tiny')]})):empty('วันนี้ยังไม่มีแผนสำหรับแผนกที่เลือก')),button('เปิดแผนผลิต','nav-planning','secondary')+button('สแกนงาน','nav-scan'))+panel('เอกสารและขั้นตอนทำงาน','<p class="muted">เปิดใบผลิตเพื่อดู Drawing, WI/Check Sheet และประวัติสแกน ส่วนคำแนะนำ AI ราย Model และการจัดคิวระดับเครื่องจะพัฒนาหลังยืนยัน Routing</p>',button('Engineering','nav-engineering','secondary'));
+}
+function bindAssistantControls(){const e=el('assistantDept');if(e)e.onchange=()=>{assistantDept=e.value;render()}}
+
+
+// ===== modules/simulation.js =====
+let simConfig={remaining:120,rate:20,hours:8,ot:3};
+function simulation(){
+ const s=simConfig,normal=Math.floor(s.rate*s.hours),withOT=Math.floor(s.rate*(s.hours+s.ot));
+ return panel('จำลอง OT / ไม่เปิด OT',`<div class="notice">สมมติทรัพยากรหนึ่งชุดและอัตราคงที่ ไม่ใช่ผลคำนวณโรงงานจริง ไม่คิด Setup, NG หรือทรัพยากรจำกัด</div><div class="form-grid capacity-inputs"><label class="field">งานค้าง (ชิ้น)<input id="simRemain" type="number" min="0" step="1" value="${s.remaining}"></label><label class="field">ชิ้นต่อชั่วโมง<input id="simRate" type="number" min="0" value="${s.rate}"></label><label class="field">ชั่วโมงปกติ<input id="simHours" type="number" min="0" max="24" value="${s.hours}"></label><label class="field">ชั่วโมง OT<input id="simOT" type="number" min="0" max="24" value="${s.ot}"></label></div><button class="btn" id="simCalculate">เปรียบเทียบ</button>`)+panel('ผลเปรียบเทียบ',table(['รูปแบบ','ทำได้ในช่วงจำลอง','คงเหลือ'],[['ไม่เปิด OT',fmt(Math.min(s.remaining,normal)),fmt(Math.max(0,s.remaining-normal))],['เปิด OT',fmt(Math.min(s.remaining,withOT)),fmt(Math.max(0,s.remaining-withOT))]]),button('Capacity Planning','nav-capacity','secondary'));
+}
+function bindSimulationControls(){const b=el('simCalculate');if(!b)return;b.onclick=()=>{const ids=['simRemain','simRate','simHours','simOT'],v=ids.map(id=>Number(el(id).value));if(ids.some(id=>el(id).value.trim()==='')||v.some(x=>!Number.isFinite(x)||x<0)||!Number.isInteger(v[0])||v[2]+v[3]>24)return toast('ตรวจค่าจำนวนและชั่วโมงรวมไม่เกิน 24',true);simConfig={remaining:v[0],rate:v[1],hours:v[2],ot:v[3]};render()}}
+
+
+// ===== modules/master.js =====
+function master(){
+ return panel('Process Master จำลอง',table(['Code','ตัวย่อ','สถานะ','แผนก'],procs.map(p=>[h(p[0]),h(p[1]),h(p[2]),h(p[3])]))+ '<p class="muted section-gap">รายการจาก V0.2 ใช้สำหรับทดสอบ Workflag; Routing ของแต่ละ Model ยังไม่ได้กำหนด</p>')+panel('Employee Master จำลอง',table(['รหัส','ชื่อ','แผนก'],employees.map(e=>e.map(h))))+panel('รายการ Master ที่ต้องรวบรวม',table(['ชุดข้อมูล','สถานะ'],[['Customer / Supplier','รอข้อมูล'],['Material / Part / BOM','รอข้อมูล'],['Machine / Station','รอข้อมูล'],['Routing / Model','รอข้อมูล'],['Work Calendar / Capacity','รอข้อมูล'],['Employee / Skill','ตัวอย่างจำลองเท่านั้น']].map(r=>r.map(h))));
+}
+
+
+// ===== modules/data.js =====
+const labDataDictionary=[
+ ['job','ใบผลิต','Planning','id','po, material, drawing, qty, due'],
+ ['plan','แผนรายแผนก','Planning','id / job','dept, date, order'],
+ ['document','เอกสาร','Engineering','id / job','kind, revision, status'],
+ ['stock','วัสดุ / ชิ้นงาน','Stock','id','category, opening, min, unit'],
+ ['movement','รับ / เบิก','Stock','id / stock','kind, qty, date'],
+ ['scan','เหตุการณ์ Workflag','Production','event_id / order_no','employee_code, process_code, scanned_at'],
+ ['qc','ผลตรวจ','QC','id / job','sample, good, bad, status'],
+ ['delivery','แผน / ผลส่ง','Delivery','id / job','qty, date, status'],
+ ['task','งานปรับปรุง','Improvement','id','dept, owner, due, progress'],
+ ['part','ภาพจำลอง','AI Vision','id','ข้อมูลทดลอง']
+];
+function dataManagement(){
+ return panel('ข้อมูลที่ใช้งานใน Lab',table(['ชนิด','ความหมาย','จำนวนรายการ','เจ้าของข้อมูลที่เสนอ','คีย์อ้างอิง','ฟิลด์หลัก'],labDataDictionary.map(([k,label,owner,key,fields])=>[h(k),h(label),fmt(data[k]?.length||0),h(owner),h(key),h(fields)])),button('Export JSON','export-all','secondary')+button('CSV Workflag','export-scan','secondary'))+panel('ขอบเขตข้อมูล','<p class="muted">ข้อมูลสมมติเท่านั้น · ไม่เชื่อม Drive Y หรือ POonline · การส่งออก CSV 11 ช่องยังทำงานแบบเดิม · มาตรฐานนี้เป็นแบบร่างสำหรับ Lab ไม่ใช่ Schema สุดท้ายของ SM NEXUS</p>');
+}
+
+
+// ===== modules/integration.js =====
+function integration(){
+ const edges=[['Order','Planning','job.id / plan.job'],['Engineering','Production','document.job / job.id'],['Planning','Production','plan.job / job.id'],['Production','Workflag','order_no / job.id'],['Workflag','Tracking','latest event'],['Stock','Purchasing','stock.id / movement.stock'],['QC','Rework','qc.job / qc.id'],['Packing','Delivery','job.id / delivery.job'],['Delivery','Dashboard','qty / สถานะส่งแล้ว']];
+ return panel('การเชื่อมต่อโมดูลใน Lab',table(['ต้นทาง','ปลายทาง','ตัวอ้างอิง'],edges.map(r=>r.map(h))))+panel('ข้อกำหนดสำหรับ Developer','<ul class="contract-list"><li>แก้เฉพาะไฟล์ของโมดูลที่รับผิดชอบและทดสอบร่วมกับชุดข้อมูลจำลอง</li><li>ห้ามเปลี่ยน Master Key, Data Contract หรือ Core โดยไม่ทบทวนผลกระทบ</li><li>ใช้ Branch แยกและตรวจ Regression ก่อนรวมงาน</li><li>ไม่เชื่อม Drive Y, ไม่แก้ POonline / WorkflagScanRecord จริง</li><li>ไม่มีข้อมูลจริงหรือ Secret Key ใน Repository Public</li></ul>',button('ดู Data Management','nav-data','secondary'));
+}
+
+
+// ===== core/registry.js =====
+// Module catalog for SM LAB, not a final production schema.
+const moduleGroups=[
+ {id:'management',label:'Management'},
+ {id:'operations',label:'Operations'},
+ {id:'development',label:'Development'},
+ {id:'core',label:'Core System'}
+];
+const moduleRegistry=[
+ {id:'dashboard',group:'management',icon:'▦',label:'ภาพรวมโรงงาน',title:'ภาพรวมโรงงาน',summary:'สถานะงานและจุดเสี่ยง',render:dashboard,level:'prototype'},
+ {id:'orders',group:'management',icon:'▤',label:'Order Management',title:'Customer PO / Production Order',summary:'PO และใบสั่งผลิต',render:orders,level:'prototype'},
+ {id:'planning',group:'management',icon:'▦',label:'วางแผน และ งานค้าง',title:'วางแผน และ งานค้าง',summary:'แผนและกระดานรายสัปดาห์',render:planning,level:'existing'},
+ {id:'capacity',group:'management',icon:'◷',label:'Capacity Planning',title:'Capacity Planning',summary:'ภาระงานเทียบกำลังจำลอง',render:capacity,level:'prototype'},
+ {id:'engineering',group:'operations',icon:'⌑',label:'Engineering',title:'จัดการเอกสารการผลิต',summary:'Drawing, WI, Program, Jig',render:engineering,level:'existing'},
+ {id:'stock',group:'operations',icon:'◫',label:'Stock',title:'คลังชิ้นงานและวัตถุดิบ',summary:'RM, WIP, FG และรับเบิก',render:stock,level:'existing'},
+ {id:'purchasing',group:'operations',icon:'⇢',label:'Purchasing',title:'Purchasing Management',summary:'แจ้งเตือนวัตถุดิบต่ำกว่าขั้นต่ำ',render:purchasing,level:'prototype'},
+ {id:'production',group:'operations',icon:'▤',label:'งานอยู่ที่ไหน',title:'งานอยู่ที่ไหน',summary:'Production Tracking',render:production,level:'existing'},
+ {id:'pmix',group:'operations',icon:'▤',label:'PMIX / Program',title:'PMIX / Cutting Program',summary:'คิวเตรียมงานและโปรแกรม',render:pmixStation,level:'prototype',station:true},
+ {id:'cutting',group:'operations',icon:'▤',label:'Cutting',title:'Cutting — ตัด',summary:'คิวงานตัด',render:cuttingStation,level:'prototype',station:true},
+ {id:'bending',group:'operations',icon:'▤',label:'Bending',title:'Bending — พับ',summary:'คิวงานพับ',render:bendingStation,level:'prototype',station:true},
+ {id:'spot',group:'operations',icon:'▤',label:'Spot Nut',title:'Spot Nut',summary:'รอ Process Code และ Routing',render:spotStation,level:'prototype',station:true},
+ {id:'welding',group:'operations',icon:'▤',label:'Welding',title:'Welding — เชื่อม',summary:'คิวงานเชื่อม',render:weldingStation,level:'prototype',station:true},
+ {id:'grinding',group:'operations',icon:'▤',label:'Grinding',title:'Grinding — เจียร',summary:'คิวงานเจียร',render:grindingStation,level:'prototype',station:true},
+ {id:'scan',group:'operations',icon:'▥',label:'Workflag Scan',title:'สแกนงาน',summary:'บันทึกสถานะ 3 รหัส',render:scan,level:'existing'},
+ {id:'qc',group:'operations',icon:'✓',label:'QC',title:'ตรวจสอบคุณภาพ',summary:'ผลตรวจและ NG',render:qc,level:'existing'},
+ {id:'rework',group:'operations',icon:'↻',label:'Defect / Rework',title:'Defect & Rework Management',summary:'ติดตามงานเสียและแก้ไข',render:rework,level:'prototype'},
+ {id:'packing',group:'operations',icon:'□',label:'Packing',title:'Packing',summary:'เตรียมแพ็คตามสถานะงาน',render:packing,level:'prototype'},
+ {id:'delivery',group:'operations',icon:'⇥',label:'Delivery',title:'แผนส่งมอบ',summary:'แผนส่งมอบและยอดค้าง',render:delivery,level:'existing'},
+ {id:'assistant',group:'development',icon:'▣',label:'Production Assistant',title:'Production Assistant',summary:'คิววันนี้และเอกสารงาน',render:assistant,level:'prototype'},
+ {id:'tasks',group:'development',icon:'☷',label:'Improvement',title:'งานปรับปรุงและปัญหา',summary:'ติดตามปัญหาและงานปรับปรุง',render:tasks,level:'existing'},
+ {id:'vision',group:'development',icon:'◎',label:'Vision Lab',title:'ทดลองจำแนกภาพ',summary:'AI Services — ภาพจำลอง',render:vision,level:'existing'},
+ {id:'simulation',group:'development',icon:'≈',label:'Simulation',title:'Simulation Lab',summary:'เปรียบเทียบ OT แบบสมมติ',render:simulation,level:'prototype'},
+ {id:'master',group:'core',icon:'▦',label:'Master Data',title:'Master Data',summary:'รหัสอ้างอิงและข้อมูลหลัก',render:master,level:'prototype'},
+ {id:'data',group:'core',icon:'◫',label:'Data Management',title:'Data Management',summary:'Data Dictionary และส่งออก',render:dataManagement,level:'prototype'},
+ {id:'integration',group:'core',icon:'↔',label:'Module Integration',title:'Module Integration',summary:'เส้นทางการเชื่อมข้อมูล',render:integration,level:'prototype'},
+ {id:'settings',group:'core',icon:'⚙',label:'บัญชี / ตั้งค่า',title:'บัญชีและฐานข้อมูล',summary:'Cloud login / Supabase',render:settings,level:'existing'}
+];
+const modules=moduleRegistry.map(m=>[m.id,m.icon,m.label,m.title]);
+function nav(){
+ if(!session||!cloudReady){el('nav').innerHTML='';el('mobileNav').innerHTML='';el('crumb').textContent='SM LAB / Cloud';el('pageTitle').textContent=session?'กำลังเชื่อมฐานข้อมูล':'เข้าสู่ระบบออนไลน์';connection();return;}
+ const current=moduleRegistry.find(m=>m.id===page)||moduleRegistry[0];
+ const navItem=m=>`<button class="nav-item ${page===m.id?'active':''}" data-nav="${h(m.id)}" ${page===m.id?'aria-current="page"':''}><span class="sym">${h(m.icon)}</span><span>${h(m.label)}</span></button>`;
+ el('nav').innerHTML=moduleGroups.map(g=>`<section class="nav-group"><h2>${h(g.label)}</h2>${(moduleRegistry.filter(m=>m.group===g.id&&!m.station).map(navItem).join('')+(g.id==='operations'?'<h3 class="station-nav-title">Production stations</h3>'+moduleRegistry.filter(m=>m.station).map(navItem).join(''):''))}</section>`).join('');
+ el('mobileNav').innerHTML=`<label class="module-select">โมดูล<select id="mobileModule" aria-label="เลือกโมดูล">${moduleGroups.map(g=>`<optgroup label="${h(g.label)}">${moduleRegistry.filter(m=>m.group===g.id).map(m=>`<option value="${m.id}" ${m.id===page?'selected':''}>${h(m.label)}</option>`).join('')}</optgroup>`).join('')}</select></label><button class="nav-item mobile-scan" data-nav="scan">▥ Workflag</button>`;
+ el('mobileModule').onchange=e=>navigate(e.target.value);
+ el('crumb').textContent='SM LAB / '+moduleGroups.find(g=>g.id===current.group).label;
+ el('pageTitle').textContent=current.title;connection();
+}
+function bindModuleControls(){bindCapacityControls();bindAssistantControls();bindSimulationControls()}
+
+
+// ===== core/app.js =====
+const renders=Object.fromEntries(moduleRegistry.map(m=>[m.id,m.render]));function render(){if(!session||!cloudReady){page='settings';nav();el('content').innerHTML=settings();return;}nav();el('content').innerHTML=renders[page]();if(page==='vision'){for(const k of ['washer','plate','bracket','triangle','square','slot'])drawPart(el('part-'+k),k);if(selectedPhoto)photoSet(selectedPhoto);}if(page==='planning'&&planMode==='board')bindDrag();bindWorkFilters();bindModuleControls();if(el('scanInput'))el('scanInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();takeCode(e.target.value)}};if(el('photoInput'))el('photoInput').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>10*1024*1024){toast('ภาพใหญ่เกิน 10 MB',true);return}const reader=new FileReader();reader.onload=()=>photoSet(reader.result);reader.readAsDataURL(f);};}
+async function action(a){const [op,...rest]=a.split(':'),id=rest.join(':');if(op.startsWith('nav-'))return navigate(op.slice(4));if(!session&&!['login','signup','modal-close'].includes(op))throw Error('กรุณาเข้าสู่ระบบก่อนใช้งาน');if(session&&!cloudReady&&!['sync','logout','modal-close'].includes(op))throw Error('กรุณารอ Cloud พร้อมใช้งาน');switch(op){case'print':window.print();break;case'week-prev':week=addDays(week,-7);render();break;case'week-next':week=addDays(week,7);render();break;case'week-today':week=monday(today());render();break;case'job-new':editJob();break;case'job-edit':editJob(id);break;case'job-view':viewJob(id);break;case'plan-new':editPlan(null,id);break;case'plan-edit':editPlan(id);break;case'plan-del':if(confirm('นำรายการออกจากแผน?')){await delRecord('plan',id);render();toast('ลบแผนจาก Supabase สำเร็จ')}break;case'camera-start':startCamera();break;case'camera-stop':stopCamera();break;case'scan-enter':takeCode(el('scanInput')?.value);break;case'sample':if(num(rest[0])!==scanStep)toast('โปรดรับรหัสตามลำดับก่อน',true);else takeCode(rest.slice(1).join(':'));break;case'scan-reset':stopCamera();scanStep=0;scanValues=['','',''];scanPending=null;render();break;case'scan-job':el('modal').close();scanStep=0;scanValues=['','',''];scanPending=null;navigate('scan');takeCode(id);break;case'scan-save':{if(scanStep!==3)return;const j=job(scanValues[0]),emp=employees.find(e=>e[0]===scanValues[1]),p=procs.find(p=>p[0]===Number(scanValues[2]));if(!j||!emp||!p)return toast('ข้อมูลไม่ถูกต้อง',true);scanPending=scanPending||makeScan(j,emp,p);if(!(await setScan(scanPending)))return toast('เหตุการณ์นี้บันทึกแล้ว',true);scanStep=0;scanValues=['','',''];scanPending=null;render();toast('บันทึก Workflag ลง Supabase สำเร็จ');break;}case'stock-new':editStock();break;case'movement-new':movement(id);break;case'document-new':editDoc();break;case'document-for':editDoc(null,id);break;case'document-edit':editDoc(id);break;case'qc-new':editQC();break;case'qc-edit':editQC(id);break;case'delivery-new':editDelivery();break;case'delivery-for':editDelivery(null,id);break;case'delivery-edit':editDelivery(id);break;case'task-new':editTask();break;case'task-edit':editTask(id);break;case'vision-sample':photoSet(el('part-'+id).toDataURL());break;case'vision-part':partCompare();break;case'vision-ai':classify();break;case'export-scan':exportScan();break;case'export-movement':download('SM_LAB_Stock_SIM.csv','\uFEFF'+[['วันที่','รหัส','ประเภท','จำนวน','หมายเหตุ'],...data.movement.map(r=>[r.date,r.stock,r.kind,r.qty,r.note])].map(r=>r.map(csv).join(',')).join('\r\n'),'text/csv;charset=utf-8');break;case'export-all':download('SM_LAB_SIM.json',JSON.stringify({version:V,simulation:true,data},null,2),'application/json');break;case'seed-cloud':await seedCloud();break;case'login':await auth(false);break;case'signup':await auth(true);break;case'logout':await logout();break;case'sync':await fetchCloud();break;case'modal-close':el('modal').close();break;}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action],[data-nav]');if(!b)return;if(b.dataset.nav){if(el('modal').open)el('modal').close();navigate(b.dataset.nav)}else action(b.dataset.action).catch(err=>toast(err.message,true));});el('closeModal').onclick=()=>el('modal').close();el('syncBtn').onclick=()=>fetchCloud();window.addEventListener('online',()=>fetchCloud({quiet:true}));window.addEventListener('beforeunload',()=>stopCamera());
+try{const saved=JSON.parse(sessionStorage.getItem('smlab-session-v04'));if(saved?.user&&saved?.access_token)session=saved;}catch{}render();if(session)fetchCloud({initialize:true,quiet:true});setInterval(()=>{if(session&&navigator.onLine&&!el('modal').open)fetchCloud({quiet:true})},20000);
+
+</script></body></html>
