@@ -271,6 +271,7 @@ body{background:var(--bg);color:var(--ink)}
 .pl-card-process span{overflow-wrap:anywhere}
 .pl-process-alert{color:#a52e25;font-weight:700}
 @media(max-width:620px){.pl-card-main{grid-template-columns:56px minmax(0,1fr)}.pl-image{width:56px;height:56px}}
+.pl-image-audit{font-size:12px;color:#426174;padding:3px 5px}.pl-image>img{display:block;width:100%;height:100%;object-fit:contain}.pl-image>img[hidden],.pl-image-loading[hidden]{display:none}
 </style></head>
 <body>
 <div id="login" class="login-wrap"><form id="loginForm" class="login-card">
@@ -378,7 +379,11 @@ async function showThumb(img){
     }
     url=await imageRequests.get(name);
   }
-  if(url&&img.isConnected&&epoch===imageEpoch){img.src=url;img.hidden=false;}
+  if(img.isConnected&&epoch===imageEpoch){
+    const placeholder=img.parentElement?.querySelector('.pl-image-loading');
+    if(url){img.src=url;img.hidden=false;if(placeholder)placeholder.hidden=true;}
+    else if(placeholder)placeholder.textContent='โหลดรูปไม่ได้';
+  }
 }
 function watchJobThumbs(scope,reset=false){
   if(reset&&imageWatcher){imageWatcher.disconnect();imageWatcher=undefined;}
@@ -649,9 +654,14 @@ function planBtn(label,action,extra=''){
   return '<button class="pl-btn '+extra+'" type="button" data-pl-action="'+action+'">'+label+'</button>';
 }
 function planImage(job,large=false){
-  const row={drawing:job.drawing,material:job.material};
+  // Use the same image lookup and authenticated thumbnail loader as the other SM LAB pages.
+  // Some PO records use material as their drawing reference; try both identifiers.
+  const name=imageNameFor({drawing:job.drawing,material:job.material})
+    ||imageNameFor({drawing:job.material,material:job.drawing});
   return '<span class="pl-image'+(large?' pl-image-large':'')+'">'
-    +(imageNameFor(row)?jobThumb(row,large):'<span class="pl-image-empty" aria-label="ไม่มีรูปชิ้นงาน">ไม่มีรูป</span>')+'</span>';
+    +(name?'<img data-job-image="'+esc(name)+'" alt="รูปชิ้นงาน '+esc(job.name)+'" decoding="async" hidden>'
+      +'<span class="pl-image-empty pl-image-loading">กำลังโหลดรูป</span>'
+      :'<span class="pl-image-empty" title="ไม่พบชื่อรูปที่ตรงกับ Drawing / Part Number">ไม่มีรูป</span>')+'</span>';
 }
 function planState(job){
   if(job.conflict)return 'ข้อมูลขัดกัน';
@@ -691,6 +701,7 @@ function renderPlanningBoard(){
     +'<section class="pl-top"><div class="pl-context"><span class="pl-demo">PO จริงจาก Supabase</span><span>แผนบันทึกเฉพาะเบราว์เซอร์นี้</span></div><div class="pl-top-actions">'
     +'<button class="pl-btn" type="button" data-pl-action="undo" '+(b.undo.length?'':'disabled')+'>ย้อนกลับ</button>'
     +planBtn('พิมพ์','print')+planBtn('บันทึกแผน','save','pl-primary')+'</div></section>'
+    +'<div class="pl-image-audit" role="status">รูปใน Storage '+imageNames.size+' ไฟล์ · จับคู่ PO ได้ '+b.jobs.filter(j=>!!(imageNameFor({drawing:j.drawing,material:j.material})||imageNameFor({drawing:j.material,material:j.drawing}))).length+'/'+b.jobs.length+' งาน</div>'
     +'<div class="pl-weekbar"><div class="pl-week-actions">'+planBtn('ก่อนหน้า','prev')+'<b>'+planLabel(days[0])+' – '+planLabel(days[5])+' '+planYear.format(planAt(days[5]))+'</b>'
     +planBtn('ถัดไป','next')+planBtn('วันนี้','today')+'</div><div class="pl-stats"><span>รอจัดแผน <b>'+queue.length+'</b></span><span>จัดแผนสัปดาห์นี้ <b>'+scheduled.length+'</b></span><span>จำนวนชิ้น <b>'+num(scheduled.reduce((sum,job)=>sum+job.qty,0))+'</b></span></div></div>'
     +'<div class="pl-status" role="status"><span>'+esc(selected?'เลือก '+selected.name+' แล้ว · แตะวันที่เพื่อวางงาน':b.note||'ลากจากจุดจับบนการ์ด หรือแตะจุดจับแล้วเลือกวันที่')+'</span>'
