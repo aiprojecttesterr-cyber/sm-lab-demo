@@ -79,13 +79,74 @@ body{background:var(--bg);color:var(--ink)}
 #printList{display:none}
 @media(max-width:850px){.scan-grid{grid-template-columns:1fr}.trial-filter{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.trial-filter .search-filter{grid-column:1/-1}}
 @media(max-width:760px){.shell{display:block}.sidebar{display:none}.mobile-links{display:flex;gap:6px;padding:9px 12px;background:#153447;flex-wrap:wrap}.mobile-links button{flex:1;min-width:90px}.mobile-picker{display:grid;margin:8px 12px;font-size:12px}.trial-header{align-items:flex-start}.trial-header h1{font-size:20px}.trial-header .toptools{gap:5px}.trial-header .pill{display:none}.content{padding:0 10px 14px}}
-@media print{body[data-print="pmix"] #workspace,body[data-print="pmix"] #detail,body[data-print="pmix"] #toast{display:none!important}body[data-print="pmix"] #printList{display:block;background:white;color:#111}#printList table{width:100%;border-collapse:collapse}#printList th,#printList td{padding:5px;border:1px solid #79919f;text-align:left}#printList tr{break-inside:avoid}}
 
 .job-with-thumb{display:flex;align-items:center;gap:8px}.job-with-thumb>div{min-width:0;overflow-wrap:anywhere}
 .job-thumb{display:inline-grid;place-items:center;flex:0 0 54px;width:54px;height:42px;border:1px solid #d5e0e6;border-radius:6px;background:#fff}
 .job-thumb img{width:100%;height:100%;object-fit:contain;max-width:100%;max-height:100%}
 .job-thumb.large{width:150px;height:110px;margin:0 0 12px;display:grid}
-</style></head>
+
+@page pmixSheet { size:A4 portrait; margin:0; }
+.pmix-print-root{display:none}
+@media print{
+  /* PMIX can be launched from any Dashboard page. Reset the active page layout
+     (especially Executive fixed-sidebar/fit mode) so Chrome does not shrink the
+     200 mm PMIX sheet to fit the on-screen workspace. */
+  body.pmix-print-mode{margin:0!important;overflow:visible!important}
+  /* Only print the PMIX sheet. visibility:hidden keeps hidden Dashboard blocks
+     in pagination flow and produced a spurious blank trailing A4 page. */
+  body.pmix-print-mode > :not(.pmix-print-root){display:none!important}
+  body.pmix-print-mode > .pmix-print-root{
+    display:block!important;position:static!important;
+    width:210mm!important;min-width:210mm!important;max-width:210mm!important;
+    margin:0!important;padding:0!important;border:0!important;
+    overflow:visible!important;background:#fff!important;color:#000!important;
+  }
+  body.pmix-print-mode .pmix-print-root *{visibility:visible!important}
+  .pmix-print-page{
+    page:pmixSheet;width:210mm;height:296.8mm;box-sizing:border-box;
+    display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+    gap:3mm;margin:0;padding:5mm 5mm 6.8mm;overflow:hidden;
+    color:#000;background:#fff;font-family:Arial,"Tahoma",sans-serif;
+  }
+  .pmix-print-page:not(:last-child){break-after:page;page-break-after:always}
+  .pmix-print-page:last-child{break-after:auto;page-break-after:auto}
+  .pmix-print-half{display:grid;grid-template-columns:minmax(0,1.88fr) minmax(0,1fr);gap:3mm;min-height:0}
+  .pmix-form{border:1.1px solid #000;display:grid;min-height:0;height:138mm;align-self:start;background:#fff;overflow:hidden}
+  /* v20.4: enlarge the job image exactly in the areas marked by the user. */
+  /* v20.5: print layout unchanged; Smart Crop is handled in app.js before print. */
+  .pmix-production-form{grid-template-rows:13mm 8mm 8mm 12mm 58mm 8mm 8mm 8mm 8mm 7mm}
+  .pmix-material-form{grid-template-rows:13mm 8mm 8mm 20mm 51mm 7mm 12mm 12mm 7mm}
+  .pmix-form-row{display:grid;border-bottom:.7px solid #000;min-height:0}
+  .pmix-form-row:last-child{border-bottom:0}
+  .pmix-production-form .two-col{grid-template-columns:29mm 1fr}.pmix-material-form .two-col{grid-template-columns:25mm 1fr}
+  .pmix-form-label{display:flex;align-items:center;justify-content:center;border-right:.7px solid #000;font-weight:700;font-size:8.8pt;padding:1.2mm;text-align:center;line-height:1.1}
+  .pmix-form-value{display:flex;align-items:center;padding:1.2mm 2mm;font-size:8.9pt;line-height:1.1;overflow:hidden}
+  .pmix-form-value.wrap{white-space:normal;word-break:break-word}
+  .pmix-form-title{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;padding:1mm 3mm;font-weight:800;font-size:21pt;line-height:1;border-bottom:.7px solid #000}
+  .pmix-material-form .pmix-form-title{display:flex;justify-content:center;font-size:19pt}
+  .pmix-barcode-wrap{display:flex;align-items:center;justify-content:center;height:10mm;overflow:hidden}
+  .pmix-barcode-wrap svg{width:100%;height:100%}
+  .pmix-production-detail{display:grid;grid-template-columns:minmax(0,1fr) 51mm;min-height:0;border-bottom:.7px solid #000}
+  .pmix-production-info{display:grid;grid-template-rows:10mm 22mm 10mm 16mm;min-width:0;min-height:0}
+  .pmix-production-info>.pmix-form-row,.pmix-production-info>.pmix-delivery-row{min-height:0}
+  .pmix-production-info>.pmix-delivery-row{border-bottom:0}
+  .pmix-production-qty .pmix-qty-box{font-size:20pt;padding:0 1mm}
+  .pmix-qty-box{display:flex;align-items:center;justify-content:center;font-size:20pt;font-weight:800;text-align:center}
+  .pmix-job-image{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden;background:#fff}
+  .pmix-job-image-large{border-left:.7px solid #000;padding:.8mm}
+  .pmix-material-image-large{border-bottom:.7px solid #000;padding:.8mm}
+  .pmix-material-note .pmix-form-label,.pmix-material-note .pmix-form-value{font-size:7.5pt;padding-top:.7mm;padding-bottom:.7mm}
+  .pmix-job-image img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;filter:grayscale(1) contrast(1.08)}
+  .pmix-job-image span{font-size:8pt;color:#444;text-align:center}
+  .pmix-delivery-row{display:grid;grid-template-columns:29mm 1fr;border-bottom:.7px solid #000}.pmix-material-form .pmix-delivery-row{grid-template-columns:25mm 1fr}
+  .pmix-delivery-value{display:flex;align-items:center;justify-content:center;font-size:17pt;font-weight:800;letter-spacing:.2px}
+  .pmix-process-grid{display:grid;grid-template-columns:29mm repeat(3,1fr);border-bottom:.7px solid #000}.pmix-process-grid>*{display:flex;align-items:center;justify-content:center;border-right:.7px solid #000;font-size:8.5pt;padding:.8mm}.pmix-process-grid>*:last-child{border-right:0}.pmix-process-grid .left{font-weight:700}
+  .pmix-print-footer{display:flex;align-items:center;justify-content:space-between;padding:0 2mm;font-size:6.6pt}
+  .pmix-material-bottom{display:grid;grid-template-columns:1fr 1.35fr;align-items:center;min-height:0}
+  .pmix-material-bottom strong{display:flex;align-items:center;justify-content:center;height:100%;border-right:.7px solid #000;font-size:18pt;line-height:1;font-weight:800}
+  .pmix-material-bottom span{align-self:end;padding:0 1.4mm 1mm 1mm;text-align:right;font-size:6.4pt;white-space:nowrap}
+  .pmix-half-separator{display:none}
+}</style></head>
 <body>
 <div id="login" class="login-wrap"><form id="loginForm" class="login-card">
   <div class="identity"><span class="mark">SM</span><strong>SM LAB</strong></div>
@@ -107,7 +168,7 @@ body{background:var(--bg);color:var(--ink)}
   </main>
 </div>
 <dialog id="detail"><header><h2 id="detailTitle"></h2><button class="btn secondary tiny" id="closeDetail">ปิด</button></header><div id="detailBody"></div></dialog>
-<div id="toast" role="status" aria-live="polite"></div><div id="printList"></div>
+<div id="toast" role="status" aria-live="polite"></div><div id="printList" class="pmix-print-root" aria-hidden="true"></div>
 <script>
 (function(global){
 "use strict";
@@ -213,6 +274,106 @@ function clearJobImages(){
   for(const url of imageUrls.values())URL.revokeObjectURL(url);
   imageUrls.clear();
 }
+
+'use strict';
+const PMIX_SLOTS=2;
+const PMIX_MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let pmixPrinting=false;
+
+function pmixPrintDate(value,numeric=false){
+  const parts=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value??''));
+  if(!parts||!PMIX_MONTHS[Number(parts[2])-1])return '—';
+  const [,year,month,day]=parts;
+  return day+'-'+(numeric?month:PMIX_MONTHS[Number(month)-1])+'-'+year.slice(-2);
+}
+function pmixPrintField(label,value,extra=''){
+  return '<div class="pmix-form-row two-col '+extra+'"><div class="pmix-form-label">'+esc(label)+'</div><div class="pmix-form-value wrap">'+esc(value??'')+'</div></div>';
+}
+function pmixPrintDelivery(row,extra=''){
+  return '<div class="pmix-delivery-row '+extra+'"><div class="pmix-form-label">วันที่ส่งมอบ</div><div class="pmix-delivery-value">'+pmixPrintDate(row.due,true)+'</div></div>';
+}
+function pmixPrintPhoto(row,extra){
+  const name=imageNameFor(row);
+  return '<div class="pmix-job-image '+extra+'">'+(name?'<img data-job-image="'+esc(name)+'" alt="รูป '+esc(row.material)+'" hidden>':'')
+    +'<span class="pmix-photo-empty"'+(name?' hidden':'')+'>ไม่พบรูปภาพงาน</span></div>';
+}
+function pmixPrintProcess(names){
+  return '<div class="pmix-process-grid"><div class="left">กระบวนการ</div>'+names.map(name=>'<div><b>'+name+'</b></div>').join('')+'</div>'
+    +'<div class="pmix-process-grid"><div>วันที่เสร็จ</div><div></div><div></div><div></div></div>';
+}
+function pmixPrintHalf(row,date){
+  const order=row.order_no;
+  const pieces=num(Number(row.open_qty)>0?row.open_qty:row.remaining)+' PC';
+  const note='PMIX date : '+pmixPrintDate(row.pmix_date)+' ('+num(row.pmix_qty)+' PC)';
+  const identity=pmixPrintField('ใบออเดอร์',order)+pmixPrintField('รหัสชิ้นงาน',row.material)+pmixPrintField('ชื่องาน',row.name);
+  const barcode=order?Code128.toSVG(order):'';
+  return '<section class="pmix-print-half"><article class="pmix-form pmix-production-form">'
+    +'<div class="pmix-form-title"><span>ใบสั่งผลิต</span><div class="pmix-barcode-wrap">'+barcode+'</div></div>'+identity
+    +'<div class="pmix-production-detail"><div class="pmix-production-info">'
+    +pmixPrintField('แบบเลขที่',row.drawing,'pmix-production-drawing')
+    +'<div class="pmix-form-row two-col pmix-production-qty"><div class="pmix-form-label">จำนวน</div><div class="pmix-form-value pmix-qty-box">'+esc(pieces)+'</div></div>'
+    +pmixPrintField('หมายเหตุ',note,'pmix-production-note')+pmixPrintDelivery(row,'pmix-production-delivery')
+    +'</div>'+pmixPrintPhoto(row,'pmix-job-image-large')+'</div>'
+    +pmixPrintProcess(['ตัด','พับ','เชื่อม'])+pmixPrintProcess(['เจียร์','ตรวจ','บรรจุ'])
+    +'<div class="pmix-print-footer"><span>FM-SM-002</span><span>Print date : '+date+'</span></div></article>'
+    +'<article class="pmix-form pmix-material-form"><div class="pmix-form-title">ใบตัดวัตถุดิบ</div>'+identity
+    +pmixPrintPhoto(row,'pmix-material-image-large')+pmixPrintField('หมายเหตุ',note,'pmix-material-note')
+    +pmixPrintDelivery(row)+pmixPrintField('วันที่เสร็จ','')
+    +'<div class="pmix-material-bottom"><strong>'+esc(pieces)+'</strong><span>Print date : '+date+'</span></div></article></section>';
+}
+function pmixPrintPages(rows){
+  const date=pmixPrintDate(today());
+  const pages=[];
+  for(let i=0;i<rows.length;i+=PMIX_SLOTS){
+    const second=rows[i+1];
+    pages.push('<div class="pmix-print-page">'+pmixPrintHalf(rows[i],date)+(second?pmixPrintHalf(second,date):'<div aria-hidden="true"></div>')+'</div>');
+  }
+  return pages.join('');
+}
+async function loadPMIXPrintImages(root){
+  const pictures=[...root.querySelectorAll('[data-job-image]')];
+  if(!pictures.length)return;
+  let timeout;
+  try{
+    const finishes=pictures.map(async image=>{
+      await showThumb(image);
+      if(image.src)await image.decode().catch(()=>{});
+    });
+    await Promise.race([Promise.allSettled(finishes),new Promise(resolve=>{timeout=setTimeout(resolve,15000);})]);
+  }finally{clearTimeout(timeout);}
+  for(const image of pictures){
+    if(!image.complete||image.naturalWidth===0){
+      image.parentElement?.querySelector('.pmix-photo-empty')?.removeAttribute('hidden');
+      image.remove();
+    }else image.hidden=false;
+  }
+}
+function cleanupPMIXPrint(){
+  document.body.classList.remove('pmix-print-mode');
+  $('printList').replaceChildren();
+  $('printList').setAttribute('aria-hidden','true');
+}
+async function printPMIX(){
+  if(pmixPrinting)return;
+  const rows=jobs().filter(row=>printSelection.has(row.order_no));
+  if(!rows.length)return;
+  pmixPrinting=true;updatePrintSelection();
+  const root=$('printList');
+  try{
+    root.innerHTML=pmixPrintPages(rows);
+    await loadPMIXPrintImages(root);
+    if(view!=='pmix'||!session){cleanupPMIXPrint();return;}
+    document.body.classList.add('pmix-print-mode');
+    root.setAttribute('aria-hidden','false');
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    window.print();
+  }catch{
+    cleanupPMIXPrint();showToast('ไม่สามารถเตรียมใบ PMIX ได้ กรุณาลองใหม่',true);
+  }finally{
+    pmixPrinting=false;updatePrintSelection();
+  }
+}
+window.addEventListener('afterprint',cleanupPMIXPrint);
 
 'use strict';
 const API="https://hriwwbwuxrhxotklyyxo.supabase.co", KEY="sb_publishable_mWiseGMNkijpXL5KUpaQQQ_ZMbnEckz", MENU=[{"id":"dashboard","label":"ภาพรวมโรงงาน","title":"ภาพรวมโรงงาน"},{"id":"orders","label":"Order Management","title":"Customer PO / Production Order"},{"id":"planning","label":"วางแผน และ งานค้าง","title":"วางแผน และ งานค้าง"},{"id":"capacity","label":"Capacity Planning","title":"Capacity Planning"},{"id":"engineering","label":"Engineering","title":"จัดการเอกสารการผลิต"},{"id":"stock","label":"Stock","title":"คลังชิ้นงานและวัตถุดิบ"},{"id":"purchasing","label":"Purchasing","title":"Purchasing Management"},{"id":"production","label":"งานอยู่ที่ไหน","title":"งานอยู่ที่ไหน"},{"id":"pmix","label":"PMIX / Program","title":"PMIX / Cutting Program"},{"id":"cutting","label":"Cutting","title":"Cutting — ตัด"},{"id":"bending","label":"Bending","title":"Bending — พับ"},{"id":"spot","label":"Spot Nut","title":"Spot Nut"},{"id":"welding","label":"Welding","title":"Welding — เชื่อม"},{"id":"grinding","label":"Grinding","title":"Grinding — เจียร"},{"id":"scan","label":"Workflag Scan","title":"สแกนงาน"},{"id":"qc","label":"QC","title":"ตรวจสอบคุณภาพ"},{"id":"rework","label":"Defect / Rework","title":"Defect & Rework Management"},{"id":"packing","label":"Packing","title":"Packing"},{"id":"delivery","label":"Delivery","title":"แผนส่งมอบ"},{"id":"assistant","label":"Production Assistant","title":"Production Assistant"},{"id":"tasks","label":"Improvement","title":"งานปรับปรุงและปัญหา"},{"id":"vision","label":"Vision Lab","title":"ทดลองจำแนกภาพ"},{"id":"simulation","label":"Simulation","title":"Simulation Lab"},{"id":"master","label":"Master Data","title":"Master Data"},{"id":"data","label":"Data Management","title":"Data Management"},{"id":"integration","label":"Module Integration","title":"Module Integration"},{"id":"settings","label":"บัญชี / ตั้งค่า","title":"บัญชีและฐานข้อมูล"}];
@@ -401,7 +562,7 @@ function showTable(rows,filter,kind){
       +'<td>'+btn('ดูงาน','data-open="'+esc(row.order_no)+'"')+'</td></tr>';
   }).join('');
   $('results').innerHTML='<div class="trial-card"><div class="table-tools"><b>'+num(rows.length)+' รายการ</b>'
-    +(pmix?'<div class="row"><span id="printCount"></span>'+btn('พิมพ์คิวที่เลือก','id="printPMIX"')+btn('ล้างที่เลือก','id="clearPicked"')+'</div>':'')+'</div>'
+    +(pmix?'<div class="row"><span id="printCount"></span>'+btn('พิมพ์ใบ PMIX ที่เลือก','id="printPMIX"')+btn('ล้างที่เลือก','id="clearPicked"')+'</div>':'')+'</div>'
     +(cells?'<div class="trial-table"><table><thead><tr>'+heading+'</tr></thead><tbody>'+cells+'</tbody></table></div>':'<p class="empty-state">ไม่พบงานตรงกับตัวกรอง</p>')
     +(max>1?'<div class="paging">'+btn('ก่อนหน้า','data-page="-1" '+(filter.page===0?'disabled':''))+'<b>หน้า '+(filter.page+1)+' / '+max+'</b>'+btn('ถัดไป','data-page="1" '+(filter.page>=max-1?'disabled':''))+'</div>':'')+'</div>';
   watchJobThumbs($('results'),true);
@@ -410,7 +571,7 @@ function showTable(rows,filter,kind){
 function updatePrintSelection(){
   if(!$('printCount'))return;
   $('printCount').textContent='เลือก '+num(printSelection.size)+' งาน';
-  $('printPMIX').disabled=!printSelection.size;$('clearPicked').disabled=!printSelection.size;
+  $('printPMIX').disabled=!printSelection.size||pmixPrinting;$('clearPicked').disabled=!printSelection.size;
 }
 function openJob(order){
   const row=jobFor(order);if(!row)return;
@@ -421,16 +582,6 @@ function openJob(order){
   if(!$('detail').open)$('detail').showModal();
   watchJobThumbs($('detailBody'));
 }
-function printPMIX(){
-  const rows=jobs().filter(row=>printSelection.has(row.order_no));
-  if(!rows.length)return;
-  $('printList').innerHTML='<h1>SM LAB · คิว PMIX ที่เลือก</h1><table><thead><tr><th>ใบสั่งผลิต</th><th>ชื่องาน</th><th>Drawing</th><th>วันส่ง</th><th>สถานะล่าสุด</th></tr></thead><tbody>'
-    +rows.map(row=>'<tr>'+[row.order_no,row.name,row.drawing,due(row.due),status(row)[1]].map(x=>'<td>'+esc(x||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
-  document.body.dataset.print='pmix';window.print();
-}
-window.addEventListener('afterprint',()=>{delete document.body.dataset.print;$('printList').innerHTML='';});
-
-
 const scanLabels=['เลขใบสั่งผลิต','รหัสพนักงาน','รหัสกระบวนการ'];
 function renderScan(){
   const step=scanValues.length, ready=step===3;
