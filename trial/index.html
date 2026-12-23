@@ -80,6 +80,11 @@ body{background:var(--bg);color:var(--ink)}
 @media(max-width:850px){.scan-grid{grid-template-columns:1fr}.trial-filter{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.trial-filter .search-filter{grid-column:1/-1}}
 @media(max-width:760px){.shell{display:block}.sidebar{display:none}.mobile-links{display:flex;gap:6px;padding:9px 12px;background:#153447;flex-wrap:wrap}.mobile-links button{flex:1;min-width:90px}.mobile-picker{display:grid;margin:8px 12px;font-size:12px}.trial-header{align-items:flex-start}.trial-header h1{font-size:20px}.trial-header .toptools{gap:5px}.trial-header .pill{display:none}.content{padding:0 10px 14px}}
 @media print{body[data-print="pmix"] #workspace,body[data-print="pmix"] #detail,body[data-print="pmix"] #toast{display:none!important}body[data-print="pmix"] #printList{display:block;background:white;color:#111}#printList table{width:100%;border-collapse:collapse}#printList th,#printList td{padding:5px;border:1px solid #79919f;text-align:left}#printList tr{break-inside:avoid}}
+
+.job-with-thumb{display:flex;align-items:center;gap:8px}.job-with-thumb>div{min-width:0;overflow-wrap:anywhere}
+.job-thumb{display:inline-grid;place-items:center;flex:0 0 54px;width:54px;height:42px;border:1px solid #d5e0e6;border-radius:6px;background:#fff}
+.job-thumb img{width:100%;height:100%;object-fit:contain;max-width:100%;max-height:100%}
+.job-thumb.large{width:150px;height:110px;margin:0 0 12px;display:grid}
 </style></head>
 <body>
 <div id="login" class="login-wrap"><form id="loginForm" class="login-card">
@@ -119,6 +124,83 @@ global.Code128={encode,decodeRuns,decodeFrame,toSVG};if(typeof module!=="undefin
 })(typeof window==="undefined"?globalThis:window);
 
 'use strict';
+const IMAGE_BUCKET='sm-lab-job-images';
+let imageNames=new Set(),imageFamilies=new Map(),imageWatcher,imageEpoch=0;
+const imageUrls=new Map(),imageRequests=new Map();
+const imageOrder=new Intl.Collator('en',{numeric:true});
+const drawingKey=value=>String(value??'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const drawingBase=code=>/^([A-Z]+\d+)(?:[A-Z]{1,2}\d*)?$/.exec(code)?.[1]||code;
+
+async function loadJobImages(){
+  const epoch=imageEpoch;
+  try{
+    const files=await req('/storage/v1/object/list/'+IMAGE_BUCKET,{
+      limit:1000,offset:0,prefix:'',sortBy:{column:'name',order:'asc'}
+    },true);
+    if(epoch!==imageEpoch||!Array.isArray(files))return;
+    imageNames=new Set(files.map(row=>row.name).filter(name=>/^[A-Z0-9]+\.png$/.test(name)));
+    imageFamilies=new Map();
+    for(const name of imageNames){
+      const base=drawingBase(name.slice(0,-4));
+      const previous=imageFamilies.get(base);
+      if(!previous||imageOrder.compare(name,previous)>0)imageFamilies.set(base,name);
+    }
+  }catch{}
+}
+function imageNameFor(row){
+  const exact=drawingKey(row.drawing||row.material);
+  if(!exact)return '';
+  if(imageNames.has(exact+'.png'))return exact+'.png';
+  return row.drawing?(imageFamilies.get(drawingBase(exact))||''):'';
+}
+function jobThumb(row,large=false){
+  const name=imageNameFor(row);
+  const title=name?'รูปอ้างอิง '+name.slice(0,-4):'';
+  return '<span class="job-thumb'+(large?' large':'')+'">'+(name?
+    '<img data-job-image="'+esc(name)+'" alt="'+esc(title)+'" title="'+esc(title)+'" decoding="async" hidden>':'')+'</span>';
+}
+async function showThumb(img){
+  const name=img.dataset.jobImage,epoch=imageEpoch;
+  if(!session?.access_token||!name||!imageNames.has(name))return;
+  let url=imageUrls.get(name);
+  if(!url){
+    if(!imageRequests.has(name)){
+      const request=fetch(API+'/storage/v1/object/authenticated/'+IMAGE_BUCKET+'/'+encodeURIComponent(name),{
+        headers:{apikey:KEY,Authorization:'Bearer '+session.access_token},cache:'no-store'
+      }).then(async res=>{
+        if(!res.ok||epoch!==imageEpoch)return null;
+        const blob=await res.blob();
+        if(epoch!==imageEpoch||blob.type!=='image/png')return null;
+        const loaded=URL.createObjectURL(blob);imageUrls.set(name,loaded);return loaded;
+      }).catch(()=>null).finally(()=>{if(epoch===imageEpoch)imageRequests.delete(name);});
+      imageRequests.set(name,request);
+    }
+    url=await imageRequests.get(name);
+  }
+  if(url&&img.isConnected&&epoch===imageEpoch){img.src=url;img.hidden=false;}
+}
+function watchJobThumbs(scope,reset=false){
+  if(reset&&imageWatcher){imageWatcher.disconnect();imageWatcher=undefined;}
+  const imgs=scope.querySelectorAll('[data-job-image]');
+  if(!imgs.length)return;
+  if(!('IntersectionObserver' in window)){imgs.forEach(showThumb);return;}
+  imageWatcher??=new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting){
+      imageWatcher.unobserve(entry.target);
+      showThumb(entry.target.querySelector('img'));
+    }
+  },{rootMargin:'120px'});
+  imgs.forEach(img=>imageWatcher.observe(img.parentElement));
+}
+function clearJobImages(){
+  imageEpoch++;
+  imageWatcher?.disconnect();imageWatcher=undefined;
+  imageNames.clear();imageFamilies.clear();imageRequests.clear();
+  for(const url of imageUrls.values())URL.revokeObjectURL(url);
+  imageUrls.clear();
+}
+
+'use strict';
 const API="https://hriwwbwuxrhxotklyyxo.supabase.co", KEY="sb_publishable_mWiseGMNkijpXL5KUpaQQQ_ZMbnEckz", MENU=[{"id":"dashboard","label":"ภาพรวมโรงงาน","title":"ภาพรวมโรงงาน"},{"id":"orders","label":"Order Management","title":"Customer PO / Production Order"},{"id":"planning","label":"วางแผน และ งานค้าง","title":"วางแผน และ งานค้าง"},{"id":"capacity","label":"Capacity Planning","title":"Capacity Planning"},{"id":"engineering","label":"Engineering","title":"จัดการเอกสารการผลิต"},{"id":"stock","label":"Stock","title":"คลังชิ้นงานและวัตถุดิบ"},{"id":"purchasing","label":"Purchasing","title":"Purchasing Management"},{"id":"production","label":"งานอยู่ที่ไหน","title":"งานอยู่ที่ไหน"},{"id":"pmix","label":"PMIX / Program","title":"PMIX / Cutting Program"},{"id":"cutting","label":"Cutting","title":"Cutting — ตัด"},{"id":"bending","label":"Bending","title":"Bending — พับ"},{"id":"spot","label":"Spot Nut","title":"Spot Nut"},{"id":"welding","label":"Welding","title":"Welding — เชื่อม"},{"id":"grinding","label":"Grinding","title":"Grinding — เจียร"},{"id":"scan","label":"Workflag Scan","title":"สแกนงาน"},{"id":"qc","label":"QC","title":"ตรวจสอบคุณภาพ"},{"id":"rework","label":"Defect / Rework","title":"Defect & Rework Management"},{"id":"packing","label":"Packing","title":"Packing"},{"id":"delivery","label":"Delivery","title":"แผนส่งมอบ"},{"id":"assistant","label":"Production Assistant","title":"Production Assistant"},{"id":"tasks","label":"Improvement","title":"งานปรับปรุงและปัญหา"},{"id":"vision","label":"Vision Lab","title":"ทดลองจำแนกภาพ"},{"id":"simulation","label":"Simulation","title":"Simulation Lab"},{"id":"master","label":"Master Data","title":"Master Data"},{"id":"data","label":"Data Management","title":"Data Management"},{"id":"integration","label":"Module Integration","title":"Module Integration"},{"id":"settings","label":"บัญชี / ตั้งค่า","title":"บัญชีและฐานข้อมูล"}];
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -153,7 +235,7 @@ function showToast(message,bad=false){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.style.display='none',4300);
 }
 function showLogin(message='',bad=false){
-  stopCamera();$('workspace').hidden=true;$('login').hidden=false;
+  stopCamera();clearJobImages();$('workspace').hidden=true;$('login').hidden=false;
   $('content').replaceChildren();$('detailBody').replaceChildren();$('detailTitle').textContent='';$('printList').replaceChildren();
   const box=$('loginMessage');box.textContent=message;box.className=bad?'bad':'';
 }
@@ -186,12 +268,13 @@ function uiError(error){
   const names={TRIAL_ACCESS_REQUIRED:'บัญชีนี้ยังไม่มีสิทธิ์เปิดข้อมูลทดลอง',EMPLOYEE_NOT_FOUND:'ไม่พบรหัสพนักงานใน Workflag',ORDER_NOT_FOUND:'ไม่พบใบสั่งผลิตในข้อมูลล่าสุด',INVALID_SCAN:'ข้อมูลสแกนไม่ครบหรือรหัสไม่ถูกต้อง',SCAN_ID_MISMATCH:'รายการนี้เปลี่ยนไป กรุณาเริ่มสแกนใหม่'};
   return names[error?.message]||(error?.status===401?'เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง':'เชื่อมต่อ Supabase ไม่สำเร็จ กรุณาลองอีกครั้ง');
 }
-async function loadSnapshot(){
+async function loadSnapshot(refreshImages=false){
   if(fetching)return;
   fetching=true;$('refresh').disabled=true;
   try{
     const result=await rpc('sm_trial_read');
     if(!Array.isArray(result?.jobs))throw Error('BAD_SNAPSHOT');
+    if(!snapshot||refreshImages)await loadJobImages();
     snapshot=result;$('sourceStatus').textContent='อัปเดต Supabase '+clock(snapshot.source?.completed_at);
     if($('workspace').hidden){$('login').hidden=true;$('workspace').hidden=false;navigate(initialView());}
     else if(view!=='scan'||!stream)render();
@@ -296,8 +379,8 @@ function showTable(rows,filter,kind){
     const s=status(row), late=row.due&&row.due<today()&&row.remaining>0;
     return '<tr>'+(pmix?'<td><input type="checkbox" data-pick="'+esc(row.order_no)+'" aria-label="เลือก '+esc(row.order_no)+'" '+(printSelection.has(row.order_no)?'checked':'')+'></td>':'')
       +'<td class="nowrap">'+(late?'<span class="trial-badge warn">'+esc(due(row.due))+'</span>':esc(due(row.due)))+'</td>'
-      +'<td class="job-col"><strong>'+esc(row.order_no)+'</strong><br>'+esc(row.name||'—')
-      +'<br><small>'+esc([row.material,row.drawing].filter(Boolean).join(' · '))+'</small></td><td>'+esc(row.po||'—')+'</td>'
+      +'<td class="job-col"><div class="job-with-thumb">'+jobThumb(row)+'<div><strong>'+esc(row.order_no)+'</strong><br>'+esc(row.name||'—')
+      +'<br><small>'+esc([row.material,row.drawing].filter(Boolean).join(' · '))+'</small></div></div></td><td>'+esc(row.po||'—')+'</td>'
       +'<td><span class="trial-badge '+(row.conflict?'warn':'')+'">'+esc(s[1])+'</span>'
       +(row.trial_scan?'<span class="trial-tag">ทดลอง</span>':'')+'<br><small>'+esc(clock(row.last_scan))+'</small></td>'
       +'<td>'+esc(pmix?due(row.pmix_date):s[2])+'</td><td>'+num(row.remaining)+'</td>'
@@ -307,6 +390,7 @@ function showTable(rows,filter,kind){
     +(pmix?'<div class="row"><span id="printCount"></span>'+btn('พิมพ์คิวที่เลือก','id="printPMIX"')+btn('ล้างที่เลือก','id="clearPicked"')+'</div>':'')+'</div>'
     +(cells?'<div class="trial-table"><table><thead><tr>'+heading+'</tr></thead><tbody>'+cells+'</tbody></table></div>':'<p class="empty-state">ไม่พบงานตรงกับตัวกรอง</p>')
     +(max>1?'<div class="paging">'+btn('ก่อนหน้า','data-page="-1" '+(filter.page===0?'disabled':''))+'<b>หน้า '+(filter.page+1)+' / '+max+'</b>'+btn('ถัดไป','data-page="1" '+(filter.page>=max-1?'disabled':''))+'</div>':'')+'</div>';
+  watchJobThumbs($('results'),true);
   if(pmix)updatePrintSelection();
 }
 function updatePrintSelection(){
@@ -318,9 +402,10 @@ function openJob(order){
   const row=jobFor(order);if(!row)return;
   $('detailTitle').textContent=row.order_no;
   const fields=[['ชื่องาน',row.name],['รหัสชิ้นงาน',row.material],['Drawing',row.drawing],['PO',row.po],['วันส่ง',due(row.due)],['สถานะล่าสุด',status(row)[1]],['เวลาสแกน',clock(row.last_scan)],['วันที่ PMIX',due(row.pmix_date)]];
-  $('detailBody').innerHTML='<div class="job-fields">'+fields.map(([label,value])=>'<div><b>'+esc(label)+'</b> '+esc(value||'—')+'</div>').join('')+'</div><div class="scan-tools">'
+  $('detailBody').innerHTML=(imageNameFor(row)?jobThumb(row,true):'')+'<div class="job-fields">'+fields.map(([label,value])=>'<div><b>'+esc(label)+'</b> '+esc(value||'—')+'</div>').join('')+'</div><div class="scan-tools">'
     +btn('สแกนงานนี้','data-scan-order="'+esc(row.order_no)+'"','')+'</div>';
   if(!$('detail').open)$('detail').showModal();
+  watchJobThumbs($('detailBody'));
 }
 function printPMIX(){
   const rows=jobs().filter(row=>printSelection.has(row.order_no));
@@ -442,7 +527,7 @@ $('loginForm').onsubmit=async e=>{
   }catch{form.elements.password.value='';showLogin('เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจอีเมลและรหัสผ่าน',true);}
   finally{b.disabled=false;}
 };
-$('refresh').onclick=()=>loadSnapshot();
+$('refresh').onclick=()=>loadSnapshot(true);
 $('logout').onclick=()=>{
   if(saving||fetching)return;
   if($('detail').open)$('detail').close();
