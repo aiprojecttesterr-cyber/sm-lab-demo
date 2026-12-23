@@ -255,6 +255,22 @@ body{background:var(--bg);color:var(--ink)}
 
 .pl-queue-tools{grid-template-columns:minmax(0,1fr)}
 .pl-queue-tools input{min-width:0;width:100%;padding:7px;border:1px solid #a6bdca;border-radius:7px;background:#fff;color:var(--ink)}
+
+/* V0.3: compact image-first planning cards */
+.pl-card-main{display:grid;grid-template-columns:64px minmax(0,1fr);gap:7px;align-items:start}
+.pl-card-info{min-width:0;display:grid;gap:4px}
+.pl-image-open{border:0;background:none;padding:0;cursor:pointer;min-width:0}
+.pl-image{display:grid;place-items:center;width:64px;height:64px;border:1px solid #d5e0e6;border-radius:7px;background:#fff;overflow:hidden}
+.pl-image .job-thumb{width:100%;height:100%;border:0}
+.pl-image .job-thumb img{object-fit:contain}
+.pl-image-empty{color:#78909d;font-size:11px;text-align:center}
+.pl-image-large{width:190px;height:150px;max-width:100%}
+.pl-image-large .job-thumb.large{width:100%;height:100%;margin:0}
+.pl-detail-image{margin-bottom:8px}
+.pl-card-process{display:grid;gap:3px;padding-top:5px;border-top:1px solid #e6edf1;font-size:11px;color:#28546a}
+.pl-card-process span{overflow-wrap:anywhere}
+.pl-process-alert{color:#a52e25;font-weight:700}
+@media(max-width:620px){.pl-card-main{grid-template-columns:56px minmax(0,1fr)}.pl-image{width:56px;height:56px}}
 </style></head>
 <body>
 <div id="login" class="login-wrap"><form id="loginForm" class="login-card">
@@ -517,6 +533,8 @@ function planLiveJobs(rows,previous=[]){
     if(!id||!Number.isFinite(qty)||qty<=0||fresh.has(id))continue;
     const dueDate=text(row.due);
     fresh.set(id,{id,name:text(row.name)||id,po:text(row.po),qty,
+      material:text(row.material),drawing:text(row.drawing),process:status(row)[1],
+      processCode:status(row)[0],conflict:!!row.conflict,
       due:planValidDate(dueDate)?dueDate:null,dept:status(row)[2],day:null,note:''});
   }
   // Saved order, date and notes are planning-only. PO fields always come from the latest snapshot.
@@ -610,10 +628,12 @@ function planEditor(id){
   if(!old)return;
   $('detailTitle').textContent='รายละเอียดแผน · '+old.id;
   $('detailBody').innerHTML='<form id="planEdit" class="pl-edit">'
-    +'<div class="job-fields">'+[['ชื่องาน',old.name],['PO',old.po||'—'],['จำนวนคงเหลือ',num(old.qty)],['วันส่ง',planLabel(old.due)],['แผนก',old.dept]].map(([label,value])=>'<div><b>'+esc(label)+'</b> '+esc(value)+'</div>').join('')+'</div>'
+    +'<div class="pl-detail-image">'+planImage(old,true)+'</div>'
+    +'<div class="job-fields">'+[['ชื่องาน',old.name],['PO',old.po||'—'],['จำนวนคงเหลือ',num(old.qty)],['วันส่ง',planLabel(old.due)],['แผนก',old.dept],['Part Number',old.material||'—'],['Drawing',old.drawing||'—'],['กระบวนการล่าสุด',old.process||'—'],['สถานะ',planState(old)]].map(([label,value])=>'<div><b>'+esc(label)+'</b> '+esc(value)+'</div>').join('')+'</div>'
     +'<label>หมายเหตุแผน<textarea name="note" maxlength="160" rows="2">'+esc(old.note||'')+'</textarea></label>'
     +'<div class="pl-edit-actions">'+(old.day?'<button class="btn secondary" type="button" id="planReturn">คืนเข้าคิว</button>':'')
     +'<button class="btn" type="submit">ตกลง</button></div></form>';
+  watchJobThumbs($('detailBody'));
   const form=$('planEdit');
   form.onsubmit=e=>{
     e.preventDefault();
@@ -628,13 +648,27 @@ function planEditor(id){
 function planBtn(label,action,extra=''){
   return '<button class="pl-btn '+extra+'" type="button" data-pl-action="'+action+'">'+label+'</button>';
 }
+function planImage(job,large=false){
+  const row={drawing:job.drawing,material:job.material};
+  return '<span class="pl-image'+(large?' pl-image-large':'')+'">'
+    +(imageNameFor(row)?jobThumb(row,large):'<span class="pl-image-empty" aria-label="ไม่มีรูปชิ้นงาน">ไม่มีรูป</span>')+'</span>';
+}
+function planState(job){
+  if(job.conflict)return 'ข้อมูลขัดกัน';
+  if(!job.process||job.process==='ยังไม่พบสแกน')return 'รอข้อมูลผลิต';
+  return 'มีข้อมูลกระบวนการ';
+}
 function planCard(job,board){
   const selected=job.id===board.selected;
   return '<article class="pl-card'+(job.day?' is-planned':'')+(selected?' is-picked':'')+'" data-pl-card="'+esc(job.id)+'">'
     +'<div class="pl-card-top"><span>'+esc(job.id)+'</span><button type="button" class="pl-handle" data-pl-handle="'+esc(job.id)+'" aria-label="ลากหรือเลือก '+esc(job.name)+'" aria-pressed="'+selected+'">⠿</button></div>'
-    +'<button type="button" class="pl-card-title" data-pl-edit="'+esc(job.id)+'">'+esc(job.name)+'</button>'
-    +'<div class="pl-card-meta"><strong>'+num(job.qty)+' ชิ้น</strong><span class="'+(job.due&&job.due<today()?'is-late':'')+'">ส่ง '+planLabel(job.due)+'</span></div>'
-    + '<small class="pl-note">'+esc([job.po?'PO '+job.po:'',job.dept].filter(Boolean).join(' · '))+'</small>'
+    +'<div class="pl-card-main"><button type="button" class="pl-image-open" data-pl-edit="'+esc(job.id)+'" aria-label="ดูรูปและรายละเอียด '+esc(job.name)+'">'+planImage(job)+'</button>'
+    +'<div class="pl-card-info"><button type="button" class="pl-card-title" data-pl-edit="'+esc(job.id)+'">'+esc(job.name)+'</button>'
+    +'<small class="pl-note">'+esc(job.material||job.drawing||'ไม่ระบุ Part Number')+'</small>'
+    +'<div class="pl-card-meta"><strong>'+num(job.qty)+' ชิ้น</strong><span class="'+(job.due&&job.due<today()?'is-late':'')+'">ส่ง '+planLabel(job.due)+'</span></div></div></div>'
+    +'<div class="pl-card-process"><span>ล่าสุด: '+esc(job.process||'ยังไม่ทราบ')+'</span>'
+    +'<span class="'+(job.conflict?'pl-process-alert':'')+'">'+esc(planState(job))+'</span></div>'
+    +'<small class="pl-note">'+esc([job.po?'PO '+job.po:'',job.dept].filter(Boolean).join(' · '))+'</small>'
     +(job.note?'<small class="pl-note">'+esc(job.note)+'</small>':'')+'</article>';
 }
 function planLane(day,index,b){
@@ -647,6 +681,7 @@ function planLane(day,index,b){
 function planRenderQueue(b){
   const q=norm(b.search), rows=planQueue(b).filter(job=>!q||[job.id,job.name,job.po,job.dept].some(value=>norm(value).includes(q)));
   $('planQueueItems').innerHTML=rows.length?rows.map(job=>planCard(job,b)).join(''):'<div class="pl-drop-hint">ไม่พบงานรอจัดแผน</div>';
+  if(typeof $('planQueueItems').querySelectorAll==='function')watchJobThumbs($('planQueueItems'));
 }
 function renderPlanningBoard(){
   const b=planEnsure(),days=planWeek(b.week),queue=planQueue(b);
@@ -667,6 +702,7 @@ function renderPlanningBoard(){
     +'<div class="pl-calendar-scroll"><div class="pl-calendar">'+days.map((day,i)=>planLane(day,i,b)).join('')+'</div></div></div></div>';
   const root=$('planningApp');
   planRenderQueue(b);
+  if(typeof root.querySelectorAll==='function')watchJobThumbs(root);
   $('planSearch').oninput=event=>{b.search=event.target.value;planRenderQueue(b);};
   $('planSort').onchange=event=>{planCommit(b.jobs,'เปลี่ยนลำดับคิวแล้ว',event.target.value);};
   root.addEventListener('click',planClick);
