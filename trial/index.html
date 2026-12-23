@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>SM LAB · ทดลองงานผลิต</title>
+<style>
+:root{--bg:#f3f5f8;--paper:#fff;--ink:#14233a;--muted:#64748b;--line:#e0e6ee;--nav:#17283d;--accent:#116b65;--accent-weak:#ddf3eb;--blue:#2864b5;--amber:#aa6418;--red:#b43a3a;--radius:13px;--shadow:0 2px 8px #1f355409;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:14px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}h1,h2,h3,p{margin:0}h1{font-size:26px;line-height:1.3}h2{font-size:18px}h3{font-size:15px}small,.muted{color:var(--muted)}.shell{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;overflow:auto;background:var(--nav);color:#fff;padding:24px 16px;display:flex;flex-direction:column}.brand{display:flex;gap:11px;align-items:center;padding:0 6px 28px}.brand strong{font-size:21px;letter-spacing:.09em}.brand small{display:block;color:#9db5c9;font-size:10px;letter-spacing:.09em;margin-top:3px}.mark{width:42px;height:42px;border-radius:12px;background:#9ae1ca;color:#143a35;font-size:18px;font-weight:800;display:grid;place-items:center}.nav-title{font-size:11px;color:#a7b8cb;padding:0 8px 9px}.nav-item{width:100%;text-align:left;border:0;color:#d7e1ed;background:none;padding:11px 10px;border-radius:8px;display:flex;align-items:center;gap:10px;margin:2px 0}.nav-item .sym{display:grid;place-items:center;width:24px;height:24px;font-weight:bold;font-size:16px}.nav-item:hover{background:#233d55}.nav-item.active{background:#2b514e;color:#d5fff0;font-weight:650}.sidebar-bottom{margin-top:auto;padding:22px 8px 0;font-size:12px;color:#ceeadd;line-height:1.7}.sidebar-bottom small{display:block;color:#91a8bd}.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#62d7a8}.top{background:#fff;padding:20px 30px;display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line)}.top small{display:block;font-size:11px;letter-spacing:.025em;margin-bottom:5px}.toptools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.avatar{width:38px;height:38px;border-radius:50%;border:0;color:#fff;background:var(--nav);font-size:12px;font-weight:800}.mobile-nav{display:none}.content{max-width:1600px;margin:auto;padding:24px 30px}.hero{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:24px;background:linear-gradient(130deg,#153b40,#155e59);color:#fff;border-radius:var(--radius);margin-bottom:20px}.hero h2{font-size:25px;margin:5px 0 9px}.hero p{color:#d0e8e2;max-width:590px;line-height:1.7}.eyebrow{font-size:12px;color:#aee6d4;letter-spacing:.08em}.hero-actions{display:flex;gap:8px;flex-wrap:wrap;min-width:155px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:8px;background:var(--accent);padding:10px 15px;font-weight:650;color:#fff;white-space:nowrap;min-height:40px}.btn:hover{filter:brightness(.96)}.btn.secondary{background:#fff;border-color:#ced7e3;color:var(--ink)}.btn.light{background:#d5f5e8;color:#13564d}.btn.danger{background:#fff;color:var(--red);border-color:#f2c9c9}.btn.tiny{padding:5px 9px;min-height:30px;font-size:12px}.pill{font-size:11px;font-weight:650;border-radius:999px;background:#edf1f5;color:#536579;padding:6px 9px;white-space:nowrap;display:inline-block}.pill.ok{background:#e0f4e9;color:#19704c}.pill.warn{background:#fff2d8;color:#926017}.pill.bad{background:#fbe8e8;color:#a33838}.pill.blue{background:#e5eefb;color:#215aab}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}.kpi,.panel{border:1px solid var(--line);border-radius:var(--radius);background:#fff;box-shadow:var(--shadow)}.kpi{padding:18px}.kpi span{color:var(--muted);font-size:13px}.kpi strong{font-size:32px;display:block;font-weight:750;line-height:1.3;margin:6px 0 3px}.kpi small{display:block}.panel{padding:18px;margin-bottom:16px}.panel-head,.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}.section-head p{color:var(--muted);margin-top:5px}.columns{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.stack{display:flex;flex-direction:column;gap:10px}.bar{height:8px;width:100%;background:#e9edf2;overflow:hidden;border-radius:999px}.bar span{display:block;height:100%;background:#2c9c87;border-radius:999px}.dept-row{display:grid;grid-template-columns:80px 1fr 32px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eff2f6}.dept-row:last-child{border:0}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}th{background:#f7f9fb;color:#62748b;font-size:12px;font-weight:650}td,th{padding:12px 13px;border-bottom:1px solid #e9edf2}td{font-size:13px}tr:last-child td{border:0}.strong{font-weight:700}.empty{padding:26px;text-align:center;color:var(--muted);border:1px dashed #d5dfe9;border-radius:9px}.filters{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 14px}.input,select,textarea,input[type=date],input[type=number],input[type=email],input[type=password],input[type=text]{min-height:40px;background:white;border:1px solid #cdd7e2;color:var(--ink);padding:9px 10px;border-radius:8px;max-width:100%;font-size:14px}textarea{min-height:75px;resize:vertical}label.field{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:#42536a}.field input,.field select,.field textarea{width:100%}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-grid .wide{grid-column:1/-1}.actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}.board{display:grid;grid-template-columns:repeat(7,minmax(190px,1fr));gap:10px;overflow-x:auto;padding-bottom:10px}.lane{border:1px solid var(--line);background:#edf1f5;border-radius:10px;min-height:360px;padding:10px}.lane h3{font-size:13px;margin-bottom:4px}.lane .count{font-size:11px;color:var(--muted);margin-bottom:10px}.lane.over{background:#dcefe7;border-color:#75afa2}.job-card{background:#fff;border:1px solid #dce4ed;border-radius:9px;padding:11px;margin-bottom:9px;border-left:3px solid #458b92;cursor:grab}.job-card.urgent{border-left-color:#ce7345}.job-card h3{font-size:13px;margin:7px 0;line-height:1.4}.job-card small{display:block;margin-top:4px}.job-card .row{margin-top:9px;justify-content:space-between}.job-card .btn{white-space:normal}.timeline{display:grid;grid-template-columns:1fr auto;gap:12px;padding:11px 0;border-bottom:1px solid #eef2f5}.timeline:last-child{border:0}.notice{padding:12px 14px;background:#edf5ff;color:#245486;border:1px solid #d1e6fa;border-radius:8px;margin-bottom:14px;line-height:1.6}.notice.warn{background:#fff7e7;color:#895c18;border-color:#fbe0ad}.scan-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.camera{min-height:185px;background:#15283a;border-radius:10px;position:relative;display:grid;place-items:center;color:#aebdcd;text-align:center;overflow:hidden}.camera video{width:100%;display:block}.camera .reticle{position:absolute;inset:22% 13%;border:2px solid #9ee5cd;border-radius:9px;pointer-events:none}.scan-entry{display:flex;gap:8px;align-items:end;margin-bottom:12px}.scan-entry label{flex:1}.scan-record{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}.scan-record div{border:1px solid var(--line);padding:10px;border-radius:8px}.scan-record small{display:block;margin-bottom:4px}.samplebars{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.samplebar{border:1px solid var(--line);background:#fff;padding:8px;border-radius:8px;color:var(--ink);text-align:center;overflow:hidden}.samplebar svg{width:100%;height:45px;display:block}.samplebar small{font-size:11px;display:block;margin-top:3px}.task-cards,.module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.module{border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px;text-align:left;color:var(--ink);box-shadow:var(--shadow)}.module:hover{border-color:#7fbbb3}.module strong{display:block;margin:5px 0}.module small{display:block;line-height:1.5}.photo-box{border:1px dashed #c5d1df;min-height:210px;background:#f7f9fb;display:grid;place-items:center;border-radius:9px;text-align:center;padding:12px}.photo-box img{max-width:100%;max-height:300px;object-fit:contain}.part-sample{height:95px;background:#edf0f3;display:grid;place-items:center;border-radius:7px;overflow:hidden}.part-sample canvas{width:95px;height:95px}.auth{max-width:620px;margin:auto}dialog{border:0;border-radius:14px;box-shadow:0 22px 80px #11233b50;padding:0;width:min(620px,calc(100% - 24px));max-height:90vh;color:var(--ink)}dialog::backdrop{background:#0e203b66}.dialog-head{padding:18px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}#modalBody{padding:20px}.icon-btn{background:#edf1f6;border:0;border-radius:8px;width:32px;height:32px;font-size:23px;color:#52627a}#toast{position:fixed;right:20px;bottom:20px;max-width:min(400px,calc(100% - 40px));background:#18394a;color:#fff;border-radius:9px;padding:14px 18px;box-shadow:0 8px 24px #17284033;z-index:10;display:none}#toast.error{background:#a33b3b}footer{color:#8594a7;font-size:11px;padding:0 30px 20px}a{color:#176caa}@media(max-width:1050px){.shell{grid-template-columns:185px minmax(0,1fr)}.sidebar{padding:18px 10px}.content,.top{padding:18px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.columns,.scan-grid{grid-template-columns:1fr}.grid3,.task-cards,.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:720px){.shell{display:block}.sidebar{display:none}.top{padding:14px 12px;align-items:flex-start}h1{font-size:20px}.toptools{gap:4px}.toptools .pill{display:none}.toptools .btn{padding:8px;min-height:34px;font-size:12px}.avatar{width:34px;height:34px}.mobile-nav{background:var(--nav);display:flex;overflow:auto;white-space:nowrap;padding:6px 8px;gap:5px;position:sticky;top:0;z-index:5}.mobile-nav .nav-item{width:auto;white-space:nowrap;font-size:12px;padding:6px 9px;gap:3px}.mobile-nav .sym{font-size:12px;width:18px;height:18px}.content{padding:14px 10px}.hero{padding:16px;align-items:flex-start;flex-direction:column}.hero h2{font-size:21px}.hero-actions{width:100%}.kpi{padding:13px}.kpi strong{font-size:27px}.kpis{gap:8px}.panel{padding:13px}.grid2,.grid3,.task-cards,.module-grid{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.samplebars{grid-template-columns:1fr 1fr}.board{grid-template-columns:repeat(7,210px)}.scan-record{grid-template-columns:1fr 1fr}footer{padding:0 12px 20px}.section-head{align-items:flex-start}.tablewrap table{min-width:550px}.filters .input{width:100%}}@media(max-width:370px){.grid2,.grid3,.task-cards,.module-grid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.top h1{font-size:17px}}@media print{.sidebar,.toptools,.mobile-nav,.btn,footer,#toast{display:none!important}.shell{display:block}.content{padding:0}.panel{break-inside:avoid;box-shadow:none;border:1px solid #ddd}.board{grid-template-columns:repeat(7,minmax(0,1fr));overflow:visible}.lane{min-height:auto;padding:4px}.job-card{font-size:9px;padding:4px}body{background:#fff}.hero{background:#fff;color:#111}.hero p,.eyebrow{color:#555}} 
+
+.work-filters{align-items:end}
+.work-filters label:has(input[type=search]){flex:1 1 18rem;min-width:0}
+.work-filters input[type=search]{min-height:40px;border:1px solid #cdd7e2;border-radius:8px;padding:8px 10px}
+.work-list-meta{justify-content:space-between;margin:0 0 12px}
+.work-table td:first-child,.documents-last td:last-child{white-space:normal}
+.work-table td:first-child{min-width:10rem}
+.documents-last td:last-child{min-width:12rem}
+.work-documents{display:grid;gap:4px;font-size:12px}
+.work-document{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;overflow-wrap:anywhere}
+.work-document .pill{padding:3px 6px}
+.job-card .work-documents{margin-top:8px}
+.board{grid-template-columns:repeat(8,minmax(190px,1fr))}
+@media print{
+  .filters,.print-controls{display:none!important}
+  .print-no-documents .work-documents,
+  .print-no-documents .documents-last th:last-child,
+  .print-no-documents .documents-last td:last-child{display:none!important}
+  .content .panel{break-inside:auto}
+  .tablewrap{overflow:visible}
+  .content .tablewrap table{width:100%;min-width:0;white-space:normal}
+  .content .tablewrap :is(td,th){min-width:0;white-space:normal;overflow-wrap:anywhere;padding:4px;font-size:10px}
+  .content tr{break-inside:avoid}
+  .board{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .board .lane{min-width:0;overflow-wrap:anywhere}
+}
+
+.work-status{display:grid;justify-items:start;gap:3px}.work-status .bar{width:7rem;height:4px}
+@media print{.work-status .bar{max-width:100%}}
+[hidden]{display:none!important}
+
+
+[hidden]{display:none!important}
+:root{--ink:#173146;--muted:#547082;--line:#d8e2e8;--paper:#fff;--brand:#153447;--accent:#0c5a71;--bg:#edf3f6}
+body{background:var(--bg);color:var(--ink)}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 90% 8%,#dbece9,transparent 45%),#edf3f6}
+.login-card{width:min(100%,420px);padding:28px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 45px #1b3c5312;display:grid;gap:14px}
+.login-card h1{font-size:24px;margin:0}.login-card p{margin:0;color:var(--muted)}
+.identity{display:flex;gap:10px;align-items:center;font-size:20px}.login-card label,.trial-filter label,.mobile-picker{display:grid;gap:4px;font-weight:700}
+.login-card input,.trial-filter input,.trial-filter select,.scan-entry input,.mobile-picker select{box-sizing:border-box;min-height:40px;border:1px solid #acbdc8;border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink);font:inherit;width:100%}
+.shell{min-height:100vh}.sidebar{background:var(--brand);overflow:auto}.sidebar .nav-group{margin:15px 0}.sidebar .nav-group h2{font-size:12px;margin:0 0 5px;color:#bacdd7}.sidebar .nav-item{margin:2px 0;border-radius:8px;min-height:36px}.sidebar .nav-item.active{background:#dcedf5;color:#153447}
+.trial-main{min-width:0}.trial-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px clamp(12px,2.5vw,28px);background:white;border-bottom:1px solid var(--line)}
+.trial-header small{color:var(--muted);font-weight:700}.trial-header h1{margin:2px 0;font-size:24px}.toptools{flex-wrap:wrap}.content{max-width:1600px}.btn{min-height:40px}
+.mobile-links,.mobile-picker{display:none}
+.trial-card{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;margin-bottom:16px}
+.trial-card>h2,.trial-card>.block{padding:12px 16px;margin:0}.trial-card>h2{font-size:16px;border-bottom:1px solid var(--line)}
+.trial-filter{display:grid;grid-template-columns:minmax(200px,2fr) repeat(2,minmax(130px,1fr));gap:10px;margin-bottom:11px;align-items:end}
+.trial-filter label{font-size:13px}.trial-filter input,.trial-filter select{font-weight:400}
+.status-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px}
+.status-tiles button{min-height:63px;cursor:pointer;text-align:left;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);padding:8px 11px}
+.status-tiles button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:#eaf5fa}
+.status-tiles b{display:block;font-size:20px}.status-tiles span{font-size:13px}.trial-table{overflow:auto}.trial-table table{width:100%;min-width:690px;border-collapse:collapse;font-size:13px}
+.trial-table th,.trial-table td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:normal}
+.trial-table th{background:#e8f1f6;font-weight:800}.trial-table tbody tr:nth-child(even){background:#f7fafb}.trial-table .job-col{min-width:220px;overflow-wrap:anywhere}
+.trial-table small,.dim{color:var(--muted)}.trial-table .nowrap{white-space:nowrap}.trial-table input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.trial-badge{display:inline-block;border-radius:99px;background:#eaf4fa;padding:3px 8px;color:#163f52;font-weight:700}
+.trial-badge.warn{background:#fff2d8;color:#7b4807}.trial-tag{display:inline-block;font-size:11px;color:#754903;padding:1px 5px;border-radius:5px;background:#fff1cf;margin-left:4px}
+.loading,.empty-state,.trial-message{padding:12px 14px;color:var(--muted)}.trial-message.bad,#loginMessage.bad{color:#9c2637}.trial-message.good{color:#176c53}
+.table-tools,.paging{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:9px 14px}
+.table-tools{border-bottom:1px solid var(--line)}.paging{border-top:1px solid var(--line)}
+.scan-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:14px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;list-style:none;margin:0 0 12px;padding:0}
+.steps li{border:1px solid var(--line);border-radius:8px;padding:9px 7px;display:grid;gap:3px;font-size:12px;overflow-wrap:anywhere}
+.steps li[aria-current=step]{border-color:var(--accent);background:#e8f5fa}.steps strong{font-size:13px}
+.scan-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin:12px 0}.scan-entry label{display:grid;gap:4px}
+.cam{height:clamp(145px,22vw,240px);display:grid;place-items:center;position:relative;overflow:hidden;background:#183448;color:#eff5f8;border-radius:8px}.cam video{width:100%;height:100%;object-fit:contain}
+.cam-guide{position:absolute;width:72%;height:43%;border:2px solid #8bdeb8;border-radius:8px;pointer-events:none}
+.cam-tools,.scan-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.scan-recent,.scan-ready{display:grid;gap:9px}.scan-recent article{border-bottom:1px solid var(--line);padding-bottom:9px}.scan-recent small{color:var(--muted)}
+#detail{width:min(92vw,570px);padding:0;border:1px solid var(--line);border-radius:13px;color:var(--ink)}
+#detail header{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;background:#e9f2f6}
+#detail h2{margin:0;font-size:17px}#detailBody{padding:16px}.job-fields{display:grid;gap:7px;overflow-wrap:anywhere}.job-fields b{display:inline-block;min-width:95px}
+.blank-page{min-height:400px;background:#fff;border:1px solid var(--line);border-radius:12px}
+#printList{display:none}
+@media(max-width:850px){.scan-grid{grid-template-columns:1fr}.trial-filter{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.trial-filter .search-filter{grid-column:1/-1}}
+@media(max-width:760px){.shell{display:block}.sidebar{display:none}.mobile-links{display:flex;gap:6px;padding:9px 12px;background:#153447;flex-wrap:wrap}.mobile-links button{flex:1;min-width:90px}.mobile-picker{display:grid;margin:8px 12px;font-size:12px}.trial-header{align-items:flex-start}.trial-header h1{font-size:20px}.trial-header .toptools{gap:5px}.trial-header .pill{display:none}.content{padding:0 10px 14px}}
+@media print{body[data-print="pmix"] #workspace,body[data-print="pmix"] #detail,body[data-print="pmix"] #toast{display:none!important}body[data-print="pmix"] #printList{display:block;background:white;color:#111}#printList table{width:100%;border-collapse:collapse}#printList th,#printList td{padding:5px;border:1px solid #79919f;text-align:left}#printList tr{break-inside:avoid}}
+</style></head>
+<body>
+<div id="login" class="login-wrap"><form id="loginForm" class="login-card">
+  <div class="identity"><span class="mark">SM</span><strong>SM LAB</strong></div>
+  <h1>เข้าสู่หน้าทดลองงานผลิต</h1>
+  <p>สแกนงาน · งานอยู่ที่ไหน · PMIX</p>
+  <label>อีเมล<input id="email" type="email" autocomplete="username" required></label>
+  <label>รหัสผ่าน<input id="password" type="password" autocomplete="current-password" required></label>
+  <button class="btn" type="submit">เข้าสู่ระบบ</button><div id="loginMessage" role="status"></div>
+</form></div>
+<div id="workspace" class="shell" hidden>
+  <aside class="sidebar"><div class="brand"><span class="mark">SM</span><div><strong>SM LAB</strong><small>ทดลองงานผลิต</small></div></div><nav id="menu" aria-label="เมนู"></nav></aside>
+  <main class="trial-main"><header class="trial-header"><div><small>SM LAB</small><h1 id="screenTitle"></h1></div><div class="toptools">
+    <span id="sourceStatus" class="pill" role="status"></span>
+    <button class="btn secondary" id="refresh" type="button">โหลดข้อมูลล่าสุด</button>
+    <button class="btn secondary" id="logout" type="button">ออกจากระบบ</button></div></header>
+    <nav id="mobileMenu" class="mobile-links" aria-label="หน้าทดลอง"></nav>
+    <label class="mobile-picker">เมนูอื่น<select id="mobileModules"><option value="">เลือกเมนู</option></select></label>
+    <section id="content" class="content"></section>
+  </main>
+</div>
+<dialog id="detail"><header><h2 id="detailTitle"></h2><button class="btn secondary tiny" id="closeDetail">ปิด</button></header><div id="detailBody"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div><div id="printList"></div>
+<script>
+(function(global){
+"use strict";
+const PATTERNS="212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112".split(" ").map(p=>p.split("").map(Number));
+function encode(value){const str=String(value);if(!/^[ -~]+$/.test(str))throw Error("Code 128 B ASCII required");const vals=[104,...Array.from(str,c=>c.charCodeAt(0)-32)];let sum=vals[0];for(let i=1;i<vals.length;i++)sum+=i*vals[i];vals.push(sum%103,106);return vals.flatMap(v=>PATTERNS[v]);}
+function toSVG(value){const runs=encode(value);const width=runs.reduce((a,b)=>a+b,0)+20;let x=10,rects="";for(let i=0;i<runs.length;i++){const w=runs[i];if(i%2===0)rects+='<rect x="'+x+'" y="0" width="'+w+'" height="44"/>';x+=w;}return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Barcode" viewBox="0 0 '+width+' 44" preserveAspectRatio="none" shape-rendering="crispEdges"><rect width="'+width+'" height="44" fill="white"/>'+rects+'</svg>';}
+function fit(runs,pos,pattern){if(pos+pattern.length>runs.length)return Infinity;let total=0,unit=pattern.reduce((a,b)=>a+b,0);for(let j=0;j<pattern.length;j++)total+=runs[pos+j];const m=total/unit;if(m<.7)return Infinity;let err=0;for(let j=0;j<pattern.length;j++){const d=Math.abs(runs[pos+j]/m-pattern[j]);if(d>1.35)return Infinity;err+=d;}return err/unit;}
+function best(runs,pos,lo,hi){let val=-1,error=Infinity;for(let c=lo;c<=hi;c++){let e=fit(runs,pos,PATTERNS[c]);if(e<error){error=e;val=c;}}return error<=.20?val:-1;}
+function decoded(vals){if(vals.length<3)return null;const checksum=vals[vals.length-1];let sum=vals[0];for(let j=1;j<vals.length-1;j++)sum+=j*vals[j];if(sum%103!==checksum)return null;let set=vals[0]===103?"A":vals[0]===104?"B":"C",s="",shift=false;for(let j=1;j<vals.length-1;j++){const n=vals[j];if(set==="C"){if(n<=99)s+=String(n).padStart(2,"0");else if(n===100)set="B";else if(n===101)set="A";else if(n!==102)return null;continue;}if(n===99){set="C";continue;}if(n===100&&set==="A"){set="B";continue;}if(n===101&&set==="B"){set="A";continue;}if(n===98){shift=true;continue;}if(n>=96){if(n===102)continue;return null;}const mode=shift?(set==="A"?"B":"A"):set;shift=false;const char=mode==="A"&&n>=64?n-64:n+32;if(char<32||char>126)return null;s+=String.fromCharCode(char);}return s||null;}
+function decodeRuns(runs,dark){for(let start=0;start+18<runs.length;start++){if((start%2===0)!==dark)continue;const code=best(runs,start,103,105);if(code<0)continue;let vals=[code],p=start+6;for(let k=0;k<80&&p+6<=runs.length;k++){if(vals.length>=3&&fit(runs,p,PATTERNS[106])<=.18){const t=decoded(vals);if(t)return t;}const n=best(runs,p,0,102);if(n<0)break;vals.push(n);p+=6;}}return null;}
+function fromLine(line){let lo=255,hi=0;for(const v of line){if(v<lo)lo=v;if(v>hi)hi=v;}if(hi-lo<65)return null;const cutoff=(hi+lo)/2;let state=line[0]<cutoff,firstDark=state,num=1,runs=[];for(let k=1;k<line.length;k++){const d=line[k]<cutoff;if(d===state){num++;}else{runs.push(num);num=1;state=d;}}runs.push(num);if(runs.length<19)return null;return decodeRuns(runs,firstDark);}
+function decodeFrame(image){const w=image.width,h=image.height,d=image.data;for(const frac of [.5,.4,.6,.3,.7,.2,.8]){const y=Math.min(h-1,Math.floor(h*frac));const a=new Uint8Array(w);for(let x=0;x<w;x++){const i=(y*w+x)*4;a[x]=Math.round((d[i]*77+d[i+1]*150+d[i+2]*29)/256);}const r=fromLine(a)||fromLine(a.reverse());if(r)return r;}return null;}
+global.Code128={encode,decodeRuns,decodeFrame,toSVG};if(typeof module!=="undefined")module.exports=global.Code128;
+})(typeof window==="undefined"?globalThis:window);
+
+'use strict';
+const API="https://hriwwbwuxrhxotklyyxo.supabase.co", KEY="sb_publishable_mWiseGMNkijpXL5KUpaQQQ_ZMbnEckz", MENU=[{"id":"dashboard","label":"ภาพรวมโรงงาน","title":"ภาพรวมโรงงาน"},{"id":"orders","label":"Order Management","title":"Customer PO / Production Order"},{"id":"planning","label":"วางแผน และ งานค้าง","title":"วางแผน และ งานค้าง"},{"id":"capacity","label":"Capacity Planning","title":"Capacity Planning"},{"id":"engineering","label":"Engineering","title":"จัดการเอกสารการผลิต"},{"id":"stock","label":"Stock","title":"คลังชิ้นงานและวัตถุดิบ"},{"id":"purchasing","label":"Purchasing","title":"Purchasing Management"},{"id":"production","label":"งานอยู่ที่ไหน","title":"งานอยู่ที่ไหน"},{"id":"pmix","label":"PMIX / Program","title":"PMIX / Cutting Program"},{"id":"cutting","label":"Cutting","title":"Cutting — ตัด"},{"id":"bending","label":"Bending","title":"Bending — พับ"},{"id":"spot","label":"Spot Nut","title":"Spot Nut"},{"id":"welding","label":"Welding","title":"Welding — เชื่อม"},{"id":"grinding","label":"Grinding","title":"Grinding — เจียร"},{"id":"scan","label":"Workflag Scan","title":"สแกนงาน"},{"id":"qc","label":"QC","title":"ตรวจสอบคุณภาพ"},{"id":"rework","label":"Defect / Rework","title":"Defect & Rework Management"},{"id":"packing","label":"Packing","title":"Packing"},{"id":"delivery","label":"Delivery","title":"แผนส่งมอบ"},{"id":"assistant","label":"Production Assistant","title":"Production Assistant"},{"id":"tasks","label":"Improvement","title":"งานปรับปรุงและปัญหา"},{"id":"vision","label":"Vision Lab","title":"ทดลองจำแนกภาพ"},{"id":"simulation","label":"Simulation","title":"Simulation Lab"},{"id":"master","label":"Master Data","title":"Master Data"},{"id":"data","label":"Data Management","title":"Data Management"},{"id":"integration","label":"Module Integration","title":"Module Integration"},{"id":"settings","label":"บัญชี / ตั้งค่า","title":"บัญชีและฐานข้อมูล"}];
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const text=value=>String(value??'').trim();
+const norm=value=>text(value).toLocaleLowerCase('th');
+const num=value=>value===null||value===undefined?'—':Number(value).toLocaleString('th-TH');
+const clock=value=>value?new Date(value).toLocaleString('th-TH-u-ca-gregory',{timeZone:'Asia/Bangkok',dateStyle:'short',timeStyle:'short'}):'—';
+const due=value=>value?clock(value+'T12:00:00+07:00').split(' ')[0]:'—';
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const deadline=days=>{const d=new Date(today()+'T12:00:00+07:00');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);};
+const ACTIVE={scan:'สแกนงาน',production:'งานอยู่ที่ไหน',pmix:'PMIX'};
+const SESSION_KEY='sm-lab-real-trial-session';
+const PROCESS={
+  10:['POS','รับใบสั่งผลิต','รอผลิต'],20:['PMIXS','เริ่มเตรียมโปรแกรม','PMIX'],25:['PMIXF','เตรียมโปรแกรมเสร็จ','PMIX'],
+  30:['CUS','เริ่มตัด','ตัด'],35:['CUF','ตัดเสร็จ','ตัด'],40:['BNS','เริ่มพับ','พับ'],45:['BNF','พับเสร็จ','พับ'],
+  46:['WVD','รอเวนเดอร์','พับ'],47:['WST','รอ SODICK','พับ'],50:['WES','เริ่มเชื่อม','เชื่อม'],55:['WEF','เชื่อมเสร็จ','เชื่อม'],
+  60:['GRS','เริ่มเจียร','เจียร'],65:['GRF','เจียรเสร็จ','เจียร'],70:['QCS','เริ่มตรวจ','QC'],75:['QCF','ตรวจเสร็จ','QC'],
+  80:['PKS','เริ่มแพ็ค','แพ็ค'],85:['PKF','แพ็คเสร็จ','แพ็ค']
+};
+const DEPTS=['ทั้งหมด','รอผลิต','PMIX','ตัด','พับ','เชื่อม','เจียร','QC','แพ็ค','ไม่ระบุ'];
+const PMIX_FILTERS={'all':'ทั้งหมด','waiting':'รอเตรียม','working':'กำลังเตรียม','history':'มีประวัติ PMIX','review':'ตรวจสอบสถานะ'};
+let session=null, refreshPromise, view='production', snapshot=null, fetching=false, toastTimer;
+let productionFilter={search:'',dept:'ทั้งหมด',sort:'due',page:0};
+let pmixFilter={search:'',group:'waiting',window:'all',page:0};
+const printSelection=new Set();
+let scanValues=[], scanError='', scanReceipt='', scanEvent='', saving=false;
+let stream=null, frameTimer, cameraGeneration=0, cameraBusy=false;
+const jobs=()=>snapshot?.jobs||[];
+const jobFor=value=>jobs().find(row=>norm(row.order_no)===norm(value));
+function showToast(message,bad=false){
+  const box=$('toast');box.textContent=message;box.className=bad?'error':'';box.style.display='block';
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.style.display='none',4300);
+}
+function showLogin(message='',bad=false){
+  stopCamera();$('workspace').hidden=true;$('login').hidden=false;
+  $('content').replaceChildren();$('detailBody').replaceChildren();$('detailTitle').textContent='';$('printList').replaceChildren();
+  const box=$('loginMessage');box.textContent=message;box.className=bad?'bad':'';
+}
+function setSession(value){
+  session=value;
+  try{if(value)sessionStorage.setItem(SESSION_KEY,JSON.stringify(value));else sessionStorage.removeItem(SESSION_KEY);}catch{}
+}
+async function req(route,body,authenticated=false){
+  const headers={apikey:KEY,'Content-Type':'application/json'};
+  if(authenticated&&session?.access_token)headers.Authorization='Bearer '+session.access_token;
+  const fallback=new AbortController(),timer=setTimeout(()=>fallback.abort(),20000);
+  try{
+    const res=await fetch(API+route,{method:'POST',headers,body:JSON.stringify(body),signal:fallback.signal,cache:'no-store'});
+    const data=await res.json().catch(()=>null);
+    if(!res.ok)throw Object.assign(new Error(data?.message||data?.msg||'REQUEST_FAILED'),{status:res.status});
+    return data;
+  }finally{clearTimeout(timer);}
+}
+async function rpc(name,body={}){
+  try{return await req('/rest/v1/rpc/'+name,body,true);}
+  catch(error){
+    if(error.status!==401||!session?.refresh_token)throw error;
+    refreshPromise??=req('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token})
+       .then(setSession).finally(()=>refreshPromise=null);
+    await refreshPromise;
+    return req('/rest/v1/rpc/'+name,body,true);
+  }
+}
+function uiError(error){
+  const names={TRIAL_ACCESS_REQUIRED:'บัญชีนี้ยังไม่มีสิทธิ์เปิดข้อมูลทดลอง',EMPLOYEE_NOT_FOUND:'ไม่พบรหัสพนักงานใน Workflag',ORDER_NOT_FOUND:'ไม่พบใบสั่งผลิตในข้อมูลล่าสุด',INVALID_SCAN:'ข้อมูลสแกนไม่ครบหรือรหัสไม่ถูกต้อง',SCAN_ID_MISMATCH:'รายการนี้เปลี่ยนไป กรุณาเริ่มสแกนใหม่'};
+  return names[error?.message]||(error?.status===401?'เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง':'เชื่อมต่อ Supabase ไม่สำเร็จ กรุณาลองอีกครั้ง');
+}
+async function loadSnapshot(){
+  if(fetching)return;
+  fetching=true;$('refresh').disabled=true;
+  try{
+    const result=await rpc('sm_trial_read');
+    if(!Array.isArray(result?.jobs))throw Error('BAD_SNAPSHOT');
+    snapshot=result;$('sourceStatus').textContent='อัปเดต Supabase '+clock(snapshot.source?.completed_at);
+    if($('workspace').hidden){$('login').hidden=true;$('workspace').hidden=false;navigate(initialView());}
+    else if(view!=='scan'||!stream)render();
+  }catch(error){
+    if(!snapshot||error.status===401||error.status===403){
+      snapshot=null;setSession(null);showLogin(uiError(error),true);
+    }else showToast(uiError(error),true);
+  }finally{fetching=false;$('refresh').disabled=false;}
+}
+function initialView(){
+  const id=location.hash.slice(1);
+  return MENU.some(m=>m.id===id)?id:'production';
+}
+function navButton(id,label){
+  return '<button class="nav-item '+(view===id?'active':'')+'" type="button" data-nav="'+esc(id)+'" '+(view===id?'aria-current="page"':'')+'>'+esc(label)+'</button>';
+}
+function nav(){
+  const pin='<section class="nav-group"><h2>หน้าทดลอง</h2>'+Object.entries(ACTIVE).map(([id,label])=>navButton(id,label)).join('')+'</section>';
+  const others=MENU.filter(m=>!ACTIVE[m.id]);
+  $('menu').innerHTML=pin+'<section class="nav-group"><h2>เมนูอื่น</h2>'+others.map(m=>navButton(m.id,m.label)).join('')+'</section>';
+  $('mobileMenu').innerHTML=Object.entries(ACTIVE).map(([id,label])=>'<button class="btn '+(view===id?'':'secondary')+'" type="button" data-nav="'+id+'">'+esc(label)+'</button>').join('');
+  $('mobileModules').innerHTML='<option value="">เลือกเมนู</option>'+others.map(m=>'<option value="'+esc(m.id)+'"'+(view===m.id?' selected':'')+'>'+esc(m.label)+'</option>').join('');
+}
+function navigate(id){
+  if(!MENU.some(m=>m.id===id))return;
+  stopCamera();if($('detail').open)$('detail').close();
+  view=id;history.replaceState(null,'','#'+id);nav();render();window.scrollTo(0,0);
+}
+function render(){
+  $('screenTitle').textContent=ACTIVE[view]||MENU.find(m=>m.id===view)?.title||'SM LAB';
+  if(view==='production')renderProduction();
+  else if(view==='pmix')renderPMIX();
+  else if(view==='scan')renderScan();
+  else $('content').innerHTML='<div class="blank-page"></div>';
+}
+function status(row){
+  if(row.conflict)return ['—','ข้อมูลสแกนขัดกัน','ไม่ระบุ'];
+  if(PROCESS[row.last_process])return PROCESS[row.last_process];
+  const code=text(row.po_process).toUpperCase();
+  if(!row.last_scan&&code==='POS')return PROCESS[10];
+  if(!row.last_scan&&code==='PMIXF')return PROCESS[25];
+  return ['—',row.last_scan?'ไม่รู้จักรหัสกระบวนการ':'ยังไม่พบสแกน','ไม่ระบุ'];
+}
+function pmixState(row){
+  if(row.conflict)return 'review';
+  const code=status(row)[0];
+  if(code==='PMIXS')return 'working';
+  if(code==='PMIXF'||(row.last_process>=30&&PROCESS[row.last_process])||row.pmix_date)return 'history';
+  return Number(row.remaining)>0?'waiting':'review';
+}
+function searchMatch(row,query){
+  const q=norm(query);return !q||[row.order_no,row.po,row.name,row.drawing,row.material].some(x=>norm(x).includes(q));
+}
+function options(items,current){
+  return items.map(([value,label])=>'<option value="'+esc(value)+'"'+(current===value?' selected':'')+'>'+esc(label)+'</option>').join('');
+}
+function tiles(items,value,attr){
+  return '<div class="status-tiles">'+items.map(([id,label,count])=>'<button type="button" '+attr+'="'+esc(id)+'" aria-pressed="'+(id===value)+'"><b>'+num(count)+'</b><span>'+esc(label)+'</span></button>').join('')+'</div>';
+}
+function renderProduction(){
+  const f=productionFilter, rows=jobs();
+  $('content').innerHTML=tiles(DEPTS.map(d=>[d,d,d==='ทั้งหมด'?rows.length:rows.filter(r=>status(r)[2]===d).length]),f.dept,'data-dept')
+    +'<div class="trial-filter"><label class="search-filter">ค้นหางาน<input id="search" type="search" placeholder="ใบผลิต / PO / ชื่องาน / Drawing / Material" value="'+esc(f.search)+'"></label>'
+    +'<label>แผนก<select id="department">'+options(DEPTS.map(d=>[d,d]),f.dept)+'</select></label><label>เรียงตาม<select id="jobSort">'+options([['due','วันส่ง'],['po','เลข PO'],['name','ชื่องาน']],f.sort)+'</select></label></div><div id="results"></div>';
+  $('search').oninput=e=>{f.search=e.target.value;f.page=0;productionResults();};
+  $('department').onchange=e=>{f.dept=e.target.value;f.page=0;renderProduction();};
+  $('jobSort').onchange=e=>{f.sort=e.target.value;f.page=0;productionResults();};
+  productionResults();
+}
+function productionResults(){
+  const f=productionFilter;
+  const rows=jobs().filter(r=>searchMatch(r,f.search)&&(f.dept==='ทั้งหมด'||status(r)[2]===f.dept))
+    .sort((a,b)=>String(a[f.sort]||'').localeCompare(String(b[f.sort]||''),'th',{numeric:true})||a.order_no.localeCompare(b.order_no,'en',{numeric:true}));
+  showTable(rows,f,'production');
+}
+function renderPMIX(){
+  const f=pmixFilter, rows=jobs();
+  $('content').innerHTML=tiles(Object.entries(PMIX_FILTERS).map(([id,label])=>[id,label,id==='all'?rows.length:rows.filter(r=>pmixState(r)===id).length]),f.group,'data-pmix')
+    +'<div class="trial-filter"><label class="search-filter">ค้นหาคิว PMIX<input id="search" type="search" placeholder="ใบผลิต / PO / ชื่องาน / Drawing / Material" value="'+esc(f.search)+'"></label>'
+    +'<label>คิว<select id="pmixGroup">'+options(Object.entries(PMIX_FILTERS),f.group)+'</select></label><label>วันส่ง<select id="deliveryWindow">'+options([['all','ทุกช่วง'],['late','เลยกำหนด'],['soon','ภายใน 7 วัน']],f.window)+'</select></label></div><div id="results"></div>';
+  $('search').oninput=e=>{f.search=e.target.value;f.page=0;pmixResults();};
+  $('pmixGroup').onchange=e=>{f.group=e.target.value;f.page=0;renderPMIX();};
+  $('deliveryWindow').onchange=e=>{f.window=e.target.value;f.page=0;pmixResults();};
+  pmixResults();
+}
+function pmixResults(){
+  const f=pmixFilter, now=today(), end=deadline(7);
+  const rows=jobs().filter(r=>searchMatch(r,f.search)&&(f.group==='all'||pmixState(r)===f.group)
+    &&(f.window==='all'||(f.window==='late'&&r.due&&r.due<now)||(f.window==='soon'&&r.due>=now&&r.due<=end)));
+  showTable(rows,f,'pmix');
+}
+function btn(label,attr,cls='secondary tiny'){
+  return '<button class="btn '+cls+'" type="button" '+attr+'>'+esc(label)+'</button>';
+}
+function showTable(rows,filter,kind){
+  const pmix=kind==='pmix', pageSize=60, max=Math.max(1,Math.ceil(rows.length/pageSize));
+  filter.page=Math.min(filter.page,max-1);
+  const slice=rows.slice(filter.page*pageSize,(filter.page+1)*pageSize);
+  const heading=(pmix?'<th>เลือก</th>':'')+'<th>วันส่ง</th><th>ใบสั่งผลิต / ชื่องาน</th><th>PO</th><th>สถานะล่าสุด</th>'
+    +(pmix?'<th>PMIX จาก POonline</th>':'<th>แผนก</th>')+'<th>คงเหลือ</th><th></th>';
+  const cells=slice.map(row=>{
+    const s=status(row), late=row.due&&row.due<today()&&row.remaining>0;
+    return '<tr>'+(pmix?'<td><input type="checkbox" data-pick="'+esc(row.order_no)+'" aria-label="เลือก '+esc(row.order_no)+'" '+(printSelection.has(row.order_no)?'checked':'')+'></td>':'')
+      +'<td class="nowrap">'+(late?'<span class="trial-badge warn">'+esc(due(row.due))+'</span>':esc(due(row.due)))+'</td>'
+      +'<td class="job-col"><strong>'+esc(row.order_no)+'</strong><br>'+esc(row.name||'—')
+      +'<br><small>'+esc([row.material,row.drawing].filter(Boolean).join(' · '))+'</small></td><td>'+esc(row.po||'—')+'</td>'
+      +'<td><span class="trial-badge '+(row.conflict?'warn':'')+'">'+esc(s[1])+'</span>'
+      +(row.trial_scan?'<span class="trial-tag">ทดลอง</span>':'')+'<br><small>'+esc(clock(row.last_scan))+'</small></td>'
+      +'<td>'+esc(pmix?due(row.pmix_date):s[2])+'</td><td>'+num(row.remaining)+'</td>'
+      +'<td>'+btn('ดูงาน','data-open="'+esc(row.order_no)+'"')+'</td></tr>';
+  }).join('');
+  $('results').innerHTML='<div class="trial-card"><div class="table-tools"><b>'+num(rows.length)+' รายการ</b>'
+    +(pmix?'<div class="row"><span id="printCount"></span>'+btn('พิมพ์คิวที่เลือก','id="printPMIX"')+btn('ล้างที่เลือก','id="clearPicked"')+'</div>':'')+'</div>'
+    +(cells?'<div class="trial-table"><table><thead><tr>'+heading+'</tr></thead><tbody>'+cells+'</tbody></table></div>':'<p class="empty-state">ไม่พบงานตรงกับตัวกรอง</p>')
+    +(max>1?'<div class="paging">'+btn('ก่อนหน้า','data-page="-1" '+(filter.page===0?'disabled':''))+'<b>หน้า '+(filter.page+1)+' / '+max+'</b>'+btn('ถัดไป','data-page="1" '+(filter.page>=max-1?'disabled':''))+'</div>':'')+'</div>';
+  if(pmix)updatePrintSelection();
+}
+function updatePrintSelection(){
+  if(!$('printCount'))return;
+  $('printCount').textContent='เลือก '+num(printSelection.size)+' งาน';
+  $('printPMIX').disabled=!printSelection.size;$('clearPicked').disabled=!printSelection.size;
+}
+function openJob(order){
+  const row=jobFor(order);if(!row)return;
+  $('detailTitle').textContent=row.order_no;
+  const fields=[['ชื่องาน',row.name],['รหัสชิ้นงาน',row.material],['Drawing',row.drawing],['PO',row.po],['วันส่ง',due(row.due)],['สถานะล่าสุด',status(row)[1]],['เวลาสแกน',clock(row.last_scan)],['วันที่ PMIX',due(row.pmix_date)]];
+  $('detailBody').innerHTML='<div class="job-fields">'+fields.map(([label,value])=>'<div><b>'+esc(label)+'</b> '+esc(value||'—')+'</div>').join('')+'</div><div class="scan-tools">'
+    +btn('สแกนงานนี้','data-scan-order="'+esc(row.order_no)+'"','')+'</div>';
+  if(!$('detail').open)$('detail').showModal();
+}
+function printPMIX(){
+  const rows=jobs().filter(row=>printSelection.has(row.order_no));
+  if(!rows.length)return;
+  $('printList').innerHTML='<h1>SM LAB · คิว PMIX ที่เลือก</h1><table><thead><tr><th>ใบสั่งผลิต</th><th>ชื่องาน</th><th>Drawing</th><th>วันส่ง</th><th>สถานะล่าสุด</th></tr></thead><tbody>'
+    +rows.map(row=>'<tr>'+[row.order_no,row.name,row.drawing,due(row.due),status(row)[1]].map(x=>'<td>'+esc(x||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  document.body.dataset.print='pmix';window.print();
+}
+window.addEventListener('afterprint',()=>{delete document.body.dataset.print;$('printList').innerHTML='';});
+
+
+const scanLabels=['เลขใบสั่งผลิต','รหัสพนักงาน','รหัสกระบวนการ'];
+function renderScan(){
+  const step=scanValues.length, ready=step===3;
+  const process=ready?PROCESS[Number(scanValues[2])]:null;
+  const row=step?jobFor(scanValues[0]):null;
+  const eventList=snapshot.trial_events||[];
+  const steps='<ol class="steps">'+scanLabels.map((label,i)=>'<li '+(step===i?'aria-current="step"':'')+'><span>'+esc(label)+'</span><strong>'+esc(scanValues[i]||(step===i?'รอรับรหัส':'—'))+'</strong></li>').join('')+'</ol>';
+  const input=ready?'<div class="scan-ready"><strong>'+esc(row?.name||'')+'</strong><span>'+esc(process?.[1]||'')+'</span>'
+    +btn(saving?'กำลังบันทึก…':'ยืนยันบันทึกสแกนทดลอง','id="saveScan" '+(saving?'disabled':''),'')+'</div>'
+    :'<div class="cam"><span id="cameraIdle">แตะเปิดกล้องหรือใช้ช่องกรอกรหัส</span><video id="video" playsinline muted hidden></video><span id="cameraGuide" class="cam-guide" hidden></span></div>'
+      +'<div class="cam-tools">'+btn('เปิดกล้อง','id="startCamera"')+btn('ปิดกล้อง','id="stopCamera"')+'</div>'
+      +'<form id="scanForm" class="scan-entry"><label>'+scanLabels[step]+'<input id="scanInput" autocomplete="off" spellcheck="false" required></label><button class="btn">รับรหัส</button></form>';
+  $('content').innerHTML='<div class="scan-grid"><section class="trial-card"><h2>สแกนงาน</h2><div class="block">'+steps+input
+    +'<div class="scan-tools">'+btn('เริ่มใหม่','id="resetScan" '+(saving?'disabled':''))+'</div>'
+    +'<p id="scanMessage" role="status" class="trial-message '+(scanError?'bad':scanReceipt?'good':'')+'">'+esc(scanError||scanReceipt||'รายการใหม่จะเก็บในประวัติสแกนทดลอง')+'</p></div></section>'
+    +'<section class="trial-card"><h2>ประวัติสแกนทดลองล่าสุด</h2><div class="block scan-recent">'
+    +(eventList.length?eventList.map(event=>'<article><strong>'+esc(event.order_no)+'</strong><br>'+esc(PROCESS[event.process_code]?.[1]||event.process_code)
+      +'<br><small>'+esc(event.employee_code)+' · '+esc(clock(event.scanned_at))+'</small></article>').join(''):'<span class="dim">ยังไม่มีรายการสแกนทดลอง</span>')+'</div></section></div>';
+}
+function scanNotice(message,bad=true){
+  scanError=bad?message:'';
+  const e=$('scanMessage');
+  if(e){e.textContent=message;e.className='trial-message '+(bad?'bad':'good');}
+}
+function acceptScan(raw){
+  const step=scanValues.length;let value=text(raw);
+  if(step>=3||saving)return;
+  if(!value||value.length>100){scanNotice('กรุณากรอกรหัสให้ถูกต้อง');return;}
+  if(step===0){
+    const row=jobFor(value);
+    if(!row){scanNotice('ไม่พบเลขใบสั่งผลิตใน POonline');return;}
+    value=row.order_no;
+  }else if(step===1){
+    if(value.length>30||/\s/.test(value)){scanNotice('รูปแบบรหัสพนักงานไม่ถูกต้อง');return;}
+  }else{
+    const lookup=Object.entries(PROCESS).find(([code,def])=>value===code||value.toUpperCase()===def[0]);
+    if(!lookup){scanNotice('ไม่รู้จักรหัสกระบวนการ');return;}
+    value=lookup[0];
+  }
+  stopCamera();scanReceipt='';scanError='';scanValues.push(value);renderScan();
+  $('scanInput')?.focus();
+}
+function resetScan(){
+  if(saving)return;
+  stopCamera();scanValues=[];scanError='';scanReceipt='';scanEvent='';renderScan();$('scanInput')?.focus();
+}
+async function saveScan(){
+  if(saving||scanValues.length!==3)return;
+  saving=true;scanError='';scanEvent||=crypto.randomUUID();renderScan();
+  try{
+    const result=await rpc('sm_trial_submit',{p_event:scanEvent,p_order:scanValues[0],p_employee:scanValues[1],p_process:Number(scanValues[2])});
+    if(result?.event_id!==scanEvent)throw Error('NO_CONFIRMATION');
+    scanReceipt='บันทึกสแกนทดลองแล้ว · '+result.order_no+' · '+clock(result.scanned_at);
+    scanValues=[];scanEvent='';showToast('บันทึกสแกนทดลองแล้ว');
+    await loadSnapshot();
+  }catch(error){scanError=uiError(error);}
+  finally{saving=false;if(view==='scan'&&snapshot)renderScan();}
+}
+function stopCamera(){
+  cameraGeneration++;
+  clearInterval(frameTimer);frameTimer=undefined;
+  stream?.getTracks().forEach(track=>track.stop());stream=null;
+  const video=$('video');
+  if(video){video.srcObject=null;video.hidden=true;$('cameraIdle').hidden=false;$('cameraGuide').hidden=true;}
+}
+async function startCamera(){
+  if(stream||scanValues.length>=3)return;
+  if(!navigator.mediaDevices?.getUserMedia){scanNotice('เบราว์เซอร์นี้เปิดกล้องไม่ได้ ใช้ช่องกรอกรหัสได้ครับ');return;}
+  const generation=++cameraGeneration;
+  try{
+    const requested=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});
+    if(generation!==cameraGeneration||view!=='scan'||!$('video')){requested.getTracks().forEach(track=>track.stop());return;}
+    stream=requested;const video=$('video');
+    video.srcObject=stream;video.hidden=false;$('cameraIdle').hidden=true;$('cameraGuide').hidden=false;await video.play();
+    let detector=null;
+    try{
+      if('BarcodeDetector' in window){
+        const supported=await BarcodeDetector.getSupportedFormats();
+        const formats=['code_128','qr_code','code_39','ean_13','ean_8'].filter(format=>supported.includes(format));
+        if(formats.length)detector=new BarcodeDetector({formats});
+      }
+    }catch{}
+    if(generation!==cameraGeneration)return;
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+    frameTimer=setInterval(async()=>{
+      if(generation!==cameraGeneration||cameraBusy||video.readyState<2)return;
+      cameraBusy=true;
+      try{
+        let value=null;
+        if(detector)try{value=(await detector.detect(video))[0]?.rawValue;}catch{detector=null;}
+        if(!value&&ctx&&video.videoWidth&&typeof Code128!=='undefined'){
+          canvas.width=Math.min(1150,video.videoWidth);canvas.height=Math.max(1,Math.round(canvas.width*video.videoHeight/video.videoWidth));
+          ctx.drawImage(video,0,0,canvas.width,canvas.height);value=Code128.decodeFrame(ctx.getImageData(0,0,canvas.width,canvas.height));
+        }
+        if(value&&generation===cameraGeneration)acceptScan(value);
+      }catch{}finally{cameraBusy=false;}
+    },180);
+    scanNotice('เล็งกล้องที่บาร์โค้ดของช่องปัจจุบัน',false);
+  }catch{if(generation===cameraGeneration){stopCamera();scanNotice('เปิดกล้องไม่ได้ ใช้เครื่องสแกนหรือกรอกรหัสแทนได้');}}
+}
+$('loginForm').onsubmit=async e=>{
+  e.preventDefault();
+  const form=e.currentTarget,b=form.querySelector('button');
+  b.disabled=true;showLogin('กำลังเข้าสู่ระบบ…');
+  try{
+    setSession(await req('/auth/v1/token?grant_type=password',{email:text(form.elements.email.value),password:form.elements.password.value}));
+    form.elements.password.value='';await loadSnapshot();
+  }catch{form.elements.password.value='';showLogin('เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจอีเมลและรหัสผ่าน',true);}
+  finally{b.disabled=false;}
+};
+$('refresh').onclick=()=>loadSnapshot();
+$('logout').onclick=()=>{
+  if(saving||fetching)return;
+  if($('detail').open)$('detail').close();
+  snapshot=null;setSession(null);scanValues=[];scanError='';scanReceipt='';scanEvent='';printSelection.clear();showLogin();
+};
+$('closeDetail').onclick=()=>$('detail').close();
+$('mobileModules').onchange=e=>{if(e.target.value)navigate(e.target.value);};
+document.addEventListener('submit',e=>{
+  if(e.target.id==='scanForm'){e.preventDefault();acceptScan($('scanInput').value);}
+});
+document.addEventListener('change',e=>{
+  if(!e.target.matches('[data-pick]'))return;
+  if(e.target.checked)printSelection.add(e.target.dataset.pick);else printSelection.delete(e.target.dataset.pick);
+  updatePrintSelection();
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.nav){navigate(d.nav);return;}
+  if(d.open){openJob(d.open);return;}
+  if(d.scanOrder&&!saving){$('detail').close();navigate('scan');resetScan();acceptScan(d.scanOrder);return;}
+  if(d.dept){productionFilter.dept=d.dept;productionFilter.page=0;renderProduction();return;}
+  if(d.pmix){pmixFilter.group=d.pmix;pmixFilter.page=0;renderPMIX();return;}
+  if(d.page){const f=view==='pmix'?pmixFilter:productionFilter;f.page=Math.max(0,f.page+Number(d.page));(view==='pmix'?pmixResults:productionResults)();return;}
+  if(b.id==='saveScan')saveScan();
+  else if(b.id==='resetScan')resetScan();
+  else if(b.id==='startCamera')startCamera();
+  else if(b.id==='stopCamera')stopCamera();
+  else if(b.id==='printPMIX')printPMIX();
+  else if(b.id==='clearPicked'){printSelection.clear();pmixResults();}
+});
+window.addEventListener('pagehide',stopCamera);
+try{const cached=JSON.parse(sessionStorage.getItem(SESSION_KEY));if(cached?.access_token){session=cached;showLogin('กำลังตรวจบัญชี…');loadSnapshot();}}catch{}
+
+</script></body></html>
