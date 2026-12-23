@@ -125,7 +125,7 @@ global.Code128={encode,decodeRuns,decodeFrame,toSVG};if(typeof module!=="undefin
 
 'use strict';
 const IMAGE_BUCKET='sm-lab-job-images';
-let imageNames=new Set(),imageFamilies=new Map(),imageWatcher,imageEpoch=0;
+let imageNames=new Set(),imagesByDrawing=new Map(),imageFamilies=new Map(),imageWatcher,imageEpoch=0;
 const imageUrls=new Map(),imageRequests=new Map();
 const imageOrder=new Intl.Collator('en',{numeric:true});
 const drawingKey=value=>String(value??'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -138,20 +138,34 @@ async function loadJobImages(){
       limit:1000,offset:0,prefix:'',sortBy:{column:'name',order:'asc'}
     },true);
     if(epoch!==imageEpoch||!Array.isArray(files))return;
-    imageNames=new Set(files.map(row=>row.name).filter(name=>/^[A-Z0-9]+\.png$/.test(name)));
+    imageNames=new Set();
+    imagesByDrawing=new Map();
     imageFamilies=new Map();
-    for(const name of imageNames){
-      const base=drawingBase(name.slice(0,-4));
-      const previous=imageFamilies.get(base);
-      if(!previous||imageOrder.compare(name,previous)>0)imageFamilies.set(base,name);
+    for(const row of files){
+      const name=row.name;
+      if(typeof name!=='string'||!/^[A-Za-z0-9][A-Za-z0-9 ._()\-]*\.png$/i.test(name))continue;
+      const stem=name.slice(0,-4);
+      const plain=stem.replace(/(?:\s*-\s*copy|\s*\((?:A[0-6]|\d+)\))$/i,'');
+      const code=drawingKey(plain);
+      if(!code)continue;
+      imageNames.add(name);
+      const score=name===code+'.png'?2:plain===stem?1:0;
+      const previous=imagesByDrawing.get(code);
+      if(!previous||score>previous.score||(score===previous.score&&name<previous.name)){
+        imagesByDrawing.set(code,{code,name,score});
+      }
+    }
+    for(const entry of imagesByDrawing.values()){
+      const base=drawingBase(entry.code),previous=imageFamilies.get(base);
+      if(!previous||imageOrder.compare(entry.code,previous.code)>0)imageFamilies.set(base,entry);
     }
   }catch{}
 }
 function imageNameFor(row){
   const exact=drawingKey(row.drawing||row.material);
   if(!exact)return '';
-  if(imageNames.has(exact+'.png'))return exact+'.png';
-  return row.drawing?(imageFamilies.get(drawingBase(exact))||''):'';
+  if(imagesByDrawing.has(exact))return imagesByDrawing.get(exact).name;
+  return row.drawing?(imageFamilies.get(drawingBase(exact))?.name||''):'';
 }
 function jobThumb(row,large=false){
   const name=imageNameFor(row);
@@ -195,7 +209,7 @@ function watchJobThumbs(scope,reset=false){
 function clearJobImages(){
   imageEpoch++;
   imageWatcher?.disconnect();imageWatcher=undefined;
-  imageNames.clear();imageFamilies.clear();imageRequests.clear();
+  imageNames.clear();imagesByDrawing.clear();imageFamilies.clear();imageRequests.clear();
   for(const url of imageUrls.values())URL.revokeObjectURL(url);
   imageUrls.clear();
 }
