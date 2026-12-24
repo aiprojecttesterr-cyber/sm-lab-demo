@@ -395,6 +395,43 @@ body{background:var(--bg);color:var(--ink)}
 .sm-monitor-help{font-size:10px;line-height:1.5;color:#547082;margin-top:9px}
 .sm-monitor-selection{margin:0 0 10px;padding:9px 12px;border:1px solid #87b7ca;background:#e6f3f7;border-radius:8px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:#153447}
 @media(max-width:720px){.sm-monitor-matrix{padding:12px}.sm-monitor-matrix .sm-monitor-head h2{font-size:15px}.sm-monitor-scroll{max-height:62vh}.sm-monitor-table tbody tr:not(.sm-monitor-month)>th,.sm-monitor-table thead th:first-child{min-width:130px}.sm-monitor-table{min-width:900px}}
+/* Monthly stage plan: scoped to the production page, adapted from SM FLOW. */
+.sm-month-plan{min-width:0;padding:15px 16px;margin:0 0 16px;overflow:hidden}
+.sm-month-plan .sm-month-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.sm-month-head .sm-month-kicker{font-size:10px;color:#0c5a71;letter-spacing:.08em;font-weight:750;margin-bottom:4px}
+.sm-month-head h2{font-size:18px;line-height:1.35;margin:0}
+.sm-month-head .sm-month-scope{font-size:11px;color:#547082;margin-top:5px}
+.sm-month-tools{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.sm-month-tools label{display:grid;gap:4px;color:#547082;font-size:10px;font-weight:750}
+.sm-month-tools input{height:36px;min-width:145px;border:1px solid #c5d2dc;border-radius:8px;background:#fff;color:#173146;padding:6px 9px;font:inherit;font-size:12px}
+.sm-month-grid{display:grid;grid-template-columns:repeat(7,minmax(177px,1fr));gap:8px;overflow-x:auto;padding:0 0 5px}
+.sm-month-card{display:grid;align-content:space-between;gap:11px;min-width:177px;min-height:132px;padding:11px;border:1px solid #d8e2e8;border-top:4px solid #3980b4;border-radius:10px;background:#f7fafc;--stage-color:#3980b4}
+.sm-month-card.is-done{--stage-color:#238459;background:#f0faf5;border-top-color:var(--stage-color)}
+.sm-month-card.is-late{--stage-color:#d34954;background:#fff3f3;border-top-color:var(--stage-color)}
+.sm-month-card.is-risk{--stage-color:#e3a320;background:#fff9ec;border-top-color:var(--stage-color)}
+.sm-month-card.is-empty{--stage-color:#aab8c1;border-top-color:var(--stage-color);background:#f7f9fb}
+.sm-month-card header,.sm-month-card footer,.sm-month-numbers{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.sm-month-card header{flex-wrap:wrap}
+.sm-month-card header span{font-size:12px;font-weight:900;color:#153447}
+.sm-month-card header time{font-size:10px;font-weight:750;color:#547082;white-space:nowrap}
+.sm-month-progress{height:7px;overflow:hidden;background:#e3ebef;border-radius:99px}
+.sm-month-progress i{display:block;height:100%;background:var(--stage-color);border-radius:inherit}
+.sm-month-numbers{color:#153447;flex-wrap:wrap}
+.sm-month-numbers strong{font-size:15px;line-height:1.3;font-weight:850;white-space:nowrap}
+.sm-month-numbers span{font-size:11px;font-weight:800;color:#547082}
+.sm-month-card footer{padding:0;font-size:10px;flex-wrap:wrap;color:#547082}
+.sm-month-card footer button{border:0;border-bottom:1px dashed #547082;padding:3px 0;background:none;color:#153447;font:inherit;font-weight:800}
+.sm-month-card footer button[aria-pressed=true]{color:#0c5a71;background:#e1eff5;border-radius:4px;border-bottom:1px solid #0c5a71}
+.sm-month-card footer button:focus-visible{outline:2px solid #0c5a71;outline-offset:2px}
+.sm-month-card footer em{font-style:normal;text-align:right;font-size:10px}
+.sm-month-summary,.sm-month-note{color:#547082;font-size:11px;line-height:1.5;margin:9px 0 0}
+.sm-month-note{color:#173146}
+.sm-month-dialog .sm-month-fields{display:grid;gap:10px;padding:16px}
+.sm-month-dialog .sm-month-fields label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:700}
+.sm-month-dialog .sm-month-fields input{min-width:140px}
+.sm-month-dialog .sm-month-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid #d8e2e8}
+.sm-month-dialog .sm-month-dialog-note{padding:0 16px 12px;color:#547082;font-size:11px}
+@media(max-width:720px){.sm-month-plan{padding:12px}.sm-month-head h2{font-size:16px}.sm-month-grid{grid-template-columns:repeat(7,minmax(185px,1fr))}.sm-month-tools{width:100%}.sm-month-tools label{flex:1}.sm-month-tools input{width:100%;min-width:100px}}
 </style></head>
 <body>
 <div id="login" class="login-wrap"><form id="loginForm" class="login-card">
@@ -1180,7 +1217,7 @@ function smMonitorBind(){
       return;
     }
     if(!button.dataset.smMonitorProcess)return;
-    smMonitorSelection={month:button.dataset.smMonitorMonth,week:button.dataset.smMonitorWeek,process:button.dataset.smMonitorProcess};
+    smMonthlySelection=null;smMonitorSelection={month:button.dataset.smMonitorMonth,week:button.dataset.smMonitorWeek,process:button.dataset.smMonitorProcess};
     Object.assign(productionFilter,{dept:'ทั้งหมด',search:'',page:0});
     const scroll=matrix.querySelector('.sm-monitor-scroll'),left=scroll.scrollLeft,top=scroll.scrollTop;
     renderProduction();
@@ -1190,12 +1227,112 @@ function smMonitorBind(){
   const clear=$('smMonitorClear');if(clear)clear.onclick=()=>{smMonitorSelection=null;Object.assign(productionFilter,{dept:'ทั้งหมด',search:'',page:0});renderProduction();};
 }
 
+// Original SM FLOW 7-stage monthly plan, scoped to the currently available backlog.
+const SM_MONTH_STAGES=[
+  {code:'PMIXF',label:'เตรียมโปรแกรม (PMIX)',rank:1,day:8},
+  {code:'CUF',label:'Cutting',rank:2,day:15},
+  {code:'BNF',label:'Bending',rank:3,day:18},
+  {code:'WEF',label:'Welding',rank:4,day:21},
+  {code:'GRF',label:'Grinding',rank:5,day:23},
+  {code:'QCF',label:'QC',rank:6,day:25},
+  {code:'PKF',label:'Packing',rank:7,day:27}
+];
+const SM_MONTH_RANK={POS:0,PMIXS:0,PMIXF:1,CUS:1,CUF:2,BNS:2,BNF:3,WVD:3,WST:3,WES:3,WEF:4,GRS:4,GRF:5,QCS:5,QCF:6,PKS:6,PKF:7};
+let smMonthlyMonth='',smMonthlySelection=null;
+const smMonthlyDateLabel=new Intl.DateTimeFormat('th-TH-u-ca-gregory',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const smMonthlyValid=month=>typeof month==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(month)&&!!smMonitorDay(month+'-01');
+const smMonthlySelected=()=>smMonthlyValid(smMonthlyMonth)?smMonthlyMonth:today().slice(0,7);
+const smMonthlyStorageKey=()=>'sm-lab-monthly-deadlines-v1:'+String(session?.user?.id||'local');
+function smMonthlyDefaults(month){
+  return Object.fromEntries(SM_MONTH_STAGES.map(s=>[s.code,month+'-'+String(s.day).padStart(2,'0')]));
+}
+function smMonthlyStored(){
+  try{const data=JSON.parse(localStorage.getItem(smMonthlyStorageKey())||'{}');return data&&typeof data==='object'&&!Array.isArray(data)?data:{};}catch{return {};}
+}
+function smMonthlyPlan(month){
+  const plan=smMonthlyDefaults(month),saved=smMonthlyStored()[month];
+  for(const stage of SM_MONTH_STAGES)if(smMonitorDay(saved?.[stage.code]))plan[stage.code]=saved[stage.code];
+  return plan;
+}
+function smMonthlySavePlan(month,values){
+  if(!smMonthlyValid(month)||!SM_MONTH_STAGES.every(s=>smMonitorDay(values[s.code])))return false;
+  try{localStorage.setItem(smMonthlyStorageKey(),JSON.stringify({...smMonthlyStored(),[month]:Object.fromEntries(SM_MONTH_STAGES.map(s=>[s.code,values[s.code]]))}));return true;}catch{return false;}
+}
+function smMonthlyComplete(row,stage){
+  // POonline PMIX date is explicit completion evidence for PMIX, as in the old app.
+  if(stage.code==='PMIXF'&&smMonitorDay(text(row.pmix_date).slice(0,10)))return true;
+  const rank=SM_MONTH_RANK[status(row)[0]];
+  return Number.isFinite(rank)&&rank>=stage.rank;
+}
+function smMonthlyCohort(rows,month){
+  return smMonitorItems(rows).filter(item=>item.month===month).map(item=>item.row);
+}
+function smMonthlyResults(rows,month,reference=today()){
+  const cohort=smMonthlyCohort(rows,month),plan=smMonthlyPlan(month),ref=smMonitorDay(reference);
+  return {cohort,stages:SM_MONTH_STAGES.map(stage=>{
+    const pending=cohort.filter(row=>!smMonthlyComplete(row,stage)),done=cohort.length-pending.length;
+    const date=plan[stage.code],deadline=smMonitorDay(date),days=deadline&&ref?Math.round((deadline-ref)/86400000):null;
+    const percent=cohort.length?Math.round(done/cohort.length*100):null;
+    let state='ontrack',message=days===null?'ยังไม่ได้ตั้งวัน':'เหลือ '+num(days)+' วัน';
+    if(!cohort.length){state='empty';message='ไม่มี PO ค้าง';}
+    else if(!pending.length){state='done';message='ทำครบแล้ว';}
+    else if(days!==null&&days<0){state='late';message='เกินกำหนด '+num(-days)+' วัน';}
+    else if(days!==null&&days<=3){state='risk';message='ใกล้กำหนด '+num(days)+' วัน';}
+    return {stage,date,pending,done,percent,state,message};
+  })};
+}
+function smMonthlyRender(rows){
+  const month=smMonthlySelected(),data=smMonthlyResults(rows,month),total=data.cohort.length;
+  const cards=data.stages.map(item=>{
+    const stage=item.stage,selected=smMonthlySelection?.month===month&&smMonthlySelection?.stage===stage.code;
+    return '<article class="sm-month-card is-'+item.state+'"><header><span>'+esc(stage.label)+'</span><time datetime="'+esc(item.date)+'">'+esc(smMonthlyDateLabel.format(smMonitorDay(item.date)))+'</time></header>'
+      +'<div class="sm-month-progress" role="progressbar" aria-label="'+esc(stage.label)+'" aria-valuemin="0" aria-valuemax="100"'+(item.percent===null?' aria-valuetext="ไม่มี PO ค้าง"':' aria-valuenow="'+item.percent+'"')+'><i style="width:'+(item.percent||0)+'%"></i></div>'
+      +'<div class="sm-month-numbers"><strong>ทำแล้ว '+num(item.done)+' / '+num(total)+' PO</strong><span>'+(item.percent===null?'—':num(item.percent)+'%')+'</span></div>'
+      +'<footer><button type="button" data-sm-month-stage="'+stage.code+'" aria-pressed="'+!!selected+'"'+(!item.pending.length?' disabled':'')+'>รอรับอีก '+num(item.pending.length)+' PO</button><em>'+esc(item.message)+'</em></footer></article>';
+  }).join('');
+  const late=data.stages.filter(s=>s.state==='late').length,risk=data.stages.filter(s=>s.state==='risk').length;
+  return '<section class="trial-card sm-month-plan" id="smMonthlyPlan" aria-labelledby="smMonthlyTitle"><div class="sm-month-head"><div><p class="sm-month-kicker">แผนรายเดือน</p><h2 id="smMonthlyTitle">แผนทั้งเดือนตามขั้น · เฉพาะ PO ค้าง</h2><p class="sm-month-scope">ข้อมูล Supabase ปัจจุบันมีเฉพาะใบสั่งผลิตที่ยังค้าง ไม่รวมงานที่ส่งครบแล้ว</p></div>'
+    +'<div class="sm-month-tools"><label>เดือนแผน<input type="month" id="smMonthlyMonth" value="'+esc(month)+'"></label><button type="button" class="btn secondary" id="smMonthlySettings">ตั้งค่าปฏิทิน</button></div></div>'
+    +'<div class="sm-month-grid" tabindex="0" aria-label="แผนรายเดือน 7 ขั้นตอน เลื่อนซ้ายขวาได้">'+cards+'</div>'
+    +'<p class="sm-month-summary">'+esc(smMonitorMonth(month))+' · '+num(total)+' PO ค้าง · ขั้นที่เลยวันแผน '+num(late)+' · ใกล้วันแผน '+num(risk)+' · วันที่ตั้งแผนนี้ไม่เปลี่ยนวันส่งราย PO</p>'
+    +'<p class="sm-month-note">“รอรับอีก” เป็นจำนวน PO ค้างที่ยังไม่พบสถานะผ่านขั้นนั้น ไม่ใช่จำนวน PO ที่กำลังอยู่ในแผนกนั้น</p>'
+    +'<dialog class="sm-month-dialog" id="smMonthlyDialog" aria-labelledby="smMonthlyDialogTitle"><form id="smMonthlyForm"><div class="dialog-head"><h2 id="smMonthlyDialogTitle">ตั้งค่าปฏิทิน · '+esc(smMonitorMonth(month))+'</h2><button type="button" class="icon-btn" id="smMonthlyClose" aria-label="ปิด">×</button></div><div class="sm-month-fields">'
+    +SM_MONTH_STAGES.map(stage=>'<label>'+esc(stage.label)+'<input required type="date" name="'+stage.code+'" value="'+esc(smMonthlyPlan(month)[stage.code])+'"></label>').join('')
+    +'</div><p class="sm-month-dialog-note">บันทึกวันแผนบนเบราว์เซอร์นี้สำหรับบัญชีที่ใช้งาน ไม่แก้ไข Supabase หรือวันส่งงาน</p><div class="sm-month-actions"><button type="button" class="btn secondary" id="smMonthlyDefaults">ใช้วันเริ่มต้น</button><button type="submit" class="btn">บันทึกปฏิทิน</button></div></form></dialog></section>';
+}
+function smMonthlySelectedRows(rows){
+  if(!smMonthlySelection)return rows;
+  const stage=SM_MONTH_STAGES.find(s=>s.code===smMonthlySelection.stage);
+  return stage?smMonthlyCohort(rows,smMonthlySelection.month).filter(row=>!smMonthlyComplete(row,stage)):[];
+}
+function smMonthlySelectionMarkup(){
+  if(!smMonthlySelection)return '';
+  const stage=SM_MONTH_STAGES.find(s=>s.code===smMonthlySelection.stage);
+  return '<div class="sm-monitor-selection" role="status"><strong>รอรับอีก: '+esc(smMonitorMonth(smMonthlySelection.month)+' · '+(stage?.label||''))+'</strong><button type="button" id="smMonthlyClear" class="btn secondary tiny">แสดงทุกงาน</button></div>';
+}
+function smMonthlyBind(){
+  $('smMonthlyMonth').onchange=e=>{if(smMonthlyValid(e.target.value)){smMonthlyMonth=e.target.value;smMonthlySelection=null;productionFilter.page=0;renderProduction();}};
+  const dialog=$('smMonthlyDialog'),form=$('smMonthlyForm');
+  $('smMonthlySettings').onclick=()=>dialog.showModal();
+  $('smMonthlyClose').onclick=()=>dialog.close();
+  $('smMonthlyDefaults').onclick=()=>{const defaults=smMonthlyDefaults(smMonthlySelected());for(const stage of SM_MONTH_STAGES)form.elements[stage.code].value=defaults[stage.code];};
+  form.onsubmit=e=>{e.preventDefault();const values=Object.fromEntries(SM_MONTH_STAGES.map(s=>[s.code,form.elements[s.code].value]));if(!smMonthlySavePlan(smMonthlySelected(),values)){showToast('บันทึกปฏิทินไม่สำเร็จ กรุณาตรวจสอบวันที่หรือการตั้งค่าพื้นที่จัดเก็บ',true);return;}dialog.close();renderProduction();showToast('บันทึกปฏิทินบนเครื่องนี้แล้ว');};
+  $('smMonthlyPlan').addEventListener('click',event=>{
+    const b=event.target.closest('[data-sm-month-stage]');if(!b||b.disabled)return;
+    smMonthlySelection={month:smMonthlySelected(),stage:b.dataset.smMonthStage};smMonitorSelection=null;
+    Object.assign(productionFilter,{dept:'ทั้งหมด',search:'',page:0});
+    const scroll=$('smMonthlyPlan').querySelector('.sm-month-grid'),left=scroll.scrollLeft;
+    renderProduction();$('smMonthlyPlan').querySelector('.sm-month-grid').scrollLeft=left;$('results').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  const clear=$('smMonthlyClear');if(clear)clear.onclick=()=>{smMonthlySelection=null;Object.assign(productionFilter,{dept:'ทั้งหมด',search:'',page:0});renderProduction();};
+}
+
 function renderProduction(){
   const f=productionFilter, rows=jobs();
-  $('content').innerHTML=smMonitorRender(rows)+smMonitorSelectionMarkup()+tiles(DEPTS.map(d=>[d,d,d==='ทั้งหมด'?rows.length:rows.filter(r=>status(r)[2]===d).length]),f.dept,'data-dept')
+  $('content').innerHTML=smMonthlyRender(rows)+smMonitorRender(rows)+smMonthlySelectionMarkup()+smMonitorSelectionMarkup()+tiles(DEPTS.map(d=>[d,d,d==='ทั้งหมด'?rows.length:rows.filter(r=>status(r)[2]===d).length]),f.dept,'data-dept')
     +'<div class="trial-filter"><label class="search-filter">ค้นหางาน<input id="search" type="search" placeholder="ใบผลิต / PO / ชื่องาน / Drawing / Material" value="'+esc(f.search)+'"></label>'
     +'<label>แผนก<select id="department">'+options(DEPTS.map(d=>[d,d]),f.dept)+'</select></label><label>เรียงตาม<select id="jobSort">'+options([['due','วันส่ง'],['po','เลข PO'],['name','ชื่องาน']],f.sort)+'</select></label></div><div id="results"></div>';
-  smMonitorBind();
+  smMonthlyBind();smMonitorBind();
   $('search').oninput=e=>{f.search=e.target.value;f.page=0;productionResults();};
   $('department').onchange=e=>{f.dept=e.target.value;f.page=0;renderProduction();};
   $('jobSort').onchange=e=>{f.sort=e.target.value;f.page=0;productionResults();};
@@ -1203,7 +1340,7 @@ function renderProduction(){
 }
 function productionResults(){
   const f=productionFilter;
-  const source=smMonitorSelection?smMonitorItems(jobs()).filter(i=>smMonitorMatches(i,smMonitorSelection)).map(i=>i.row):jobs();
+  const source=smMonthlySelection?smMonthlySelectedRows(jobs()):smMonitorSelection?smMonitorItems(jobs()).filter(i=>smMonitorMatches(i,smMonitorSelection)).map(i=>i.row):jobs();
   const rows=source.filter(r=>searchMatch(r,f.search)&&(f.dept==='ทั้งหมด'||status(r)[2]===f.dept))
     .sort((a,b)=>String(a[f.sort]||'').localeCompare(String(b[f.sort]||''),'th',{numeric:true})||a.order_no.localeCompare(b.order_no,'en',{numeric:true}));
   showTable(rows,f,'production');
