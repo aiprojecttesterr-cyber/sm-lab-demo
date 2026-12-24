@@ -272,6 +272,26 @@ body{background:var(--bg);color:var(--ink)}
 .pl-process-alert{color:#a52e25;font-weight:700}
 @media(max-width:620px){.pl-card-main{grid-template-columns:56px minmax(0,1fr)}.pl-image{width:56px;height:56px}}
 .pl-image-audit{font-size:12px;color:#426174;padding:3px 5px}.pl-image>img{display:block;width:100%;height:100%;object-fit:contain}.pl-image>img[hidden],.pl-image-loading[hidden]{display:none}
+
+/* LOCKED planning card: image-first, single-line title, prominent quantity */
+.pl-card{gap:0;padding:0;border:1px solid #91a9ba;border-radius:9px;overflow:hidden;border-inline-start:1px solid #91a9ba}
+.pl-card.is-planned{border-inline-start:3px solid #0c8a74}
+.pl-card-head,.pl-card-subhead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-bottom:1px solid #9db2bf;min-height:27px}
+.pl-card-title{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal;text-align:left;padding:4px 5px;font-size:13px!important}
+.pl-card-part{font-size:10px;color:#35546a;border-left:1px solid #9db2bf;padding:5px;white-space:nowrap;max-width:72px;overflow:hidden;text-overflow:ellipsis}
+.pl-card-order{font-size:11px;font-weight:650;padding:4px 5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-card-process-name{font-size:10px;padding:4px 5px;text-align:right;white-space:nowrap;overflow:hidden;max-width:90px;text-overflow:ellipsis}
+.pl-card-photo{position:relative;min-height:145px;aspect-ratio:4/3;background:#fff;overflow:hidden}
+.pl-card-photo .pl-image-open{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pl-card-photo .pl-image{width:100%;height:100%;border:0;border-radius:0;display:grid;place-items:center}
+.pl-card-photo .pl-image>img{width:100%;height:100%;object-fit:contain}
+.pl-card-overlays{position:absolute;z-index:2;top:4px;left:4px;right:4px;display:flex;gap:3px;align-items:flex-start;pointer-events:none}
+.pl-date-tag{font-size:10px;line-height:1.15;font-weight:750;padding:5px 3px;border-radius:3px;white-space:nowrap;max-width:38%;overflow:hidden;text-overflow:ellipsis}
+.pl-date-sodick{background:#fbe1e0;color:#aa2924}.pl-date-smt{background:#d9f5d9;color:#12672b}
+.pl-card-count{margin-left:auto;background:#fffefaee;border:1px solid #8fa9bd;border-radius:3px;padding:1px 5px;font-size:clamp(19px,2vw,28px);font-weight:850;line-height:1.35;color:#113956;min-width:32px;text-align:center}
+.pl-card-photo .pl-handle{pointer-events:auto;position:relative;flex:none;margin:0;width:27px;height:33px;background:#fffffff0;font-size:20px!important}
+.pl-card-foot{padding:3px 5px;font-size:10px;color:#496577;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:620px){.pl-card-photo{min-height:140px}.pl-card-count{font-size:26px}}
 </style></head>
 <body>
 <div id="login" class="login-wrap"><form id="loginForm" class="login-card">
@@ -540,14 +560,14 @@ function planLiveJobs(rows,previous=[]){
     fresh.set(id,{id,name:text(row.name)||id,po:text(row.po),qty,
       material:text(row.material),drawing:text(row.drawing),process:status(row)[1],
       processCode:status(row)[0],conflict:!!row.conflict,
-      due:planValidDate(dueDate)?dueDate:null,dept:status(row)[2],day:null,note:''});
+      due:planValidDate(dueDate)?dueDate:null,dept:status(row)[2],day:null,note:'',smtDate:null});
   }
   // Saved order, date and notes are planning-only. PO fields always come from the latest snapshot.
   const merged=[];
   for(const old of previous){
     const job=fresh.get(old.id);
     if(!job)continue;
-    merged.push({...job,day:planValidDate(old.day)?old.day:null,note:text(old.note).slice(0,160)});
+    merged.push({...job,day:planValidDate(old.day)?old.day:null,note:text(old.note).slice(0,160),smtDate:planValidDate(old.smtDate)?old.smtDate:null});
     fresh.delete(old.id);
   }
   return [...merged,...fresh.values()];
@@ -623,7 +643,7 @@ function planSave(){
     if(planRead(b.key)!==b.raw){
       b.note='มีการบันทึกแผนจากอีกแท็บ กรุณาเปิดหน้าใหม่ก่อนแก้ต่อ';renderPlanningBoard();return;
     }
-    const raw=JSON.stringify({version:2,jobs:b.jobs.map(({id,day,note})=>({id,day,note})),sort:b.sort,week:b.week,day:b.day});
+    const raw=JSON.stringify({version:2,jobs:b.jobs.map(({id,day,note,smtDate})=>({id,day,note,smtDate})),sort:b.sort,week:b.week,day:b.day});
     localStorage.setItem(b.key,raw);b.raw=raw;b.dirty=false;b.undo=[];b.note='บันทึกแผนในเบราว์เซอร์นี้แล้ว';
   }catch{b.note='บันทึกไม่สำเร็จ เบราว์เซอร์ไม่อนุญาตให้เก็บข้อมูล';}
   renderPlanningBoard();
@@ -635,6 +655,7 @@ function planEditor(id){
   $('detailBody').innerHTML='<form id="planEdit" class="pl-edit">'
     +'<div class="pl-detail-image">'+planImage(old,true)+'</div>'
     +'<div class="job-fields">'+[['ชื่องาน',old.name],['PO',old.po||'—'],['จำนวนคงเหลือ',num(old.qty)],['วันส่ง',planLabel(old.due)],['แผนก',old.dept],['Part Number',old.material||'—'],['Drawing',old.drawing||'—'],['กระบวนการล่าสุด',old.process||'—'],['สถานะ',planState(old)]].map(([label,value])=>'<div><b>'+esc(label)+'</b> '+esc(value)+'</div>').join('')+'</div>'
+    +'<label>SMT — วันที่ประเมินส่งได้ (ไม่บังคับ)<input type="date" name="smtDate" value="'+esc(old.smtDate||'')+'"></label>'
     +'<label>หมายเหตุแผน<textarea name="note" maxlength="160" rows="2">'+esc(old.note||'')+'</textarea></label>'
     +'<div class="pl-edit-actions">'+(old.day?'<button class="btn secondary" type="button" id="planReturn">คืนเข้าคิว</button>':'')
     +'<button class="btn" type="submit">ตกลง</button></div></form>';
@@ -645,7 +666,7 @@ function planEditor(id){
     const current=planEnsure();
     $('detail').close();
     if(!current.jobs.some(job=>job.id===id)){renderPlanningBoard();return;}
-    planCommit(current.jobs.map(job=>job.id===id?{...job,note:text(form.elements.note.value).slice(0,160)}:job),'อัปเดตหมายเหตุแผนแล้ว');
+    planCommit(current.jobs.map(job=>job.id===id?{...job,note:text(form.elements.note.value).slice(0,160),smtDate:planValidDate(form.elements.smtDate.value)?form.elements.smtDate.value:null}:job),'อัปเดตหมายเหตุแผนแล้ว');
   };
   if($('planReturn'))$('planReturn').onclick=()=>{$('detail').close();planMove(id,null);};
   if(!$('detail').open)$('detail').showModal();
@@ -671,16 +692,19 @@ function planState(job){
 function planCard(job,board){
   const selected=job.id===board.selected;
   return '<article class="pl-card'+(job.day?' is-planned':'')+(selected?' is-picked':'')+'" data-pl-card="'+esc(job.id)+'">'
-    +'<div class="pl-card-top"><span>'+esc(job.id)+'</span><button type="button" class="pl-handle" data-pl-handle="'+esc(job.id)+'" aria-label="ลากหรือเลือก '+esc(job.name)+'" aria-pressed="'+selected+'">⠿</button></div>'
-    +'<div class="pl-card-main"><button type="button" class="pl-image-open" data-pl-edit="'+esc(job.id)+'" aria-label="ดูรูปและรายละเอียด '+esc(job.name)+'">'+planImage(job)+'</button>'
-    +'<div class="pl-card-info"><button type="button" class="pl-card-title" data-pl-edit="'+esc(job.id)+'">'+esc(job.name)+'</button>'
-    +'<small class="pl-note">'+esc(job.material||job.drawing||'ไม่ระบุ Part Number')+'</small>'
-    +'<div class="pl-card-meta"><strong>'+num(job.qty)+' ชิ้น</strong><span class="'+(job.due&&job.due<today()?'is-late':'')+'">ส่ง '+planLabel(job.due)+'</span></div></div></div>'
-    +'<div class="pl-card-process"><span>ล่าสุด: '+esc(job.process||'ยังไม่ทราบ')+'</span>'
-    +'<span class="'+(job.conflict?'pl-process-alert':'')+'">'+esc(planState(job))+'</span></div>'
-    +'<small class="pl-note">'+esc([job.po?'PO '+job.po:'',job.dept].filter(Boolean).join(' · '))+'</small>'
-    +(job.note?'<small class="pl-note">'+esc(job.note)+'</small>':'')+'</article>';
+    +'<div class="pl-card-head"><button type="button" class="pl-card-title" title="'+esc(job.name)+'" data-pl-edit="'+esc(job.id)+'">'+esc(job.name)+'</button>'
+    +'<span class="pl-card-part" title="'+esc(job.material||job.drawing||'')+'">'+esc(job.material||job.drawing||'—')+'</span></div>'
+    +'<div class="pl-card-subhead"><span class="pl-card-order">'+esc(job.id)+'</span><span class="pl-card-process-name" title="'+esc(job.process||'')+'">'+esc(job.process||'ยังไม่ทราบ')+'</span></div>'
+    +'<div class="pl-card-photo"><button type="button" class="pl-image-open" data-pl-edit="'+esc(job.id)+'" aria-label="ดูรูปและรายละเอียด '+esc(job.name)+'">'+planImage(job)+'</button>'
+    +'<div class="pl-card-overlays">'
+    +(job.due?'<span class="pl-date-tag pl-date-sodick" title="วันที่ลูกค้าต้องการจาก POonline">sodick '+esc(planLabel(job.due))+'</span>':'')
+    +(job.smtDate?'<span class="pl-date-tag pl-date-smt" title="วันที่ SMT ประเมินส่งได้">SMT '+esc(planLabel(job.smtDate))+'</span>':'')
+    +'<strong class="pl-card-count" title="จำนวนคงเหลือ '+num(job.qty)+' ชิ้น">'+num(job.qty)+'</strong>'
+    +'<button type="button" class="pl-handle" data-pl-handle="'+esc(job.id)+'" aria-label="ลากหรือเลือก '+esc(job.name)+'" aria-pressed="'+selected+'">⠿</button>'
+    +'</div></div>'
+    +(job.note?'<div class="pl-card-foot">'+esc(job.note)+'</div>':'')+'</article>';
 }
+
 function planLane(day,index,b){
   const jobs=b.jobs.filter(job=>job.day===day);
   const className='pl-lane'+(day===b.day?' day-current':'')+(day===today()?' day-today':'');
