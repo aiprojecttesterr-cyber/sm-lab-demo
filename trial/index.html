@@ -300,6 +300,16 @@ body{background:var(--bg);color:var(--ink)}
 .pl-card-overlays{min-width:0}
 .pl-date-tag{flex:0 1 auto;min-width:0}
 .pl-card-count{flex:0 0 auto}
+
+/* V0.4.2: use a normal vertical list, not 689 CSS grid tracks. */
+.pl-backlog-items,.pl-lane-items{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:8px!important;overflow-y:auto;overflow-x:hidden}
+.pl-backlog-items>.pl-card,.pl-lane-items>.pl-card{display:flex!important;flex-direction:column!important;flex:0 0 auto!important;height:auto!important;min-height:190px!important;max-height:none!important;overflow:hidden!important;align-self:stretch!important;visibility:visible!important}
+.pl-card-head,.pl-card-subhead{flex:0 0 auto!important;min-height:27px!important}
+.pl-card-photo{display:block!important;position:relative!important;flex:0 0 auto!important;height:170px!important;min-height:170px!important;aspect-ratio:auto!important;overflow:hidden!important}
+.pl-card-photo .pl-image-open,.pl-card-photo .pl-image{width:100%!important;height:100%!important}
+.pl-card-photo .pl-image>img{width:100%!important;height:100%!important;object-fit:contain!important}
+.pl-card-overlays{z-index:3}
+.pl-card-foot{flex:0 0 auto}
 </style></head>
 <body>
 <div id="login" class="login-wrap"><form id="loginForm" class="login-card">
