@@ -310,6 +310,17 @@ body{background:var(--bg);color:var(--ink)}
 .pl-card-photo .pl-image>img{width:100%!important;height:100%!important;object-fit:contain!important}
 .pl-card-overlays{z-index:3}
 .pl-card-foot{flex:0 0 auto}
+
+/* SCAN FEEDBACK ONLY - no changes to other modules */
+.scan-feedback-overlay{position:fixed;inset:0;z-index:9999;background:rgba(11,35,52,.82);display:grid;place-items:center;padding:20px;pointer-events:auto}
+.scan-feedback-panel{width:min(440px,94vw);background:#fff;border-radius:18px;padding:30px 20px;text-align:center;box-shadow:0 15px 50px #0005;color:#18364a}
+.scan-feedback-ring{width:104px;height:104px;margin:0 auto 17px;border:8px solid #e2eaf0;border-top-color:#138a82;border-radius:50%;animation:scan-feedback-spin .8s linear infinite;display:grid;place-items:center;font-size:60px;font-weight:800}
+.scan-feedback-overlay.is-result .scan-feedback-ring{animation:none;border-color:#15925b;color:#15925b}
+.scan-feedback-overlay.is-error .scan-feedback-ring{animation:none;border-color:#c83d3d;color:#c83d3d}
+.scan-feedback-panel h2{font-size:23px;margin:0 0 9px}.scan-feedback-panel p{font-size:17px;margin:0;line-height:1.5}
+.scan-feedback-panel .scan-feedback-next{margin-top:14px;padding:12px;background:#e9f4f2;border-radius:9px;font-size:18px;font-weight:700}
+@keyframes scan-feedback-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.scan-feedback-ring{animation:none}}
 </style></head>
 <body>
 <div id="login" class="login-wrap"><form id="loginForm" class="login-card">
@@ -939,7 +950,7 @@ function nav(){
 }
 function navigate(id){
   if(!MENU.some(m=>m.id===id))return;
-  stopCamera();cancelPlanningDrag();if($('detail').open)$('detail').close();
+  cancelScanFeedback();stopCamera();cancelPlanningDrag();if($('detail').open)$('detail').close();
   view=id;history.replaceState(null,'','#'+id);nav();render();window.scrollTo(0,0);
 }
 function render(){
@@ -1048,6 +1059,30 @@ function openJob(order){
   watchJobThumbs($('detailBody'));
 }
 const scanLabels=['เลขใบสั่งผลิต','รหัสพนักงาน','รหัสกระบวนการ'];
+let scanFeedbackBusy=false,scanFeedbackToken=0;
+const scanFeedbackWait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function cancelScanFeedback(){scanFeedbackToken++;scanFeedbackBusy=false;document.getElementById('scanFeedbackOverlay')?.remove();}
+async function showScanFeedback(ok,message,next,finish){
+  if(scanFeedbackBusy)return;
+  scanFeedbackBusy=true;
+  const token=++scanFeedbackToken;
+  const overlay=document.createElement('div');overlay.id='scanFeedbackOverlay';overlay.className='scan-feedback-overlay';
+  overlay.setAttribute('role','status');overlay.setAttribute('aria-live','polite');
+  overlay.innerHTML='<div class="scan-feedback-panel"><div class="scan-feedback-ring" aria-hidden="true"></div><h2>กำลังตรวจสอบ...</h2><p>กรุณารอสักครู่</p><div class="scan-feedback-next" hidden></div></div>';
+  document.body.appendChild(overlay);
+  await scanFeedbackWait(800);
+  if(token!==scanFeedbackToken||view!=='scan')return;
+  overlay.classList.add('is-result',...(ok?[]:['is-error']));
+  overlay.querySelector('.scan-feedback-ring').textContent=ok?'✓':'×';
+  overlay.querySelector('h2').textContent=ok?'สแกนสำเร็จ':'สแกนไม่สำเร็จ';
+  overlay.querySelector('p').textContent=message;
+  const hint=overlay.querySelector('.scan-feedback-next');hint.textContent=next;hint.hidden=false;
+  await scanFeedbackWait(1200);
+  if(token!==scanFeedbackToken||view!=='scan')return;
+  overlay.remove();scanFeedbackBusy=false;
+  finish?.();
+}
+
 function renderScan(){
   const step=scanValues.length, ready=step===3;
   const process=ready?PROCESS[Number(scanValues[2])]:null;
@@ -1072,25 +1107,36 @@ function scanNotice(message,bad=true){
   if(e){e.textContent=message;e.className='trial-message '+(bad?'bad':'good');}
 }
 function acceptScan(raw){
+  if(scanFeedbackBusy)return;
   const step=scanValues.length;let value=text(raw);
   if(step>=3||saving)return;
-  if(!value||value.length>100){scanNotice('กรุณากรอกรหัสให้ถูกต้อง');return;}
-  if(step===0){
+  let error='';
+  if(!value||value.length>100)error='กรุณากรอกรหัสให้ถูกต้อง';
+  else if(step===0){
     const row=jobFor(value);
-    if(!row){scanNotice('ไม่พบเลขใบสั่งผลิตใน POonline');return;}
-    value=row.order_no;
+    if(!row)error='ไม่พบเลขใบสั่งผลิตใน POonline';
+    else value=row.order_no;
   }else if(step===1){
-    if(value.length>30||/\s/.test(value)){scanNotice('รูปแบบรหัสพนักงานไม่ถูกต้อง');return;}
+    if(value.length>30||/\s/.test(value))error='รูปแบบรหัสพนักงานไม่ถูกต้อง';
   }else{
     const lookup=Object.entries(PROCESS).find(([code,def])=>value===code||value.toUpperCase()===def[0]);
-    if(!lookup){scanNotice('ไม่รู้จักรหัสกระบวนการ');return;}
-    value=lookup[0];
+    if(!lookup)error='ไม่รู้จักรหัสกระบวนการ';
+    else value=lookup[0];
   }
-  stopCamera();scanReceipt='';scanError='';scanValues.push(value);renderScan();
-  $('scanInput')?.focus();
+  stopCamera();
+  if(error){
+    scanNotice(error);
+    void showScanFeedback(false,error,'กรุณาสแกน'+scanLabels[step]+'อีกครั้ง',()=>{$('scanInput')?.focus();});
+    return;
+  }
+  const next=step===2?'ตรวจสอบข้อมูลและยืนยันบันทึก':'สแกน'+scanLabels[step+1];
+  void showScanFeedback(true,scanLabels[step]+' : '+value,'ขั้นตอนต่อไป: '+next,()=>{
+    scanReceipt='';scanError='';scanValues.push(value);renderScan();$('scanInput')?.focus();
+  });
 }
 function resetScan(){
   if(saving)return;
+  cancelScanFeedback();
   stopCamera();scanValues=[];scanError='';scanReceipt='';scanEvent='';renderScan();$('scanInput')?.focus();
 }
 async function saveScan(){
@@ -1161,7 +1207,7 @@ $('refresh').onclick=()=>loadSnapshot(true);
 $('logout').onclick=()=>{
   if(saving||fetching)return;
   if($('detail').open)$('detail').close();
-  snapshot=null;setSession(null);scanValues=[];scanError='';scanReceipt='';scanEvent='';printSelection.clear();showLogin();
+  cancelScanFeedback();snapshot=null;setSession(null);scanValues=[];scanError='';scanReceipt='';scanEvent='';printSelection.clear();showLogin();
 };
 $('closeDetail').onclick=()=>$('detail').close();
 $('mobileModules').onchange=e=>{if(e.target.value)navigate(e.target.value);};
