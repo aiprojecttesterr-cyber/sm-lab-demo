@@ -292,6 +292,14 @@ body{background:var(--bg);color:var(--ink)}
 .pl-card-photo .pl-handle{pointer-events:auto;position:relative;flex:none;margin:0;width:27px;height:33px;background:#fffffff0;font-size:20px!important}
 .pl-card-foot{padding:3px 5px;font-size:10px;color:#496577;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:620px){.pl-card-photo{min-height:140px}.pl-card-count{font-size:26px}}
+
+/* V0.4.1: keep each planning card at its intrinsic height in a long scroll list */
+.pl-backlog-items,.pl-lane-items{grid-auto-rows:max-content;align-content:start;min-height:0}
+.pl-backlog-items>.pl-card,.pl-lane-items>.pl-card{height:max-content;min-height:0;align-self:start;grid-template-rows:max-content max-content max-content}
+.pl-card-photo{height:auto;min-height:145px;aspect-ratio:4/3}
+.pl-card-overlays{min-width:0}
+.pl-date-tag{flex:0 1 auto;min-width:0}
+.pl-card-count{flex:0 0 auto}
 </style></head>
 <body>
 <div id="login" class="login-wrap"><form id="loginForm" class="login-card">
