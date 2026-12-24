@@ -356,6 +356,45 @@ body{background:var(--bg);color:var(--ink)}
 @media(max-width:1000px){.scan-grid-redesign{grid-template-columns:minmax(0,1fr)}.scan-grid-redesign .scan-history{margin-top:0}}
 @media(max-width:620px){.scan-grid-redesign .scan-primary .block{padding:12px}.scan-grid-redesign .cam{height:clamp(190px,54vw,300px)}.scan-result-photo{min-height:190px}.scan-three-steps li{padding:9px}.scan-step-text>strong{font-size:16px}}
 
+/* Production monitoring matrix — adapted from the original SM FLOW. */
+.sm-monitor-matrix{min-width:0;padding:16px;margin:0 0 16px;overflow:hidden}
+.sm-monitor-matrix .sm-monitor-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px}
+.sm-monitor-head .sm-monitor-kicker{font-size:10px;color:#0c5a71;font-weight:750;letter-spacing:.08em;margin:0 0 4px}
+.sm-monitor-matrix .sm-monitor-head h2{font-size:18px;padding:0;border:0;line-height:1.4}
+.sm-monitor-head .sm-monitor-count{font-size:12px;color:#547082;white-space:nowrap}
+.sm-monitor-legend{display:flex;flex-wrap:wrap;gap:7px 16px;color:#547082;font-size:11px;padding-bottom:12px}
+.sm-monitor-legend span{display:inline-flex;align-items:center;gap:6px}
+.sm-monitor-key{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none}
+.sm-monitor-key.good{background:#d7f3e4;border:1px solid #2d9a67}
+.sm-monitor-key.warn{background:#fff0cf;border:1px solid #e19a26}
+.sm-monitor-key.danger{background:#ffe0e2;border:1px solid #d84d55}
+.sm-monitor-key.prep{background:#eadffd;border:1px solid #7952b3}
+.sm-monitor-scroll{max-width:100%;max-height:min(560px,65vh);overflow:auto;border:1px solid #d8e2e8;border-radius:10px;overscroll-behavior:contain}
+.sm-monitor-table{width:100%;min-width:960px;border-collapse:separate;border-spacing:0;table-layout:auto;text-align:center}
+.sm-monitor-table th,.sm-monitor-table td{min-width:65px;padding:8px 7px;text-align:center;white-space:nowrap;border-right:1px solid #d8e2e8;border-bottom:1px solid #d8e2e8}
+.sm-monitor-table thead th{position:sticky;top:0;z-index:3;color:white;background:#153447;font-size:12px;height:44px}
+.sm-monitor-table thead th:first-child{left:0;z-index:5;min-width:155px;text-align:left}
+.sm-monitor-table th button{color:inherit;background:none;border:0;font:inherit;font-weight:800;width:100%;text-align:inherit;white-space:nowrap;padding:4px}
+.sm-monitor-table .sm-monitor-sort-arrow{font-weight:400;opacity:.75;margin-left:3px;font-size:10px}
+.sm-monitor-table tbody tr:not(.sm-monitor-month)>th{position:sticky;left:0;z-index:2;min-width:155px;text-align:left;color:#173146;background:#f1f6f9;font-size:12px;font-weight:750}
+.sm-monitor-table .sm-monitor-month th{padding:9px 11px;text-align:left;color:#153447;background:#dceaf3;font-size:12px;font-weight:800}
+.sm-monitor-table .sm-monitor-month th span{margin-left:10px;color:#547082;font-size:10px;font-weight:600}
+.sm-monitor-table tbody td{height:50px;background:#fff;color:#173146}
+.sm-monitor-table tbody tr:nth-child(even) td:not([class*=sm-monitor-tone]):not(.sm-monitor-total){background:#f7f9fb}
+.sm-monitor-table td button{width:100%;min-height:30px;padding:2px 7px;color:inherit;background:transparent;border:0;border-radius:5px;font:inherit;font-size:16px;font-weight:900;cursor:pointer}
+.sm-monitor-table td button:hover,.sm-monitor-table td button:focus-visible,.sm-monitor-table td button[aria-pressed=true],.sm-monitor-table th button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.sm-monitor-table .sm-monitor-tone-good{color:#176b47;background:#d7f3e4}
+.sm-monitor-table .sm-monitor-tone-warn{color:#855809;background:#fff0cf}
+.sm-monitor-table .sm-monitor-tone-danger{color:#9e2931;background:#ffe0e2}
+.sm-monitor-table .sm-monitor-tone-prep{color:#56338a;background:#eadffd}
+.sm-monitor-table .sm-monitor-current>th{box-shadow:inset 4px 0 #26724f}
+.sm-monitor-table .sm-monitor-current small{display:inline-block;margin-left:8px;padding:3px 6px;background:#d7f3e4;color:#176b47;border-radius:5px;font-size:10px}
+.sm-monitor-table .sm-monitor-total,.sm-monitor-table tfoot th,.sm-monitor-table tfoot td{color:#153447;background:#eaf1f5;font-weight:850}
+.sm-monitor-table tfoot th,.sm-monitor-table tfoot td{position:sticky;bottom:0;z-index:3;border-top:2px solid #153447;border-bottom:0;height:44px}
+.sm-monitor-table tfoot th{left:0;z-index:4;text-align:left}
+.sm-monitor-help{font-size:10px;line-height:1.5;color:#547082;margin-top:9px}
+.sm-monitor-selection{margin:0 0 10px;padding:9px 12px;border:1px solid #87b7ca;background:#e6f3f7;border-radius:8px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:#153447}
+@media(max-width:720px){.sm-monitor-matrix{padding:12px}.sm-monitor-matrix .sm-monitor-head h2{font-size:15px}.sm-monitor-scroll{max-height:62vh}.sm-monitor-table tbody tr:not(.sm-monitor-month)>th,.sm-monitor-table thead th:first-child{min-width:130px}.sm-monitor-table{min-width:900px}}
 </style></head>
 <body>
 <div id="login" class="login-wrap"><form id="loginForm" class="login-card">
@@ -1020,11 +1059,143 @@ function options(items,current){
 function tiles(items,value,attr){
   return '<div class="status-tiles">'+items.map(([id,label,count])=>'<button type="button" '+attr+'="'+esc(id)+'" aria-pressed="'+(id===value)+'"><b>'+num(count)+'</b><span>'+esc(label)+'</span></button>').join('')+'</div>';
 }
+// Original SM FLOW monitoring rules; data source is the existing authenticated snapshot.
+const SM_MONITOR_BASE=['POS','PMIXF','CUS','CUF','BNS','BNF','WST','WES','WEF','GRF','QCF'];
+let smMonitorSelection=null,smMonitorSort={key:'week',direction:1};
+const smMonitorMonthFormat=new Intl.DateTimeFormat('th-TH-u-ca-gregory',{month:'long',year:'numeric',timeZone:'UTC'});
+const smMonitorDateFormat=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Bangkok'});
+const smMonitorDay=value=>{
+  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;
+  const date=new Date(value+'T00:00:00Z');
+  return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value?date:null;
+};
+function smMonitorWeek(value){
+  const date=smMonitorDay(value);if(!date)return {key:'NO_DATE',week:0,start:Infinity};
+  const day=date.getUTCDay()||7;
+  const start=date.getTime()-(day-1)*86400000;
+  date.setUTCDate(date.getUTCDate()+4-day);
+  const year=date.getUTCFullYear(),yearStart=Date.UTC(year,0,1);
+  const week=Math.ceil(((date.getTime()-yearStart)/86400000+1)/7);
+  return {key:year+'-W'+String(week).padStart(2,'0'),week,start};
+}
+const smMonitorMonth=key=>key==='NO_DATE'?'ไม่พบวันส่ง':smMonitorMonthFormat.format(new Date(key+'-01T00:00:00Z'));
+function smMonitorItem(row,reference=today()){
+  const date=smMonitorDay(row.due),week=smMonitorWeek(row.due),month=date?row.due.slice(0,7):'NO_DATE';
+  const code=status(row)[0],process=code==='—'?'ไม่ทราบ':code;
+  let scanDate=null;
+  if(row.last_scan){const scan=new Date(row.last_scan);if(Number.isFinite(scan.getTime()))scanDate=smMonitorDateFormat.format(scan);}
+  const scanDay=smMonitorDay(scanDate),ref=smMonitorDay(reference);
+  const movedToday=!!scanDate&&scanDate===reference;
+  const idleDays=scanDay&&ref?Math.max(0,Math.floor((ref-scanDay)/86400000)):null;
+  return {row,month,week,process,movedToday,stalled:!movedToday&&(idleDays===null||idleDays>2),
+    overdue:!!date&&row.due<reference,conflict:!!row.conflict,prep:process==='POS'||process.startsWith('PMIX')};
+}
+function smMonitorItems(rows,reference=today()){
+  // The RPC provides one row per production order. Deduplicate defensively, never count pieces.
+  const unique=new Map();
+  for(const row of rows){
+    const key=norm(row.order_no);
+    if(!key||!(Number(row.remaining)>0)||text(row.source_status).toUpperCase()==='DONE')continue;
+    if(!unique.has(key))unique.set(key,smMonitorItem(row,reference));
+  }
+  return [...unique.values()];
+}
+function smMonitorTone(items){
+  if(items.some(i=>i.overdue||i.conflict))return 'danger';
+  if(items.some(i=>i.stalled))return 'warn';
+  if(items.some(i=>i.movedToday))return 'good';
+  if(items.some(i=>i.prep))return 'prep';
+  return '';
+}
+function smMonitorData(rows,reference=today()){
+  const items=smMonitorItems(rows,reference);
+  const observed=new Set(items.map(i=>i.process));
+  const included=new Set([...SM_MONITOR_BASE,...observed]);
+  const columns=Object.values(PROCESS).map(p=>p[0]).filter(p=>included.has(p));
+  for(const p of included)if(!columns.includes(p))columns.push(p);
+  const months=new Map(),totals=new Map(columns.map(c=>[c,0]));
+  for(const item of items){
+    totals.set(item.process,totals.get(item.process)+1);
+    if(!months.has(item.month))months.set(item.month,{total:0,weeks:new Map()});
+    const month=months.get(item.month);month.total++;
+    if(!month.weeks.has(item.week.key))month.weeks.set(item.week.key,{week:item.week,total:0,cells:new Map()});
+    const week=month.weeks.get(item.week.key);week.total++;
+    if(!week.cells.has(item.process))week.cells.set(item.process,[]);
+    week.cells.get(item.process).push(item);
+  }
+  return {items,columns,months,totals,current:smMonitorWeek(reference).key};
+}
+function smMonitorMatches(item,selection){
+  return !!selection&&item.month===selection.month&&item.week.key===selection.week&&item.process===selection.process;
+}
+function smMonitorRender(rows){
+  const data=smMonitorData(rows);
+  const {items,columns,months,totals,current}=data;
+  const validSort=['week','total',...columns];
+  if(!validSort.includes(smMonitorSort.key))smMonitorSort={key:'week',direction:1};
+  const header=(key,label)=>'<th scope="col"'+(smMonitorSort.key===key?' aria-sort="'+(smMonitorSort.direction===1?'ascending':'descending')+'"':'')+'><button type="button" data-sm-monitor-sort="'+esc(key)+'">'+esc(label)+'<span class="sm-monitor-sort-arrow" aria-hidden="true">'+(smMonitorSort.key===key?(smMonitorSort.direction===1?'↑':'↓'):'↕')+'</span></button></th>';
+  const byMonth=[...months.entries()].sort((a,b)=>a[0]==='NO_DATE'?1:b[0]==='NO_DATE'?-1:a[0].localeCompare(b[0]));
+  const count=(week,key)=>key==='total'?week.total:(week.cells.get(key)||[]).length;
+  const weekOrder=(a,b)=>a.week.start===b.week.start?0:a.week.start<b.week.start?-1:1;
+  const body=byMonth.map(([month,group])=>{
+    const weeks=[...group.weeks.values()].sort((a,b)=>{
+      if(smMonitorSort.key==='week')return weekOrder(a,b)*smMonitorSort.direction;
+      return (count(a,smMonitorSort.key)-count(b,smMonitorSort.key))*smMonitorSort.direction||weekOrder(a,b);
+    });
+    return '<tr class="sm-monitor-month"><th colspan="'+(columns.length+2)+'" scope="rowgroup">'+esc(smMonitorMonth(month))+'<span>'+num(group.total)+' PO</span></th></tr>'
+      +weeks.map(w=>{
+        const isCurrent=w.week.key===current;
+        return '<tr class="'+(isCurrent?'sm-monitor-current':'')+'"><th scope="row">สัปดาห์ '+(w.week.week||'—')+(isCurrent?'<small>สัปดาห์นี้</small>':'')+'</th>'
+          +columns.map(process=>{
+            const cell=w.cells.get(process)||[],tone=smMonitorTone(cell);
+            const selection={month,week:w.week.key,process};
+            const selected=smMonitorSelection&&Object.keys(selection).every(k=>selection[k]===smMonitorSelection[k]);
+            return '<td class="'+(tone?'sm-monitor-tone-'+tone:'')+'">'+(cell.length?'<button type="button" data-sm-monitor-month="'+esc(month)+'" data-sm-monitor-week="'+esc(w.week.key)+'" data-sm-monitor-process="'+esc(process)+'" aria-pressed="'+!!selected+'" title="ดู '+num(cell.length)+' PO" aria-label="'+esc(smMonitorMonth(month)+' สัปดาห์ '+w.week.week+' '+process+' '+num(cell.length)+' PO')+'">'+num(cell.length)+'</button>':'')+'</td>';
+          }).join('')+'<td class="sm-monitor-total">'+num(w.total)+'</td></tr>';
+      }).join('');
+  }).join('');
+  return '<section id="smMonitorMatrix" class="trial-card sm-monitor-matrix" aria-labelledby="smMonitorTitle">'
+    +'<div class="sm-monitor-head"><div><p class="sm-monitor-kicker">งานอยู่ขั้นไหน</p><h2 id="smMonitorTitle">จำนวน PO ตามเดือนส่ง / สัปดาห์ / ขั้นตอนล่าสุด</h2></div><span class="sm-monitor-count">'+num(items.length)+' PO</span></div>'
+    +'<div class="sm-monitor-legend" aria-label="ความหมายของสี"><span><i class="sm-monitor-key good"></i>สแกนวันนี้</span><span><i class="sm-monitor-key warn"></i>ไม่เคลื่อนไหวเกิน 2 วัน / ไม่พบสแกน</span><span><i class="sm-monitor-key danger"></i>เกินวันส่ง / ขั้นตอนขัดกัน</span><span><i class="sm-monitor-key prep"></i>อยู่ช่วง POS / PMIX</span></div>'
+    +'<div class="sm-monitor-scroll" tabindex="0" aria-label="ตารางจำนวนใบสั่งผลิต เลื่อนซ้ายขวาได้"><table class="sm-monitor-table"><thead><tr>'+header('week','เดือนส่ง / สัปดาห์')+columns.map(c=>header(c,c)).join('')+header('total','รวม PO')+'</tr></thead><tbody>'+ (body||'<tr><td colspan="'+(columns.length+2)+'">ไม่พบใบสั่งผลิตค้าง</td></tr>')+'</tbody><tfoot><tr><th scope="row">รวม PO</th>'+columns.map(c=>'<td>'+num(totals.get(c))+'</td>').join('')+'<td>'+num(items.length)+'</td></tr></tfoot></table></div>'
+    +'<p class="sm-monitor-help">* นับใบสั่งผลิตค้าง ไม่ใช่จำนวนชิ้น · คลิกตัวเลขเพื่อดูรายการ PO ในช่องนั้น · สีเป็นสัญญาณให้ตรวจสอบ ไม่ได้แก้ไขข้อมูลต้นทาง · ยังไม่มีประวัติสแกนทั้งหมดสำหรับตรวจ Process ถอยหลัง</p></section>';
+}
+function smMonitorSelectionMarkup(){
+  if(!smMonitorSelection)return '';
+  const s=smMonitorSelection,week=s.week==='NO_DATE'?'—':Number(s.week.split('W')[1]);
+  return '<div class="sm-monitor-selection" role="status"><strong>รายการที่เลือก: '+esc(smMonitorMonth(s.month)+' · สัปดาห์ '+week+' · '+s.process)+'</strong><button type="button" id="smMonitorClear" class="btn secondary tiny">แสดงทุกงาน</button></div>';
+}
+function smMonitorBind(){
+  const matrix=$('smMonitorMatrix');
+  matrix.addEventListener('click',event=>{
+    const button=event.target.closest('button');if(!button)return;
+    if(button.dataset.smMonitorSort){
+      const key=button.dataset.smMonitorSort,oldScroll=matrix.querySelector('.sm-monitor-scroll');
+      const left=oldScroll.scrollLeft,top=oldScroll.scrollTop;
+      smMonitorSort={key,direction:smMonitorSort.key===key?-smMonitorSort.direction:(key==='week'?1:-1)};
+      matrix.outerHTML=smMonitorRender(jobs());smMonitorBind();
+      const scroll=$('smMonitorMatrix').querySelector('.sm-monitor-scroll');scroll.scrollLeft=left;scroll.scrollTop=top;
+      const replacement=[...$('smMonitorMatrix').querySelectorAll('[data-sm-monitor-sort]')].find(b=>b.dataset.smMonitorSort===key);
+      replacement?.focus({preventScroll:true});
+      return;
+    }
+    if(!button.dataset.smMonitorProcess)return;
+    smMonitorSelection={month:button.dataset.smMonitorMonth,week:button.dataset.smMonitorWeek,process:button.dataset.smMonitorProcess};
+    Object.assign(productionFilter,{dept:'ทั้งหมด',search:'',page:0});
+    const scroll=matrix.querySelector('.sm-monitor-scroll'),left=scroll.scrollLeft,top=scroll.scrollTop;
+    renderProduction();
+    const nextScroll=$('smMonitorMatrix').querySelector('.sm-monitor-scroll');nextScroll.scrollLeft=left;nextScroll.scrollTop=top;
+    $('results').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  const clear=$('smMonitorClear');if(clear)clear.onclick=()=>{smMonitorSelection=null;Object.assign(productionFilter,{dept:'ทั้งหมด',search:'',page:0});renderProduction();};
+}
+
 function renderProduction(){
   const f=productionFilter, rows=jobs();
-  $('content').innerHTML=tiles(DEPTS.map(d=>[d,d,d==='ทั้งหมด'?rows.length:rows.filter(r=>status(r)[2]===d).length]),f.dept,'data-dept')
+  $('content').innerHTML=smMonitorRender(rows)+smMonitorSelectionMarkup()+tiles(DEPTS.map(d=>[d,d,d==='ทั้งหมด'?rows.length:rows.filter(r=>status(r)[2]===d).length]),f.dept,'data-dept')
     +'<div class="trial-filter"><label class="search-filter">ค้นหางาน<input id="search" type="search" placeholder="ใบผลิต / PO / ชื่องาน / Drawing / Material" value="'+esc(f.search)+'"></label>'
     +'<label>แผนก<select id="department">'+options(DEPTS.map(d=>[d,d]),f.dept)+'</select></label><label>เรียงตาม<select id="jobSort">'+options([['due','วันส่ง'],['po','เลข PO'],['name','ชื่องาน']],f.sort)+'</select></label></div><div id="results"></div>';
+  smMonitorBind();
   $('search').oninput=e=>{f.search=e.target.value;f.page=0;productionResults();};
   $('department').onchange=e=>{f.dept=e.target.value;f.page=0;renderProduction();};
   $('jobSort').onchange=e=>{f.sort=e.target.value;f.page=0;productionResults();};
@@ -1032,7 +1203,8 @@ function renderProduction(){
 }
 function productionResults(){
   const f=productionFilter;
-  const rows=jobs().filter(r=>searchMatch(r,f.search)&&(f.dept==='ทั้งหมด'||status(r)[2]===f.dept))
+  const source=smMonitorSelection?smMonitorItems(jobs()).filter(i=>smMonitorMatches(i,smMonitorSelection)).map(i=>i.row):jobs();
+  const rows=source.filter(r=>searchMatch(r,f.search)&&(f.dept==='ทั้งหมด'||status(r)[2]===f.dept))
     .sort((a,b)=>String(a[f.sort]||'').localeCompare(String(b[f.sort]||''),'th',{numeric:true})||a.order_no.localeCompare(b.order_no,'en',{numeric:true}));
   showTable(rows,f,'production');
 }
