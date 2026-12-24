@@ -321,6 +321,41 @@ body{background:var(--bg);color:var(--ink)}
 .scan-feedback-panel .scan-feedback-next{margin-top:14px;padding:12px;background:#e9f4f2;border-radius:9px;font-size:18px;font-weight:700}
 @keyframes scan-feedback-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.scan-feedback-ring{animation:none}}
+
+/* SCAN MOBILE/TABLET REDESIGN — scoped to scan page only */
+.scan-grid-redesign{grid-template-columns:minmax(0,1.35fr) minmax(260px,.65fr);align-items:start}
+.scan-grid-redesign .scan-primary{min-width:0}
+.scan-three-steps{list-style:none;margin:16px 0 12px;padding:0;display:grid;gap:9px}
+.scan-three-steps li{display:grid;grid-template-columns:34px minmax(0,1fr) 28px;align-items:center;gap:10px;padding:10px 12px;border:1px solid #c9d6de;border-radius:12px;background:#fff;min-width:0}
+.scan-three-steps li.is-active{border-color:#078679;background:#effaf8}
+.scan-step-number{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#dce9ee;color:#21485c;font-weight:800}
+.scan-three-steps li.is-active .scan-step-number,.scan-three-steps li.is-done .scan-step-number{background:#078679;color:#fff}
+.scan-step-text{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;min-width:0}
+.scan-step-text>span{font-size:13px;color:#496577}
+.scan-step-text>strong{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#12364b}
+.scan-step-check{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#13a33d;color:#fff;font-size:16px;font-weight:800}
+.scan-step-empty{width:23px}
+.scan-grid-redesign .cam{height:clamp(205px,36vw,360px);border-radius:12px}
+.scan-grid-redesign .scan-entry{margin:12px 0 8px}
+.scan-grid-redesign .scan-entry button{min-height:44px}
+.scan-result-card{border:2px solid #1d5265;border-radius:12px;overflow:hidden;background:#fff;color:#122e40;min-width:0}
+.scan-result-head,.scan-result-sub{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid #9db2bf;min-width:0}
+.scan-result-head>strong{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.scan-result-head>span,.scan-result-sub>span:last-child{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+.scan-result-sub>span:first-child{font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scan-result-photo{position:relative;min-height:220px;aspect-ratio:4/3;overflow:hidden;background:#fff}
+.scan-result-photo>.pl-image{display:grid;width:100%;height:100%;position:absolute;inset:0;border:0;border-radius:0;place-items:center}
+.scan-result-photo>.pl-image>img{width:100%;height:100%;object-fit:contain}
+.scan-result-overlays{position:absolute;top:10px;left:10px;right:10px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none}
+.scan-result-date{background:#fbe1e0;color:#aa2924;border-radius:5px;padding:7px 9px;font-weight:750;font-size:13px}
+.scan-result-count{margin-left:auto;background:#fffffff0;border:1px solid #91a9ba;border-radius:7px;padding:4px 9px;font-size:clamp(28px,5vw,52px);line-height:1.2;color:#113956}
+.scan-result-count small{font-size:14px}
+.scan-ready-confirm{padding:12px;border-radius:10px;background:#e8f6ee;text-align:center}
+.scan-ready-confirm p{margin:0;font-weight:650;color:#166b4a}
+.scan-ready-confirm button{min-height:46px}
+@media(max-width:1000px){.scan-grid-redesign{grid-template-columns:minmax(0,1fr)}.scan-grid-redesign .scan-history{margin-top:0}}
+@media(max-width:620px){.scan-grid-redesign .scan-primary .block{padding:12px}.scan-grid-redesign .cam{height:clamp(190px,54vw,300px)}.scan-result-photo{min-height:190px}.scan-three-steps li{padding:9px}.scan-step-text>strong{font-size:16px}}
+
 </style></head>
 <body>
 <div id="login" class="login-wrap"><form id="loginForm" class="login-card">
@@ -1083,23 +1118,44 @@ async function showScanFeedback(ok,message,next,finish){
   finish?.();
 }
 
+function scanResultCard(row,process){
+  if(!row)return '<div class="scan-result-card"><div class="scan-result-missing">ไม่พบรายละเอียดใบสั่งผลิต</div></div>';
+  const img=planImage({name:row.name||'',drawing:row.drawing,material:row.material});
+  const qty=Number(row.remaining);
+  const dueDate=row.due?'<span class="scan-result-date">sodick '+esc(due(row.due))+'</span>':'';
+  return '<article class="scan-result-card" aria-label="ข้อมูลชิ้นงานหลังสแกนครบ">'
+    +'<div class="scan-result-head"><strong title="'+esc(row.name||'')+'">'+esc(row.name||'—')+'</strong><span>'+esc(row.material||row.drawing||'—')+'</span></div>'
+    +'<div class="scan-result-sub"><span>'+esc(row.order_no||'')+'</span><span>'+esc(process?.[1]||status(row)[1])+'</span></div>'
+    +'<div class="scan-result-photo">'+img+'<div class="scan-result-overlays">'+dueDate
+    +'<strong class="scan-result-count" title="จำนวนคงเหลือ">'+(Number.isFinite(qty)?num(qty):'—')+' <small>ชิ้น</small></strong></div></div>'
+    +'</article>';
+}
 function renderScan(){
-  const step=scanValues.length, ready=step===3;
+  const step=scanValues.length,ready=step===3;
   const process=ready?PROCESS[Number(scanValues[2])]:null;
   const row=step?jobFor(scanValues[0]):null;
   const eventList=snapshot.trial_events||[];
-  const steps='<ol class="steps">'+scanLabels.map((label,i)=>'<li '+(step===i?'aria-current="step"':'')+'><span>'+esc(label)+'</span><strong>'+esc(scanValues[i]||(step===i?'รอรับรหัส':'—'))+'</strong></li>').join('')+'</ol>';
-  const input=ready?'<div class="scan-ready"><strong>'+esc(row?.name||'')+'</strong><span>'+esc(process?.[1]||'')+'</span>'
-    +btn(saving?'กำลังบันทึก…':'ยืนยันบันทึกสแกนทดลอง','id="saveScan" '+(saving?'disabled':''),'')+'</div>'
+  const cameraOrCard=ready?scanResultCard(row,process)
     :'<div class="cam"><span id="cameraIdle">แตะเปิดกล้องหรือใช้ช่องกรอกรหัส</span><video id="video" playsinline muted hidden></video><span id="cameraGuide" class="cam-guide" hidden></span></div>'
-      +'<div class="cam-tools">'+btn('เปิดกล้อง','id="startCamera"')+btn('ปิดกล้อง','id="stopCamera"')+'</div>'
-      +'<form id="scanForm" class="scan-entry"><label>'+scanLabels[step]+'<input id="scanInput" autocomplete="off" spellcheck="false" required></label><button class="btn">รับรหัส</button></form>';
-  $('content').innerHTML='<div class="scan-grid"><section class="trial-card"><h2>สแกนงาน</h2><div class="block">'+steps+input
+      +'<div class="cam-tools">'+btn('เปิดกล้อง','id="startCamera"')+btn('ปิดกล้อง','id="stopCamera"')+'</div>';
+  const steps='<ol class="scan-three-steps">'+scanLabels.map((label,i)=>{
+    const done=i<step;
+    return '<li class="'+(done?'is-done':i===step?'is-active':'is-waiting')+'" '+(step===i?'aria-current="step"':'')+'>'
+      +'<span class="scan-step-number">'+(i+1)+'</span><div class="scan-step-text"><span>'+esc(label)+'</span>'
+      +'<strong title="'+esc(scanValues[i]||'')+'">'+esc(scanValues[i]||(step===i?'รอรับรหัส':'—'))+'</strong></div>'
+      +(done?'<span class="scan-step-check" aria-label="สแกนผ่านแล้ว">✓</span>':'<span class="scan-step-empty" aria-hidden="true"></span>')+'</li>';
+  }).join('')+'</ol>';
+  const input=ready?'<div class="scan-ready scan-ready-confirm"><p>สแกนครบทั้ง 3 ขั้นตอน · ตรวจสอบข้อมูลก่อนบันทึก</p>'
+    +btn(saving?'กำลังบันทึก…':'ยืนยันบันทึกสแกนทดลอง','id="saveScan" '+(saving?'disabled':''),'')+'</div>'
+    :'<form id="scanForm" class="scan-entry"><label>'+scanLabels[step]+'<input id="scanInput" autocomplete="off" spellcheck="false" required></label><button class="btn">รับรหัส</button></form>';
+  $('content').innerHTML='<div class="scan-grid scan-grid-redesign"><section class="trial-card scan-primary"><h2>สแกนงาน</h2><div class="block">'
+    +cameraOrCard+steps+input
     +'<div class="scan-tools">'+btn('เริ่มใหม่','id="resetScan" '+(saving?'disabled':''))+'</div>'
     +'<p id="scanMessage" role="status" class="trial-message '+(scanError?'bad':scanReceipt?'good':'')+'">'+esc(scanError||scanReceipt||'รายการใหม่จะเก็บในประวัติสแกนทดลอง')+'</p></div></section>'
-    +'<section class="trial-card"><h2>ประวัติสแกนทดลองล่าสุด</h2><div class="block scan-recent">'
+    +'<section class="trial-card scan-history"><h2>ประวัติสแกนทดลองล่าสุด</h2><div class="block scan-recent">'
     +(eventList.length?eventList.map(event=>'<article><strong>'+esc(event.order_no)+'</strong><br>'+esc(PROCESS[event.process_code]?.[1]||event.process_code)
       +'<br><small>'+esc(event.employee_code)+' · '+esc(clock(event.scanned_at))+'</small></article>').join(''):'<span class="dim">ยังไม่มีรายการสแกนทดลอง</span>')+'</div></section></div>';
+  if(ready)watchJobThumbs($('content'));
 }
 function scanNotice(message,bad=true){
   scanError=bad?message:'';
