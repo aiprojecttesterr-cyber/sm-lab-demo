@@ -456,7 +456,7 @@ body{background:var(--bg);color:var(--ink)}
 .sm-detail-tools label{display:flex;align-items:center;gap:5px;white-space:nowrap}
 .sm-detail-tools select{width:auto;max-width:180px;min-height:34px}
 .sm-detail-tools label input{accent-color:var(--accent)}
-.sm-detail-table table{min-width:735px}
+.sm-detail-table table{min-width:880px}
 .sm-detail-table th,.sm-detail-table td{padding:7px 9px}
 .sm-detail-table .sm-job-heading{min-width:225px}
 .sm-detail-table th button{border:0;background:transparent;padding:2px 0;font:inherit;color:inherit;text-align:start;cursor:pointer}
@@ -468,9 +468,30 @@ body{background:var(--bg);color:var(--ink)}
 .sm-detail-table .sm-job-name{display:block;color:var(--ink)}
 .sm-detail-table .sm-due,.sm-detail-table .sm-qty{font-variant-numeric:tabular-nums;white-space:nowrap}
 .sm-detail-table .sm-qty{text-align:end;font-weight:750}
-.sm-detail-table .sm-last{min-width:130px}
-.sm-doc-cell{min-width:112px}
+.sm-detail-table .sm-last{min-width:122px}
+.sm-doc-cell{min-width:235px}
 .sm-doc-cell small{display:block}
+.sm-work-progress{margin-top:3px;max-width:260px;--sm-progress:#257c5d}
+.sm-work-progress.is-danger{--sm-progress:#c74046}
+.sm-work-progress.is-warn{--sm-progress:#a96d16}
+.sm-work-track{height:4px;border-radius:3px;background:#d9e4eb;overflow:hidden}
+.sm-work-track>span{display:block;height:100%;background:var(--sm-progress)}
+.sm-work-progress-caption{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;margin-top:2px;font-size:11px}
+.sm-work-progress-caption .sm-work-flags{color:var(--sm-progress);font-weight:700}
+.sm-doc-summary{display:grid;gap:4px;max-width:320px;font-size:11px}
+.sm-doc-line,.sm-doc-caption{display:flex;align-items:center;flex-wrap:wrap;gap:3px 5px}
+.sm-doc-line strong{white-space:nowrap}
+.sm-doc-progress{display:grid;flex:1 1 140px;min-width:0;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px}
+.sm-doc-progress i{height:6px;border-radius:5px;background:#d6e2e8}
+.sm-doc-progress .is-confirmed{background:#258363}
+.sm-doc-caption small{font-size:10px}
+.sm-doc-caption .sm-doc-photo{color:#186789;font-weight:700}
+.sm-doc-cell .sm-doc-open{border:1px solid #bfd3e0;border-radius:12px;padding:2px 6px;font-size:10px;white-space:nowrap}
+.sm-doc-cell .sm-doc-open:hover{background:#eaf5fa;text-decoration:none}
+.sm-doc-list{margin:8px 0 12px;padding-inline-start:25px}
+.sm-doc-list li{padding:6px 0;border-bottom:1px solid var(--line)}
+.sm-doc-list small{display:inline-block;margin-inline-start:8px;color:var(--muted)}
+.sm-doc-list .is-confirmed{color:#257c5d;font-weight:750}
 .sm-prod-print{display:none}
 .sm-detail-filter{display:grid;gap:12px}
 .sm-detail-filter label{display:grid;gap:3px;font-weight:650}
@@ -496,6 +517,8 @@ body{background:var(--bg);color:var(--ink)}
   .sm-prod-print .sm-job-info button,.sm-prod-print .sm-doc-cell button{all:unset}
   .sm-prod-print .job-with-thumb{display:flex;gap:2mm}
   .sm-prod-print .job-thumb{width:13mm;height:10mm;flex:0 0 13mm}
+  .sm-prod-print .sm-doc-cell{min-width:0}
+  .sm-prod-print .sm-work-track,.sm-prod-print .sm-doc-progress{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .sm-prod-print tr{break-inside:avoid}
 }
 </style></head>
@@ -1033,7 +1056,20 @@ const SM_WORK_METRICS=[
   ['stalled','ไม่พบสแกนเกิน 2 วัน / ไม่มีสแกน','is-warn'],['conflict','สแกนขัดกัน','is-danger'],
   ['overdue','เลยวันส่ง','is-overdue']
 ];
-const SM_WORK_SORTS={due:'วันส่ง',po:'เลข PO',name:'ชื่องาน',remaining:'จำนวนคงเหลือ',last_scan:'เวลาสแกน'};
+const SM_WORK_SORTS={due:'วันส่ง Sodick',invoice_date:'วันส่ง SMT',po:'เลข PO',name:'ชื่องาน',remaining:'จำนวนคงเหลือ',last_scan:'เวลาสแกน'};
+const SM_DOCUMENT_STAGES=[
+  ['DRAWING','รับแบบ DWG / PDF'],
+  ['SOLIDWORKS','สร้าง 3D SolidWorks'],
+  ['PROCESS_RECORD','สร้าง Process Record / แบบพับ'],
+  ['BOM','สร้าง BOM / Breakdown Cost'],
+  ['WORKING_TIME','สร้าง Working Time'],
+  ['FLAT_PATTERN','คลี่ 3D เป็น DXF / DWG'],
+  ['CUTTING_PROGRAM','เขียน Cutting Program ตาม Set'],
+  ['NC_EXPORT','Export PDF / MCODE / GCODE'],
+  ['WI','สร้าง WI Spot Nut / Kitting / Assembly'],
+  ['CHECKSHEET','สร้าง Check Sheet'],
+  ['CHECKSHEET_PDF','Export Check Sheet เป็น PDF']
+];
 const SM_WORK_PAGE=60;
 let smWorkMetric='open',smWorkPO='',smWorkName='',smWorkDirection=1,smWorkPrintDocs=true,smWorkPrinting=false;
 
@@ -1085,7 +1121,8 @@ function smWorkItems(){
     && (!smMonitorSelection||smMonitorMatches(item,smMonitorSelection))
     && (!monthly||monthly.has(norm(item.row.order_no))));
   return items.sort((a,b)=>{
-    const left=a.row[f.sort],right=b.row[f.sort];
+    const left=f.sort==='invoice_date'?smWorkSmt(a.row):a.row[f.sort];
+    const right=f.sort==='invoice_date'?smWorkSmt(b.row):b.row[f.sort];
     if(left==null||left==='')return right==null||right===''?a.row.order_no.localeCompare(b.row.order_no,'en',{numeric:true}):1;
     if(right==null||right==='')return -1;
     const comparison=f.sort==='remaining'?Number(left)-Number(right):String(left).localeCompare(String(right),'th',{numeric:true});
@@ -1093,26 +1130,70 @@ function smWorkItems(){
   });
 }
 function smWorkHeader(){
-  return '<tr><th scope="col">วันส่ง Sodick</th><th scope="col">เหลือ</th><th scope="col" class="sm-job-heading">'
+  const smtSort=productionFilter.sort==='invoice_date';
+  return '<tr><th scope="col">วันส่ง Sodick</th><th scope="col"'+(smtSort?' aria-sort="'+(smWorkDirection===1?'ascending':'descending')+'"':'')+'>'
+    +'<button type="button" id="smWorkSmtSort">วันส่ง SMT '+(smtSort?(smWorkDirection===1?'↑':'↓'):'↕')+'</button></th><th scope="col">เหลือ</th><th scope="col" class="sm-job-heading">'
     +'<button type="button" data-sm-work-filter="po" aria-pressed="'+!!smWorkPO+'" title="กรองหรือเรียงเลข PO">PO ↕</button> / '
     +'<button type="button" data-sm-work-filter="name" aria-pressed="'+!!smWorkName+'" title="กรองหรือเรียงชื่องาน">ชื่องาน ↕</button>'
     +'</th><th scope="col">เวลาเคลื่อนไหว</th><th scope="col">หลักฐานเอกสาร</th></tr>';
 }
-function smWorkRow(item,docs=true,printing=false){
-  const row=item.row,s=status(row),flags=[item.conflict?'สแกนขัดกัน':'',item.overdue?'เลยวันส่ง':'',
+function smWorkSmt(row){
+  return smMonitorDay(row.invoice_date)?row.invoice_date:null;
+}
+function smWorkProgress(item){
+  const row=item.row,[code,label]=status(row),rank=SM_MONTH_RANK[code];
+  const known=Number.isInteger(rank),stage=known?rank+1:null;
+  const flags=[item.conflict?'สแกนขัดกัน':'',item.overdue?'เลยวันส่ง':'',
     item.stalled&&row.last_scan?'ไม่พบสแกนเกิน 2 วัน':item.movedToday?'สแกนวันนี้':''].filter(Boolean);
+  const tone=item.overdue||item.conflict?'danger':item.stalled?'warn':'good';
+  const step=known?label+' ('+code+')':label;
+  return '<div class="sm-work-progress is-'+tone+'">'
+    +'<div class="sm-work-track" '+(known?'role="progressbar" aria-label="'+esc(step)+'" aria-valuemin="0" aria-valuemax="9" aria-valuenow="'+stage+'"':'aria-hidden="true"')+'>'
+    +(known?'<span style="width:'+Math.round(stage/9*100)+'%"></span>':'')+'</div>'
+    +'<div class="sm-work-progress-caption"><strong>'+esc(step)+'</strong>'
+    +(row.trial_scan?'<span class="trial-tag">ทดลอง</span>':'')
+    +(!row.last_scan&&known?'<small>จาก POonline</small>':'')
+    +(flags.length?'<small class="sm-work-flags">'+esc(flags.join(' · '))+'</small>':'')+'</div></div>';
+}
+function smWorkDocumentStages(row){
+  const confirmed=new Set(Array.isArray(row.document_stages)?row.document_stages:[]);
+  return SM_DOCUMENT_STAGES.map(([key,label])=>({label,confirmed:confirmed.has(key)}));
+}
+function smWorkDocuments(row,printing){
+  const stages=smWorkDocumentStages(row),count=stages.filter(stage=>stage.confirmed).length;
+  const next=stages.findIndex(stage=>!stage.confirmed);
+  const drawing=row.drawing?' · เลขแบบ '+row.drawing:'';
+  const photo=imageNameFor(row)?'มีรูปงาน':'';
+  return '<div class="sm-doc-summary"><div class="sm-doc-line">'
+    +'<span class="sm-doc-progress" aria-hidden="true">'+stages.map((stage,i)=>'<i'+(stage.confirmed?' class="is-confirmed"':'')+' title="'+esc((i+1)+'. '+stage.label+(stage.confirmed?' · พบหลักฐาน':' · รอยืนยัน'))+'"></i>').join('')+'</span>'
+    +'<strong>'+count+' / '+stages.length+' ขั้น</strong></div><div class="sm-doc-caption">'
+    +'<small>'+esc((next<0?'ครบตามหลักฐาน':'รอยืนยัน '+(next+1)+'. '+stages[next].label)+drawing)+'</small>'
+    +(photo?'<small class="sm-doc-photo">'+photo+'</small>':'')
+    +(printing?'':'<button type="button" class="sm-doc-open" data-sm-work-docs="'+esc(row.order_no)+'">ดู 11 ขั้น</button>')+'</div></div>';
+}
+function smWorkOpenDocuments(order){
+  const row=jobFor(order);
+  if(!row)return;
+  const stages=smWorkDocumentStages(row);
+  $('detailTitle').textContent='หลักฐานเอกสาร · '+row.order_no;
+  $('detailBody').innerHTML=(row.drawing?'<p>เลขแบบ '+esc(row.drawing)+'</p>':'')
+    +'<ol class="sm-doc-list">'+stages.map(stage=>'<li><span>'+esc(stage.label)+'</span><small'+(stage.confirmed?' class="is-confirmed"':'')+'>'
+      +(stage.confirmed?'พบหลักฐาน':'รอยืนยัน')+'</small></li>').join('')+'</ol>'
+    +(imageNameFor(row)?btn('ดูรูปงาน','data-open="'+esc(order)+'"'):'');
+  $('detail').showModal();
+}
+function smWorkRow(item,docs=true,printing=false){
+  const row=item.row,smt=smWorkSmt(row);
   const open=' data-open="'+esc(row.order_no)+'"';
   const reference=[row.material,row.drawing].filter(Boolean).join(' · ');
   const title=printing?'<strong>'+esc(row.order_no)+'</strong>':'<button type="button"'+open+'>'+esc(row.order_no)+'</button>';
-  const drawing=row.drawing?'<small>เลขแบบ '+esc(row.drawing)+'</small>':'';
-  const photo=imageNameFor(row)?(printing?'<small>มีรูปงาน</small>':'<button type="button"'+open+'>ดูรูปงาน</button>'):'';
   return '<tr><td class="sm-due">'+(item.overdue?'<span class="trial-badge warn">'+esc(due(row.due))+'</span>':esc(due(row.due)))+'</td>'
+    +'<td class="sm-due sm-smt">'+(smt?'<time datetime="'+esc(smt)+'">'+esc(due(smt))+'</time>':'<span aria-label="ยังไม่มีวันส่ง SMT">—</span>')+'</td>'
     +'<td class="sm-qty">'+num(row.remaining)+' ชิ้น</td><td class="sm-job-cell"><div class="job-with-thumb">'+jobThumb(row)+'<div class="sm-job-info">'
-    +title+'<span class="sm-job-name">'+esc(row.name||'—')+'</span><small>'+esc(reference||'—')+(row.po?' · PO '+esc(row.po):'')+'</small></div></div></td>'
-    +'<td class="sm-last"><span class="trial-badge '+(item.conflict?'warn':'')+'">'+esc(s[1])+'</span>'
-    +(row.trial_scan?'<span class="trial-tag">ทดลอง</span>':'')+'<br><small>'+esc(row.last_scan?clock(row.last_scan):'ยังไม่พบสแกน')+'</small>'
-    +(flags.length?'<br><small>'+esc(flags.join(' · '))+'</small>':'')+'</td>'
-    +(docs?'<td class="sm-doc-cell">'+(drawing+photo||'—')+'</td>':'')+'</tr>';
+    +title+'<span class="sm-job-name">'+esc(row.name||'—')+'</span><small>'+esc(reference||'—')+(row.po?' · PO '+esc(row.po):'')+'</small>'
+    +smWorkProgress(item)+'</div></div></td>'
+    +'<td class="sm-last"><small>'+esc(row.last_scan?clock(row.last_scan):'ยังไม่พบสแกน')+'</small></td>'
+    +(docs?'<td class="sm-doc-cell">'+smWorkDocuments(row,printing)+'</td>':'')+'</tr>';
 }
 function productionResults(){
   const f=productionFilter,items=smWorkItems(),max=Math.max(1,Math.ceil(items.length/SM_WORK_PAGE));
@@ -1128,17 +1209,19 @@ function productionResults(){
     +'<label><input type="checkbox" id="smWorkPrintDocs" '+(smWorkPrintDocs?'checked':'')+'>แสดงหลักฐานเอกสารในใบพิมพ์</label>'
     +'<button type="button" class="btn secondary tiny" id="smWorkPrint" '+(!visible.length||smWorkPrinting?'disabled':'')+'>พิมพ์หน้านี้</button></div>'
     +'<div class="trial-table sm-detail-table" tabindex="0" aria-label="รายละเอียดงาน เลื่อนซ้ายขวาได้"><table><thead>'+smWorkHeader()+'</thead><tbody>'
-    +(visible.length?visible.map(item=>smWorkRow(item)).join(''):'<tr><td colspan="5" class="empty-state">ไม่พบงานตรงกับตัวกรอง</td></tr>')+'</tbody></table></div>'
+    +(visible.length?visible.map(item=>smWorkRow(item)).join(''):'<tr><td colspan="6" class="empty-state">ไม่พบงานตรงกับตัวกรอง</td></tr>')+'</tbody></table></div>'
     +(max>1?'<div class="paging">'+btn('ก่อนหน้า','data-page="-1" '+(f.page===0?'disabled':''))+'<b>หน้า '+(f.page+1)+' / '+max+'</b>'
       +btn('ถัดไป','data-page="1" '+(f.page>=max-1?'disabled':''))+'</div>':'')+'</section>';
   watchJobThumbs($('results'),true);
   $('department').onchange=e=>{f.dept=e.target.value;f.page=0;renderProduction();};
   $('jobSort').onchange=e=>{const selected=e.target.value;f.sort=selected;f.page=0;smWorkDirection=1;productionResults();$('jobSort').focus({preventScroll:true});};
   $('smWorkDirection').onclick=()=>{smWorkDirection*=-1;f.page=0;productionResults();$('smWorkDirection').focus({preventScroll:true});};
+  $('smWorkSmtSort').onclick=()=>{smWorkDirection=f.sort==='invoice_date'?-smWorkDirection:1;f.sort='invoice_date';f.page=0;productionResults();$('smWorkSmtSort').focus({preventScroll:true});};
   $('smWorkReset').onclick=()=>{smWorkClear();renderProduction();};
   $('smWorkPrintDocs').onchange=e=>{smWorkPrintDocs=e.target.checked;};
   $('smWorkPrint').onclick=()=>smWorkPrint(visible);
   $('results').querySelectorAll('[data-sm-work-filter]').forEach(b=>{b.onclick=()=>smWorkFilter(b.dataset.smWorkFilter);});
+  $('results').querySelectorAll('[data-sm-work-docs]').forEach(b=>{b.onclick=()=>smWorkOpenDocuments(b.dataset.smWorkDocs);});
 }
 function smWorkClear(){
   Object.assign(productionFilter,{dept:'ทั้งหมด',search:'',sort:'due',page:0});
@@ -1166,7 +1249,7 @@ async function smWorkPrint(items){
   smWorkPrinting=true;$('smWorkPrint').disabled=true;
   const root=$('smProductionPrint'),docs=smWorkPrintDocs,account=session?.user?.id||session?.access_token;
   try{
-    const headings=['วันส่ง Sodick','เหลือ','PO / ชื่องาน','เวลาเคลื่อนไหว',...(docs?['หลักฐานเอกสาร']:[])];
+    const headings=['วันส่ง Sodick','วันส่ง SMT','เหลือ','PO / ชื่องาน','เวลาเคลื่อนไหว',...(docs?['หลักฐานเอกสาร']:[])];
     root.innerHTML='<h1>งานอยู่ที่ไหน · รายการ PO</h1><p>'+esc(due(today()))+' · '+num(items.length)+' PO</p>'
       +'<table><thead><tr>'+headings.map(label=>'<th>'+label+'</th>').join('')+'</tr></thead><tbody>'+items.map(item=>smWorkRow(item,docs,true)).join('')+'</tbody></table>';
     const images=[...root.querySelectorAll('[data-job-image]')];
