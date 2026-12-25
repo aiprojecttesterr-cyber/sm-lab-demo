@@ -432,6 +432,72 @@ body{background:var(--bg);color:var(--ink)}
 .sm-month-dialog .sm-month-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid #d8e2e8}
 .sm-month-dialog .sm-month-dialog-note{padding:0 16px 12px;color:#547082;font-size:11px}
 @media(max-width:720px){.sm-month-plan{padding:12px}.sm-month-head h2{font-size:16px}.sm-month-grid{grid-template-columns:repeat(7,minmax(185px,1fr))}.sm-month-tools{width:100%}.sm-month-tools label{flex:1}.sm-month-tools input{width:100%;min-width:100px}}
+
+.sm-production{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.sm-production .sm-month-plan,.sm-production .sm-monitor-matrix,.sm-production .sm-detail{margin:0}
+.sm-production-search{display:grid;gap:4px;padding:12px 15px;margin:0;font-size:12px;font-weight:700;color:var(--muted)}
+.sm-production-search input,.sm-detail select{min-width:0;width:100%;min-height:40px;border:1px solid #afc4d1;border-radius:7px;padding:6px 9px;background:white;color:var(--ink);font:inherit}
+.sm-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+.sm-summary button{min-height:76px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:6px 4px;text-align:start;padding:9px 11px;background:#fff;color:var(--ink);border:1px solid var(--line);border-inline-start:4px solid #307dad;border-radius:9px;font:inherit;cursor:pointer}
+.sm-summary button[aria-pressed=true]{background:#e9f3f9;box-shadow:inset 0 0 0 1px #7aacc7}
+.sm-summary button span{grid-column:1/-1;font-size:12px;color:var(--muted);font-weight:700}
+.sm-summary button b{font-size:24px;line-height:1}
+.sm-summary button small{font-size:11px;color:var(--muted)}
+.sm-summary .is-good{border-inline-start-color:#218b61}
+.sm-summary .is-warn{border-inline-start-color:#cc8b22}
+.sm-summary .is-danger{border-inline-start-color:#bf4750}
+.sm-summary .is-overdue{border-inline-start-color:#8562ad}
+.sm-summary-note{margin:0;font-size:11px;color:var(--muted)}
+.sm-detail{min-width:0}
+.sm-detail-header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 15px}
+.sm-detail-header h2{margin:0;font-size:17px}
+.sm-detail-header p{color:var(--muted);margin:3px 0 0;font-size:12px}
+.sm-detail-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:0 15px 10px;font-size:12px}
+.sm-detail-tools label{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.sm-detail-tools select{width:auto;max-width:180px;min-height:34px}
+.sm-detail-tools label input{accent-color:var(--accent)}
+.sm-detail-table table{min-width:735px}
+.sm-detail-table th,.sm-detail-table td{padding:7px 9px}
+.sm-detail-table .sm-job-heading{min-width:225px}
+.sm-detail-table th button{border:0;background:transparent;padding:2px 0;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.sm-detail-table th button:hover,.sm-detail-table th button[aria-pressed=true]{text-decoration:underline}
+.sm-detail-table .sm-job-cell{min-width:225px}
+.sm-detail-table .sm-job-info{min-width:0;overflow-wrap:anywhere}
+.sm-detail-table .sm-job-info button,.sm-doc-cell button{background:none;border:0;text-align:start;padding:0;font:inherit;font-weight:750;color:#145e85;cursor:pointer}
+.sm-detail-table .sm-job-info button:hover,.sm-doc-cell button:hover{text-decoration:underline}
+.sm-detail-table .sm-job-name{display:block;color:var(--ink)}
+.sm-detail-table .sm-due,.sm-detail-table .sm-qty{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sm-detail-table .sm-qty{text-align:end;font-weight:750}
+.sm-detail-table .sm-last{min-width:130px}
+.sm-doc-cell{min-width:112px}
+.sm-doc-cell small{display:block}
+.sm-prod-print{display:none}
+.sm-detail-filter{display:grid;gap:12px}
+.sm-detail-filter label{display:grid;gap:3px;font-weight:650}
+.sm-detail-filter input,.sm-detail-filter select{width:100%;min-height:40px;border:1px solid #afc4d1;border-radius:7px;padding:6px;font:inherit;background:#fff;color:var(--ink)}
+.sm-detail-filter>div{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+@media(max-width:620px){
+  .sm-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sm-summary button{min-height:64px}
+  .sm-detail-tools{align-items:start;column-gap:8px}
+  .sm-detail-tools select{max-width:135px}
+  .sm-detail-table td,.sm-detail-table th{padding:7px}
+}
+@page smProductionSheet{size:A4 landscape;margin:10mm}
+@media print{
+  body.sm-production-printing>:not(.sm-prod-print){display:none!important}
+  body.sm-production-printing .sm-prod-print{display:block;page:smProductionSheet}
+  .sm-prod-print h1{margin:0 0 2mm;font-size:16pt}
+  .sm-prod-print p{margin:0 0 3mm}
+  .sm-prod-print table{width:100%;border-collapse:collapse;font-size:9pt}
+  .sm-prod-print th,.sm-prod-print td{border:1px solid #b6c4cd;padding:2mm;text-align:left;vertical-align:top}
+  .sm-prod-print th{background:#e6eef3}
+  .sm-prod-print td:first-child{white-space:nowrap}
+  .sm-prod-print .sm-job-info button,.sm-prod-print .sm-doc-cell button{all:unset}
+  .sm-prod-print .job-with-thumb{display:flex;gap:2mm}
+  .sm-prod-print .job-thumb{width:13mm;height:10mm;flex:0 0 13mm}
+  .sm-prod-print tr{break-inside:avoid}
+}
 </style></head>
 <body>
 <div id="login" class="login-wrap"><form id="loginForm" class="login-card">
@@ -456,6 +522,7 @@ body{background:var(--bg);color:var(--ink)}
 <dialog id="detail"><header><h2 id="detailTitle"></h2><button class="btn secondary tiny" id="closeDetail">ปิด</button></header><div id="detailBody"></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div><div id="printList" class="pmix-print-root" aria-hidden="true"></div>
 <div id="planPrint"></div>
+<div id="smProductionPrint" class="sm-prod-print"></div>
 <script>
 (function(global){
 "use strict";
@@ -961,6 +1028,162 @@ function planPrint(){
 window.addEventListener('afterprint',()=>{document.body.classList.remove('plan-printing');$('planPrint')?.replaceChildren();});
 window.addEventListener('beforeunload',event=>{if(session&&planBoard?.dirty){event.preventDefault();event.returnValue='';}});
 
+const SM_WORK_METRICS=[
+  ['open','งานค้างทั้งโรงงาน',''],['movedToday','สแกนวันนี้','is-good'],
+  ['stalled','ไม่พบสแกนเกิน 2 วัน / ไม่มีสแกน','is-warn'],['conflict','สแกนขัดกัน','is-danger'],
+  ['overdue','เลยวันส่ง','is-overdue']
+];
+const SM_WORK_SORTS={due:'วันส่ง',po:'เลข PO',name:'ชื่องาน',remaining:'จำนวนคงเหลือ',last_scan:'เวลาสแกน'};
+const SM_WORK_PAGE=60;
+let smWorkMetric='open',smWorkPO='',smWorkName='',smWorkDirection=1,smWorkPrintDocs=true,smWorkPrinting=false;
+
+function smWorkSearch(row){
+  const f=productionFilter;
+  const tokens=norm(f.search).split(/\s+/).filter(Boolean);
+  return tokens.every(token=>searchMatch(row,token))
+    && norm(row.po).includes(norm(smWorkPO))
+    && norm(row.name).includes(norm(smWorkName))
+    && (f.dept==='ทั้งหมด'||status(row)[2]===f.dept);
+}
+function smWorkMatrixRows(){
+  return jobs().filter(smWorkSearch);
+}
+function smWorkSummary(){
+  const items=smMonitorItems(smWorkMatrixRows());
+  return SM_WORK_METRICS.map(([id,label,tone])=>'<button type="button" class="'+tone+'" data-sm-work-metric="'+id+'" aria-pressed="'+(id===smWorkMetric)+'">'
+    +'<span>'+label+'</span><b>'+num(id==='open'?items.length:items.filter(item=>item[id]).length)+'</b><small>PO</small></button>').join('');
+}
+function renderProduction(){
+  const f=productionFilter,rows=jobs(),week=smMonitorWeek(today()).week;
+  $('content').innerHTML='<div class="sm-production"><label class="trial-card sm-production-search" for="search"><span>ค้นหางาน · สัปดาห์ '+week+'</span>'
+    +'<input id="search" type="search" autocomplete="off" placeholder="ใบสั่งผลิต / PO / ชื่องาน / Drawing / Material" value="'+esc(f.search)+'"></label>'
+    +'<section id="smWorkSummary" class="sm-summary" aria-label="สรุปงานค้าง">'+smWorkSummary()+'</section>'
+    +'<p class="sm-summary-note">นับใบสั่งผลิตค้างทุกเดือนตามตัวกรอง · สแกนขัดกันคือพบหลายขั้นตอนที่เวลาเดียวกัน</p>'
+    +smMonthlyRender(rows)+smMonitorRender(smWorkMatrixRows())+smMonthlySelectionMarkup()+smMonitorSelectionMarkup()
+    +'<div id="results"></div></div>';
+  smMonthlyBind();smMonitorBind();
+  $('search').oninput=e=>{
+    f.search=e.target.value;f.page=0;
+    const matrix=$('smMonitorMatrix'),oldScroll=matrix.querySelector('.sm-monitor-scroll');
+    const left=oldScroll.scrollLeft,top=oldScroll.scrollTop;
+    matrix.outerHTML=smMonitorRender(smWorkMatrixRows());smMonitorBind();
+    const scroll=$('smMonitorMatrix').querySelector('.sm-monitor-scroll');scroll.scrollLeft=left;scroll.scrollTop=top;
+    $('smWorkSummary').innerHTML=smWorkSummary();productionResults();
+  };
+  $('smWorkSummary').onclick=e=>{
+    const card=e.target.closest('[data-sm-work-metric]');if(!card)return;
+    smWorkMetric=card.dataset.smWorkMetric;smMonthlySelection=null;smMonitorSelection=null;f.page=0;
+    renderProduction();$('results').scrollIntoView({block:'start'});
+  };
+  productionResults();
+}
+function smWorkItems(){
+  const f=productionFilter,rows=smWorkMatrixRows();
+  const monthly=smMonthlySelection?new Set(smMonthlySelectedRows(jobs()).map(row=>norm(row.order_no))):null;
+  const items=smMonitorItems(rows).filter(item=>
+    (smWorkMetric==='open'||item[smWorkMetric])
+    && (!smMonitorSelection||smMonitorMatches(item,smMonitorSelection))
+    && (!monthly||monthly.has(norm(item.row.order_no))));
+  return items.sort((a,b)=>{
+    const left=a.row[f.sort],right=b.row[f.sort];
+    if(left==null||left==='')return right==null||right===''?a.row.order_no.localeCompare(b.row.order_no,'en',{numeric:true}):1;
+    if(right==null||right==='')return -1;
+    const comparison=f.sort==='remaining'?Number(left)-Number(right):String(left).localeCompare(String(right),'th',{numeric:true});
+    return smWorkDirection*comparison||a.row.order_no.localeCompare(b.row.order_no,'en',{numeric:true});
+  });
+}
+function smWorkHeader(){
+  return '<tr><th scope="col">วันส่ง Sodick</th><th scope="col">เหลือ</th><th scope="col" class="sm-job-heading">'
+    +'<button type="button" data-sm-work-filter="po" aria-pressed="'+!!smWorkPO+'" title="กรองหรือเรียงเลข PO">PO ↕</button> / '
+    +'<button type="button" data-sm-work-filter="name" aria-pressed="'+!!smWorkName+'" title="กรองหรือเรียงชื่องาน">ชื่องาน ↕</button>'
+    +'</th><th scope="col">เวลาเคลื่อนไหว</th><th scope="col">หลักฐานเอกสาร</th></tr>';
+}
+function smWorkRow(item,docs=true,printing=false){
+  const row=item.row,s=status(row),flags=[item.conflict?'สแกนขัดกัน':'',item.overdue?'เลยวันส่ง':'',
+    item.stalled&&row.last_scan?'ไม่พบสแกนเกิน 2 วัน':item.movedToday?'สแกนวันนี้':''].filter(Boolean);
+  const open=' data-open="'+esc(row.order_no)+'"';
+  const reference=[row.material,row.drawing].filter(Boolean).join(' · ');
+  const title=printing?'<strong>'+esc(row.order_no)+'</strong>':'<button type="button"'+open+'>'+esc(row.order_no)+'</button>';
+  const drawing=row.drawing?'<small>เลขแบบ '+esc(row.drawing)+'</small>':'';
+  const photo=imageNameFor(row)?(printing?'<small>มีรูปงาน</small>':'<button type="button"'+open+'>ดูรูปงาน</button>'):'';
+  return '<tr><td class="sm-due">'+(item.overdue?'<span class="trial-badge warn">'+esc(due(row.due))+'</span>':esc(due(row.due)))+'</td>'
+    +'<td class="sm-qty">'+num(row.remaining)+' ชิ้น</td><td class="sm-job-cell"><div class="job-with-thumb">'+jobThumb(row)+'<div class="sm-job-info">'
+    +title+'<span class="sm-job-name">'+esc(row.name||'—')+'</span><small>'+esc(reference||'—')+(row.po?' · PO '+esc(row.po):'')+'</small></div></div></td>'
+    +'<td class="sm-last"><span class="trial-badge '+(item.conflict?'warn':'')+'">'+esc(s[1])+'</span>'
+    +(row.trial_scan?'<span class="trial-tag">ทดลอง</span>':'')+'<br><small>'+esc(row.last_scan?clock(row.last_scan):'ยังไม่พบสแกน')+'</small>'
+    +(flags.length?'<br><small>'+esc(flags.join(' · '))+'</small>':'')+'</td>'
+    +(docs?'<td class="sm-doc-cell">'+(drawing+photo||'—')+'</td>':'')+'</tr>';
+}
+function productionResults(){
+  const f=productionFilter,items=smWorkItems(),max=Math.max(1,Math.ceil(items.length/SM_WORK_PAGE));
+  f.page=Math.min(f.page,max-1);
+  const visible=items.slice(f.page*SM_WORK_PAGE,(f.page+1)*SM_WORK_PAGE);
+  const filterLabel=[smWorkPO?'PO: '+smWorkPO:'',smWorkName?'ชื่องาน: '+smWorkName:'',SM_WORK_METRICS.find(metric=>metric[0]===smWorkMetric&&smWorkMetric!=='open')?.[1]].filter(Boolean).join(' · ');
+  $('results').innerHTML='<section class="trial-card sm-detail"><header class="sm-detail-header"><div><h2>รายการ PO และหลักฐานเอกสาร</h2>'
+    +'<p>แสดง '+num(visible.length)+' / '+num(items.length)+' PO'+(filterLabel?' · '+esc(filterLabel):'')+'</p></div>'
+    +'<button type="button" class="btn secondary tiny" id="smWorkReset">ล้างตัวกรอง</button></header>'
+    +'<div class="sm-detail-tools"><label>แผนก<select id="department">'+options(DEPTS.map(d=>[d,d]),f.dept)+'</select></label>'
+    +'<label>เรียงตาม<select id="jobSort">'+options(Object.entries(SM_WORK_SORTS),f.sort)+'</select></label>'
+    +'<button type="button" class="btn secondary tiny" id="smWorkDirection" aria-label="สลับลำดับ">'+(smWorkDirection===1?'น้อย → มาก':'มาก → น้อย')+'</button>'
+    +'<label><input type="checkbox" id="smWorkPrintDocs" '+(smWorkPrintDocs?'checked':'')+'>แสดงหลักฐานเอกสารในใบพิมพ์</label>'
+    +'<button type="button" class="btn secondary tiny" id="smWorkPrint" '+(!visible.length||smWorkPrinting?'disabled':'')+'>พิมพ์หน้านี้</button></div>'
+    +'<div class="trial-table sm-detail-table" tabindex="0" aria-label="รายละเอียดงาน เลื่อนซ้ายขวาได้"><table><thead>'+smWorkHeader()+'</thead><tbody>'
+    +(visible.length?visible.map(item=>smWorkRow(item)).join(''):'<tr><td colspan="5" class="empty-state">ไม่พบงานตรงกับตัวกรอง</td></tr>')+'</tbody></table></div>'
+    +(max>1?'<div class="paging">'+btn('ก่อนหน้า','data-page="-1" '+(f.page===0?'disabled':''))+'<b>หน้า '+(f.page+1)+' / '+max+'</b>'
+      +btn('ถัดไป','data-page="1" '+(f.page>=max-1?'disabled':''))+'</div>':'')+'</section>';
+  watchJobThumbs($('results'),true);
+  $('department').onchange=e=>{f.dept=e.target.value;f.page=0;renderProduction();};
+  $('jobSort').onchange=e=>{const selected=e.target.value;f.sort=selected;f.page=0;smWorkDirection=1;productionResults();$('jobSort').focus({preventScroll:true});};
+  $('smWorkDirection').onclick=()=>{smWorkDirection*=-1;f.page=0;productionResults();$('smWorkDirection').focus({preventScroll:true});};
+  $('smWorkReset').onclick=()=>{smWorkClear();renderProduction();};
+  $('smWorkPrintDocs').onchange=e=>{smWorkPrintDocs=e.target.checked;};
+  $('smWorkPrint').onclick=()=>smWorkPrint(visible);
+  $('results').querySelectorAll('[data-sm-work-filter]').forEach(b=>{b.onclick=()=>smWorkFilter(b.dataset.smWorkFilter);});
+}
+function smWorkClear(){
+  Object.assign(productionFilter,{dept:'ทั้งหมด',search:'',sort:'due',page:0});
+  smWorkPO='';smWorkName='';smWorkDirection=1;smWorkMetric='open';smMonthlySelection=null;smMonitorSelection=null;
+}
+function smWorkFilter(key){
+  const f=productionFilter,isPO=key==='po',label=SM_WORK_SORTS[key];
+  $('detailTitle').textContent='ตัวกรอง '+label;
+  $('detailBody').innerHTML='<form class="sm-detail-filter" id="smWorkFilterForm"><label>ค้นหาค่าในคอลัมน์นี้<input name="query" value="'+esc(isPO?smWorkPO:smWorkName)+'"></label>'
+    +'<label>เรียงลำดับ<select name="direction">'+options([['keep','คงลำดับที่ใช้อยู่'],['1','เรียง A → Z / น้อย → มาก'],['-1','เรียง Z → A / มาก → น้อย']],'keep')+'</select></label>'
+    +'<div><button type="button" class="btn secondary" id="smWorkClearColumn">ล้างคอลัมน์นี้</button><button type="submit" class="btn">ตกลง</button></div></form>';
+  const submit=(value,direction)=>{
+    if(isPO)smWorkPO=text(value);else smWorkName=text(value);
+    if(direction!=='keep'){f.sort=key;smWorkDirection=Number(direction);}
+    f.page=0;$('detail').close();renderProduction();
+    $('results').querySelector('[data-sm-work-filter="'+key+'"]')?.focus({preventScroll:true});
+  };
+  const form=$('smWorkFilterForm');
+  form.onsubmit=e=>{e.preventDefault();submit(form.elements.query.value,form.elements.direction.value);};
+  $('smWorkClearColumn').onclick=()=>submit('','keep');
+  $('detail').showModal();form.elements.query.focus();
+}
+async function smWorkPrint(items){
+  if(smWorkPrinting)return;
+  smWorkPrinting=true;$('smWorkPrint').disabled=true;
+  const root=$('smProductionPrint'),docs=smWorkPrintDocs,account=session?.user?.id||session?.access_token;
+  try{
+    const headings=['วันส่ง Sodick','เหลือ','PO / ชื่องาน','เวลาเคลื่อนไหว',...(docs?['หลักฐานเอกสาร']:[])];
+    root.innerHTML='<h1>งานอยู่ที่ไหน · รายการ PO</h1><p>'+esc(due(today()))+' · '+num(items.length)+' PO</p>'
+      +'<table><thead><tr>'+headings.map(label=>'<th>'+label+'</th>').join('')+'</tr></thead><tbody>'+items.map(item=>smWorkRow(item,docs,true)).join('')+'</tbody></table>';
+    const images=[...root.querySelectorAll('[data-job-image]')];
+    let timer;
+    await Promise.race([Promise.allSettled(images.map(async img=>{await showThumb(img);if(img.src)await img.decode();})),
+      new Promise(resolve=>{timer=setTimeout(resolve,3500);})]);
+    clearTimeout(timer);
+    if(view!=='production'||!account||account!==(session?.user?.id||session?.access_token)){root.replaceChildren();return;}
+    document.body.classList.add('sm-production-printing');window.print();
+  }catch{
+    document.body.classList.remove('sm-production-printing');root.replaceChildren();showToast('เปิดหน้าพิมพ์ไม่สำเร็จ',true);
+  }finally{smWorkPrinting=false;if($('smWorkPrint'))$('smWorkPrint').disabled=false;}
+}
+window.addEventListener('afterprint',()=>{
+  document.body.classList.remove('sm-production-printing');$('smProductionPrint')?.replaceChildren();
+});
+
 'use strict';
 const API="https://hriwwbwuxrhxotklyyxo.supabase.co", KEY="sb_publishable_mWiseGMNkijpXL5KUpaQQQ_ZMbnEckz", MENU=[{"id":"dashboard","label":"ภาพรวมโรงงาน","title":"ภาพรวมโรงงาน"},{"id":"orders","label":"Order Management","title":"Customer PO / Production Order"},{"id":"planning","label":"วางแผน และ งานค้าง","title":"วางแผน และ งานค้าง"},{"id":"capacity","label":"Capacity Planning","title":"Capacity Planning"},{"id":"engineering","label":"Engineering","title":"จัดการเอกสารการผลิต"},{"id":"stock","label":"Stock","title":"คลังชิ้นงานและวัตถุดิบ"},{"id":"purchasing","label":"Purchasing","title":"Purchasing Management"},{"id":"production","label":"งานอยู่ที่ไหน","title":"งานอยู่ที่ไหน"},{"id":"pmix","label":"PMIX / Program","title":"PMIX / Cutting Program"},{"id":"cutting","label":"Cutting","title":"Cutting — ตัด"},{"id":"bending","label":"Bending","title":"Bending — พับ"},{"id":"spot","label":"Spot Nut","title":"Spot Nut"},{"id":"welding","label":"Welding","title":"Welding — เชื่อม"},{"id":"grinding","label":"Grinding","title":"Grinding — เจียร"},{"id":"scan","label":"Workflag Scan","title":"สแกนงาน"},{"id":"qc","label":"QC","title":"ตรวจสอบคุณภาพ"},{"id":"rework","label":"Defect / Rework","title":"Defect & Rework Management"},{"id":"packing","label":"Packing","title":"Packing"},{"id":"delivery","label":"Delivery","title":"แผนส่งมอบ"},{"id":"assistant","label":"Production Assistant","title":"Production Assistant"},{"id":"tasks","label":"Improvement","title":"งานปรับปรุงและปัญหา"},{"id":"vision","label":"Vision Lab","title":"ทดลองจำแนกภาพ"},{"id":"simulation","label":"Simulation","title":"Simulation Lab"},{"id":"master","label":"Master Data","title":"Master Data"},{"id":"data","label":"Data Management","title":"Data Management"},{"id":"integration","label":"Module Integration","title":"Module Integration"},{"id":"settings","label":"บัญชี / ตั้งค่า","title":"บัญชีและฐานข้อมูล"}];
 const $=id=>document.getElementById(id);
@@ -997,7 +1220,7 @@ function showToast(message,bad=false){
 }
 function showLogin(message='',bad=false){
   stopCamera();cancelPlanningDrag();planBoard=null;clearJobImages();$('workspace').hidden=true;$('login').hidden=false;
-  $('content').replaceChildren();$('detailBody').replaceChildren();$('detailTitle').textContent='';$('printList').replaceChildren();
+  smWorkClear();$('content').replaceChildren();$('detailBody').replaceChildren();$('detailTitle').textContent='';$('printList').replaceChildren();
   const box=$('loginMessage');box.textContent=message;box.className=bad?'bad':'';
 }
 function setSession(value){
@@ -1210,21 +1433,21 @@ function smMonitorBind(){
       const key=button.dataset.smMonitorSort,oldScroll=matrix.querySelector('.sm-monitor-scroll');
       const left=oldScroll.scrollLeft,top=oldScroll.scrollTop;
       smMonitorSort={key,direction:smMonitorSort.key===key?-smMonitorSort.direction:(key==='week'?1:-1)};
-      matrix.outerHTML=smMonitorRender(jobs());smMonitorBind();
+      matrix.outerHTML=smMonitorRender(smWorkMatrixRows());smMonitorBind();
       const scroll=$('smMonitorMatrix').querySelector('.sm-monitor-scroll');scroll.scrollLeft=left;scroll.scrollTop=top;
       const replacement=[...$('smMonitorMatrix').querySelectorAll('[data-sm-monitor-sort]')].find(b=>b.dataset.smMonitorSort===key);
       replacement?.focus({preventScroll:true});
       return;
     }
     if(!button.dataset.smMonitorProcess)return;
-    smMonthlySelection=null;smMonitorSelection={month:button.dataset.smMonitorMonth,week:button.dataset.smMonitorWeek,process:button.dataset.smMonitorProcess};
-    Object.assign(productionFilter,{dept:'ทั้งหมด',search:'',page:0});
+    smWorkMetric='open';smMonthlySelection=null;smMonitorSelection={month:button.dataset.smMonitorMonth,week:button.dataset.smMonitorWeek,process:button.dataset.smMonitorProcess};
+    productionFilter.page=0;
     const scroll=matrix.querySelector('.sm-monitor-scroll'),left=scroll.scrollLeft,top=scroll.scrollTop;
     renderProduction();
     const nextScroll=$('smMonitorMatrix').querySelector('.sm-monitor-scroll');nextScroll.scrollLeft=left;nextScroll.scrollTop=top;
     $('results').scrollIntoView({behavior:'smooth',block:'start'});
   });
-  const clear=$('smMonitorClear');if(clear)clear.onclick=()=>{smMonitorSelection=null;Object.assign(productionFilter,{dept:'ทั้งหมด',search:'',page:0});renderProduction();};
+  const clear=$('smMonitorClear');if(clear)clear.onclick=()=>{smMonitorSelection=null;productionFilter.page=0;renderProduction();};
 }
 
 // Original SM FLOW 7-stage monthly plan, scoped to the currently available backlog.
@@ -1319,32 +1542,13 @@ function smMonthlyBind(){
   form.onsubmit=e=>{e.preventDefault();const values=Object.fromEntries(SM_MONTH_STAGES.map(s=>[s.code,form.elements[s.code].value]));if(!smMonthlySavePlan(smMonthlySelected(),values)){showToast('บันทึกปฏิทินไม่สำเร็จ กรุณาตรวจสอบวันที่หรือการตั้งค่าพื้นที่จัดเก็บ',true);return;}dialog.close();renderProduction();showToast('บันทึกปฏิทินบนเครื่องนี้แล้ว');};
   $('smMonthlyPlan').addEventListener('click',event=>{
     const b=event.target.closest('[data-sm-month-stage]');if(!b||b.disabled)return;
-    smMonthlySelection={month:smMonthlySelected(),stage:b.dataset.smMonthStage};smMonitorSelection=null;
-    Object.assign(productionFilter,{dept:'ทั้งหมด',search:'',page:0});
+    smWorkClear();smMonthlySelection={month:smMonthlySelected(),stage:b.dataset.smMonthStage};
     const scroll=$('smMonthlyPlan').querySelector('.sm-month-grid'),left=scroll.scrollLeft;
     renderProduction();$('smMonthlyPlan').querySelector('.sm-month-grid').scrollLeft=left;$('results').scrollIntoView({behavior:'smooth',block:'start'});
   });
   const clear=$('smMonthlyClear');if(clear)clear.onclick=()=>{smMonthlySelection=null;Object.assign(productionFilter,{dept:'ทั้งหมด',search:'',page:0});renderProduction();};
 }
 
-function renderProduction(){
-  const f=productionFilter, rows=jobs();
-  $('content').innerHTML=smMonthlyRender(rows)+smMonitorRender(rows)+smMonthlySelectionMarkup()+smMonitorSelectionMarkup()+tiles(DEPTS.map(d=>[d,d,d==='ทั้งหมด'?rows.length:rows.filter(r=>status(r)[2]===d).length]),f.dept,'data-dept')
-    +'<div class="trial-filter"><label class="search-filter">ค้นหางาน<input id="search" type="search" placeholder="ใบผลิต / PO / ชื่องาน / Drawing / Material" value="'+esc(f.search)+'"></label>'
-    +'<label>แผนก<select id="department">'+options(DEPTS.map(d=>[d,d]),f.dept)+'</select></label><label>เรียงตาม<select id="jobSort">'+options([['due','วันส่ง'],['po','เลข PO'],['name','ชื่องาน']],f.sort)+'</select></label></div><div id="results"></div>';
-  smMonthlyBind();smMonitorBind();
-  $('search').oninput=e=>{f.search=e.target.value;f.page=0;productionResults();};
-  $('department').onchange=e=>{f.dept=e.target.value;f.page=0;renderProduction();};
-  $('jobSort').onchange=e=>{f.sort=e.target.value;f.page=0;productionResults();};
-  productionResults();
-}
-function productionResults(){
-  const f=productionFilter;
-  const source=smMonthlySelection?smMonthlySelectedRows(jobs()):smMonitorSelection?smMonitorItems(jobs()).filter(i=>smMonitorMatches(i,smMonitorSelection)).map(i=>i.row):jobs();
-  const rows=source.filter(r=>searchMatch(r,f.search)&&(f.dept==='ทั้งหมด'||status(r)[2]===f.dept))
-    .sort((a,b)=>String(a[f.sort]||'').localeCompare(String(b[f.sort]||''),'th',{numeric:true})||a.order_no.localeCompare(b.order_no,'en',{numeric:true}));
-  showTable(rows,f,'production');
-}
 function renderPMIX(){
   const f=pmixFilter, rows=jobs();
   $('content').innerHTML=tiles(Object.entries(PMIX_FILTERS).map(([id,label])=>[id,label,id==='all'?rows.length:rows.filter(r=>pmixState(r)===id).length]),f.group,'data-pmix')
