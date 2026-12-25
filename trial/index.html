@@ -606,7 +606,17 @@ body{background:var(--bg);color:var(--ink)}
 .smcp .cp-flow{margin:6px 0 9px;padding:10px 13px;border-radius:8px;background:#e8f5f1;color:#135a51;font-size:13px}.smcp .cp-flow b{margin-right:10px}.smcp .cp-ot td:nth-last-child(3),.smcp .cp-ot td:last-child{color:#945700;background:#fff6df}.smcp .cp-over td:nth-last-child(3){color:#b32d36;background:#fff2f2}
 @media(max-width:410px){#cpSetup{grid-template-columns:minmax(0,1fr)}}
 
-</style></head>
+</style><style>
+#visionLink{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px}
+#holeTrial{width:min(1180px,100vw);height:96vh;height:96dvh;max-width:100vw;max-height:100dvh;padding:0;border:none;border-radius:15px;background:#f1f5f5}
+#holeTrial[open]{display:flex;flex-direction:column}
+#holeTrial::backdrop{background:#102435bb}
+#holeTrial .holeTop{display:flex;align-items:center;justify-content:space-between;padding:5px 12px;background:white;border-bottom:1px solid #dbe6e5}
+#holeTrial iframe{width:100%;min-height:0;flex:1;border:0}
+.holeButtons{display:grid;gap:6px}
+@media(max-width:650px){.holeButtons{grid-column:1/-1}#holeTrial{height:100dvh;border-radius:0}}
+</style>
+</head>
 <body>
 <div id="login" class="login-wrap"><form id="loginForm" class="login-card">
   <div class="identity"><span class="mark">SM</span><strong>SM LAB</strong></div>
@@ -615,6 +625,7 @@ body{background:var(--bg);color:var(--ink)}
   <label>อีเมล<input id="email" type="email" autocomplete="username" required></label>
   <label>รหัสผ่าน<input id="password" type="password" autocomplete="current-password" required></label>
   <button class="btn" type="submit">เข้าสู่ระบบ</button><div id="loginMessage" role="status"></div>
+  <a class="btn secondary" id="visionLink" href="./vision/">ลองนับรูกลมด้วยกล้อง · ไม่ต้องล็อกอิน</a>
 </form></div>
 <div id="workspace" class="shell" hidden>
   <aside class="sidebar"><div class="brand"><span class="mark">SM</span><div><strong>SM LAB</strong><small>ทดลองงานผลิต</small></div></div><nav id="menu" aria-label="เมนู"></nav></aside>
@@ -1391,7 +1402,7 @@ function showToast(message,bad=false){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.style.display='none',4300);
 }
 function showLogin(message='',bad=false){
-  smCapacity.reset();floor.reset();stopCamera();cancelPlanningDrag();planBoard=null;clearJobImages();$('workspace').hidden=true;$('login').hidden=false;
+  $('holeTrial')?.close();smCapacity.reset();floor.reset();stopCamera();cancelPlanningDrag();planBoard=null;clearJobImages();$('workspace').hidden=true;$('login').hidden=false;
   smWorkClear();$('content').replaceChildren();$('detailBody').replaceChildren();$('detailTitle').textContent='';$('printList').replaceChildren();
   const box=$('loginMessage');box.textContent=message;box.className=bad?'bad':'';
 }
@@ -1833,6 +1844,25 @@ function scanResultCard(row,process){
     +'<strong class="scan-result-count" title="จำนวนคงเหลือ">'+(Number.isFinite(qty)?num(qty):'—')+' <small>ชิ้น</small></strong></div></div>'
     +'</article>';
 }
+function holeButton(order=''){
+  return '<button type="button" class="btn secondary" data-hole-order="'+esc(order)+'">นับรูกลม</button>';
+}
+function openHoleTrial(order){
+  if($('holeTrial')||saving||scanFeedbackBusy)return;
+  const row=order?jobFor(order):null;
+  if(order&&!row){showToast('ไม่พบใบงาน กรุณาเลือกอีกครั้ง',true);return;}
+  stopCamera();
+  const dlg=document.createElement('dialog');
+  dlg.id='holeTrial';dlg.setAttribute('aria-label','ทดลองนับรูกลม');
+  dlg.innerHTML='<div class="holeTop"><b>SM LAB · ทดลองนับรู</b><button type="button" class="btn secondary">ปิด</button></div>';
+  const frame=document.createElement('iframe');
+  frame.title='นับรูกลมด้วยกล้อง';frame.allow='camera';frame.src='./vision/';
+  // Never pass job details in a URL, and never write vision counts as production.
+  frame.onload=()=>frame.contentWindow?.postMessage({type:'sm-hole-job',label:row?'ใบงาน '+row.order_no+' · PO '+(row.po||'—'):''},location.origin);
+  dlg.querySelector('button').onclick=()=>dlg.close();
+  dlg.addEventListener('close',()=>dlg.remove(),{once:true});
+  dlg.append(frame);document.body.append(dlg);dlg.showModal();
+}
 function renderScan(){
   const step=scanValues.length,ready=step===3;
   const process=ready?PROCESS[Number(scanValues[2])]:null;
@@ -1853,7 +1883,7 @@ function renderScan(){
     :'<form id="scanForm" class="scan-entry"><label>'+scanLabels[step]+'<input id="scanInput" autocomplete="off" spellcheck="false" required></label><button class="btn">รับรหัส</button></form>';
   $('content').innerHTML='<div class="scan-grid scan-grid-redesign"><section class="trial-card scan-primary"><h2>สแกนงาน</h2><div class="block">'
     +cameraOrCard+steps+input
-    +'<div class="scan-tools">'+btn('เริ่มใหม่','id="resetScan" '+(saving?'disabled':''))+'</div>'
+    +'<div class="scan-tools">'+btn('เริ่มใหม่','id="resetScan" '+(saving?'disabled':''))+(saving?'':holeButton(row?.order_no))+'</div>'
     +'<p id="scanMessage" role="status" class="trial-message '+(scanError?'bad':scanReceipt?'good':'')+'">'+esc(scanError||scanReceipt||'รายการใหม่จะเก็บในประวัติสแกนทดลอง')+'</p></div></section>'
     +'<section class="trial-card scan-history"><h2>ประวัติสแกนทดลองล่าสุด</h2><div class="block scan-recent">'
     +(eventList.length?eventList.map(event=>'<article><strong>'+esc(event.order_no)+'</strong><br>'+esc(PROCESS[event.process_code]?.[1]||event.process_code)
@@ -2154,7 +2184,7 @@ const smCapacity=(()=>{
 })();
 
 const floor=(()=>{
-const titles={dashboard:'ภาพรวมโรงงาน',orders:'ใบสั่งผลิต',capacity:'กำลังการผลิต',engineering:'ตรวจเอกสารการผลิต',stock:'รับ–เบิกชิ้นงาน',purchasing:'ติดตามการจัดซื้อ',cutting:'ตัด',bending:'พับ',spot:'เชื่อมนอต · Spot Nut',welding:'เชื่อม',grinding:'เจียร',qc:'ตรวจคุณภาพ',rework:'งานแก้และตรวจซ้ำ',packing:'แพ็กสินค้า',delivery:'เตรียมส่งมอบ',assistant:'งานที่ต้องติดตาม',tasks:'งานปรับปรุง',vision:'เทียบภาพชิ้นงาน',simulation:'จำลองแผนผลิต',master:'รหัสกระบวนการ',data:'ตรวจข้อมูลและส่งออก',integration:'สถานะการเชื่อมต่อ',settings:'บัญชีและการแสดงผล'};
+const titles={dashboard:'ภาพรวมโรงงาน',orders:'ใบสั่งผลิต',capacity:'กำลังการผลิต',engineering:'ตรวจเอกสารการผลิต',stock:'รับ–เบิกชิ้นงาน',purchasing:'ติดตามการจัดซื้อ',cutting:'ตัด',bending:'พับ',spot:'เชื่อมนอต · Spot Nut',welding:'เชื่อม',grinding:'เจียร',qc:'ตรวจคุณภาพ',rework:'งานแก้และตรวจซ้ำ',packing:'แพ็กสินค้า',delivery:'เตรียมส่งมอบ',assistant:'งานที่ต้องติดตาม',tasks:'งานปรับปรุง',vision:'Vision · นับรู / เทียบภาพ',simulation:'จำลองแผนผลิต',master:'รหัสกระบวนการ',data:'ตรวจข้อมูลและส่งออก',integration:'สถานะการเชื่อมต่อ',settings:'บัญชีและการแสดงผล'};
 const areaIds=['cutting','bending','spot','welding','grinding','packing'];
 const stages={cutting:['PMIXF','CUS'],bending:['CUF','BNS'],spot:[],welding:['BNF','WES'],grinding:['WEF','GRS'],qc:['GRF','QCS'],packing:['QCF','PKS'],delivery:['PKF']};
 const labels={start:'เริ่มงาน',pause:'พักงาน',finish:'จบขั้นตอน',pass:'ผ่าน QC',fail:'ไม่ผ่าน · NG',hold:'รอตัดสิน',repair:'ส่งแก้แล้ว',recheck:'รอตรวจซ้ำ',receive:'รับเข้า',issue:'เบิกออก',request:'ขอซื้อ',ordered:'สั่งซื้อแล้ว',received:'รับของแล้ว',review:'กำลังตรวจแบบ',approved:'ตรวจแบบผ่าน',revise:'ขอแก้แบบ',prepare:'เตรียมส่ง',ready:'พร้อมส่ง',delay:'เลื่อนส่ง',todo:'เปิดปัญหา',doing:'กำลังแก้ไข',done:'ปิดปัญหา',match:'ภาพตรงกัน',different:'พบจุดต่าง',unsure:'ต้องตรวจเพิ่ม'};
@@ -2226,7 +2256,7 @@ function row(i){
  const reasons=[i.conflict?'สแกนขัดกัน':'',i.overdue?'เลยกำหนด':'',i.stalled?(r.last_scan?'ไม่ขยับเกิน 2 วัน':'ไม่มีสแกน'):'',!r.drawing?'ไม่มีเลขแบบ':'',!r.due?'ไม่มีวันส่ง':'',!r.name?'ไม่มีชื่องาน':'',i.process==='ไม่ทราบ'?'ตรวจขั้นตอน':'',state(j,'tasks')==='todo'?'ปัญหาเปิดอยู่':''].filter(Boolean);
  const stale=(a==='delivery'&&s?.action==='ready'||a==='packing'&&s?.action==='finish')&&blocked(j);
  const info=chip(i.process,i.conflict?'risk':'')+' '+(a==='stock'?chip('คงคลัง '+num(balance(j))+' ชิ้น','ok'):'')+' '+badgeQC(j)+(s&&!stale&&a!=='qc'?' '+chip(labels[s.action],mood(s.action)):'')+sub('ค้าง '+num(r.remaining)+' ชิ้น')+((view==='assistant'||view==='data')?sub(reasons.join(' · ')):'');
- return '<article class="job">'+item(r)+'<div>'+info+'</div><div><b style="color:'+(i.overdue?'#a72d36':'inherit')+'">Sodick '+fmt(r.due)+'</b>'+sub('SMT '+(smWorkSmt(r)?due(smWorkSmt(r)):'—'))+(s&&!stale?sub(labels[s.action]+' · '+clock(s.recorded_at)):'')+'</div>'+btnH(act?(view==='vision'?'เทียบภาพ':view==='rework'?'ติดตามแก้':view==='qc'?'ตรวจงาน':'บันทึก'):'ดูประวัติ','job',j,true)+'</article>';
+ return '<article class="job">'+item(r)+'<div>'+info+'</div><div><b style="color:'+(i.overdue?'#a72d36':'inherit')+'">Sodick '+fmt(r.due)+'</b>'+sub('SMT '+(smWorkSmt(r)?due(smWorkSmt(r)):'—'))+(s&&!stale?sub(labels[s.action]+' · '+clock(s.recorded_at)):'')+'</div>'+(view==='vision'?'<div class="holeButtons">'+holeButton(j):'')+btnH(act?(view==='vision'?'เทียบภาพ':view==='rework'?'ติดตามแก้':view==='qc'?'ตรวจงาน':'บันทึก'):'ดูประวัติ','job',j,true)+(view==='vision'?'</div>':'')+'</article>';
 }
 function filters(){
  let modes=[['all','ทั้งหมด'],['late','เลยกำหนด'],['soon','ส่งใน 3 วัน'],['idle','ไม่มีสแกน / ไม่ขยับ'],['blocked','ติด QC / งานแก้'],['logged','มีประวัติหน้างาน'],['missing','ข้อมูลไม่ครบ']];
@@ -2273,7 +2303,7 @@ function special(){
  if(view==='master')return cardGrid(Object.entries(PROCESS).map(([id,[code,name,dept]])=>tile(code+' · '+name,num(items.filter(i=>i.process===code).length),'รหัส '+id+' · '+dept+' · ใบงานค้าง','orders','code:'+code)).join(''));
  return '';
 }
-const hints={stock:'ยอดรับ–เบิกนับเป็นชิ้นต่อใบงาน เริ่มจากศูนย์ใน SM LAB แยกจากยอดค้างผลิต',purchasing:'ติดตามคำขอซื้อสำหรับใบงานนี้ ระบุวัสดุและหน่วยในหมายเหตุ ไม่มีการส่งคำสั่งซื้อออกไป',delivery:'ติดตามความพร้อมส่งเท่านั้น วัน Sodick และ SMT อ่านจากข้อมูลเดิม',tasks:'เปิดปัญหา ระบุผู้รับผิดชอบและติดตามการแก้ไขต่อใบงาน',vision:'เทียบภาพด้วยสายตา รูปที่เลือกอยู่บนเครื่อง บันทึกเฉพาะผลและหมายเหตุ',qc:'บันทึกผลระดับใบงานใน SM LAB ถ้า NG ให้ส่งแก้และขอตรวจซ้ำก่อนกดผ่าน',rework:'ติดตามงานที่ไม่ผ่านหรือรอตัดสินจากผล QC ใน SM LAB',spot:'ค้นหาใบงานที่ต้องเชื่อมนอต ขั้นตอนนี้ยังไม่มีรหัสเฉพาะใน Workflag',assistant:'เรียงงานที่เลยกำหนด ไม่เคลื่อนไหว สแกนขัดกัน ติด QC หรือมีปัญหาเปิดอยู่',data:'ตรวจรายการผิดปกติและส่งออกเฉพาะข้อมูลที่เลือก',engineering:'บันทึกผลการตรวจเอกสาร ระบุเลขที่แบบและรุ่นแก้ไขในหมายเหตุ',orders:'ใบงานค้างอ้างอิงจากข้อมูลนำเข้าล่าสุด'};
+const hints={stock:'ยอดรับ–เบิกนับเป็นชิ้นต่อใบงาน เริ่มจากศูนย์ใน SM LAB แยกจากยอดค้างผลิต',purchasing:'ติดตามคำขอซื้อสำหรับใบงานนี้ ระบุวัสดุและหน่วยในหมายเหตุ ไม่มีการส่งคำสั่งซื้อออกไป',delivery:'ติดตามความพร้อมส่งเท่านั้น วัน Sodick และ SMT อ่านจากข้อมูลเดิม',tasks:'เปิดปัญหา ระบุผู้รับผิดชอบและติดตามการแก้ไขต่อใบงาน',vision:'นับรูกลมจากภาพบนเครื่องได้โดยไม่บันทึกยอด หรือเลือกเทียบภาพเพื่อบันทึกผลตามเดิม',qc:'บันทึกผลระดับใบงานใน SM LAB ถ้า NG ให้ส่งแก้และขอตรวจซ้ำก่อนกดผ่าน',rework:'ติดตามงานที่ไม่ผ่านหรือรอตัดสินจากผล QC ใน SM LAB',spot:'ค้นหาใบงานที่ต้องเชื่อมนอต ขั้นตอนนี้ยังไม่มีรหัสเฉพาะใน Workflag',assistant:'เรียงงานที่เลยกำหนด ไม่เคลื่อนไหว สแกนขัดกัน ติด QC หรือมีปัญหาเปิดอยู่',data:'ตรวจรายการผิดปกติและส่งออกเฉพาะข้อมูลที่เลือก',engineering:'บันทึกผลการตรวจเอกสาร ระบุเลขที่แบบและรุ่นแก้ไขในหมายเหตุ',orders:'ใบงานค้างอ้างอิงจากข้อมูลนำเข้าล่าสุด'};
 function paint(){
  if(!current())return;
  items=smMonitorItems(jobs());
@@ -2422,6 +2452,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
+  if(d.holeOrder!==undefined){openHoleTrial(d.holeOrder);return;}
   if(d.nav){navigate(d.nav);return;}
   if(d.smWorkDocs){smWorkOpenDocuments(d.smWorkDocs);return;}
   if(d.open){openJob(d.open);return;}
