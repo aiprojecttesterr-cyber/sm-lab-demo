@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>SM Vision · นับรูกลม | SM LAB</title>
+<style>
+:root{font:16px/1.55 system-ui,"Noto Sans Thai",Tahoma,sans-serif;color:#152e36;background:#f1f5f5;--green:#06665b;--line:#d7e2e2;--sub:#52686c}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}button,select,input[type=range]{cursor:pointer}
+button,a,.row,.brand,header,.hint{display:flex;align-items:center;gap:9px}
+button,a{justify-content:center;font-weight:650;text-decoration:none;color:var(--green);min-height:44px}
+button,input,select{border:1px solid #c3d4d3;background:white;border-radius:10px;padding:9px 13px;min-width:0}
+button:hover,a:hover{background:#e9f5f1}button:disabled{opacity:.45;cursor:default}
+.primary{background:var(--green);border-color:var(--green);color:white}.primary:hover{background:#004e46}
+.link{border:0;background:none;font-size:14px;padding:4px 6px}
+svg{width:21px;height:21px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+header,.split{justify-content:space-between}header{padding:14px 0;margin-bottom:19px;border-bottom:1px solid var(--line)}
+main{width:min(1120px,94%);margin:auto;padding-bottom:36px}
+.brand{font:bold 19px Arial;letter-spacing:1.1px}.brand svg{width:36px;height:36px;background:#103139;color:#7df6ba;padding:6px;border-radius:10px}
+.tag{background:#dce9e8;color:#345d5b;font:600 12px system-ui;padding:5px 9px;border-radius:6px;letter-spacing:0}
+h1{font-size:clamp(24px,3vw,31px);letter-spacing:-.4px}h2{font-size:18px}small,.hint,.sub{font-size:14px;color:var(--sub)}
+#job{overflow-wrap:anywhere;color:var(--green);font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,32%);gap:18px;margin-top:17px;align-items:start}
+section,aside{min-width:0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 4px 10px #183c4204}
+aside{display:grid;gap:15px;padding:22px}
+#stage{background:#152c34;border-radius:12px;overflow:hidden;display:grid;place-items:center;margin-top:12px;position:relative}
+canvas,video{display:block;max-width:100%;max-height:62vh;width:auto;height:auto}
+canvas{cursor:crosshair;touch-action:manipulation}video{width:100%;object-fit:contain}
+#stage.live{min-height:200px}#stage.live:before{content:"";position:absolute;inset:8%;border:1.5px dashed #f7fffcaa;border-radius:10px;pointer-events:none}
+#source{font-weight:650;font-size:14px}#source:before{content:"";display:inline-block;background:#109778;width:9px;height:9px;margin-right:7px;border-radius:50%}
+#controls>button:first-child,#snap{flex:1}#controls>button:nth-child(2){flex:.75}
+#controls,#liveActions{margin:0 0 6px}#tools{margin:1px 0 0}
+#notice{font-size:14px;border-radius:8px;padding:10px;background:#fff4db;color:#8c410e;margin-top:7px}
+details{border-top:1px solid var(--line);margin-top:6px;padding-top:11px}summary{cursor:pointer;font-size:14px;color:var(--green);font-weight:600}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:15px;align-items:center;margin:10px 0}
+.settings label{display:grid;gap:6px}input[type=range]{padding:0;margin:0;width:100%;accent-color:var(--green);min-height:36px}
+.readout{background:#ecf6f3;border-radius:13px;padding:14px 17px;color:var(--green)}
+#count{font:700 58px/1.1 Arial;letter-spacing:-2px;margin-right:6px;font-variant-numeric:tabular-nums}
+.readout small{display:block;color:#386863;margin-top:4px}
+#goal{width:104px;text-align:center;font:bold 21px Arial;padding:10px 5px}
+#delta{font-size:20px;color:#99460b}#delta.ok{color:var(--green)}
+.track{height:9px;border-radius:9px;background:#e6eeec;margin:10px 0 6px;overflow:hidden}
+#fill{height:100%;background:#0b937c;transition:width .18s}#confirm{width:100%;min-height:50px}
+#receipt{background:#e8f7ee;color:#125a3d;padding:12px;border-radius:9px;font-size:15px;overflow-wrap:anywhere}
+.hint{align-items:flex-start;font-size:13px}.hint svg{width:17px;height:17px;margin-top:2px}
+footer{text-align:center;margin-top:18px;font-size:13px;color:var(--sub)}
+@media(max-width:820px){.layout{grid-template-columns:1fr;gap:12px}main{max-width:640px}header{margin-bottom:12px;padding:6px 0}.layout{margin-top:12px}section,aside{padding:13px;border-radius:14px}aside{gap:11px}.readout{display:flex;align-items:center;justify-content:space-between;gap:8px}.readout small{max-width:53%;margin:0}#count{font-size:43px}canvas,video{max-height:52svh}#controls button{padding:10px 6px}.brand{font-size:16px;gap:6px}.tag{font-size:11px}#stage{margin-top:4px}details{padding-top:6px;margin:0}.sub,.link,small,#source{font-size:13px}#tools{gap:2px}#tools .link{white-space:nowrap}}
+@media(max-width:430px){#controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}#controls button{font-size:15px}#controls .link{display:none}#back{font-size:13px}.settings{grid-template-columns:1fr}button{gap:6px}.brand svg{width:30px;height:30px}.tag{padding:4px 5px}}
+</style></head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5"/><circle cx="12" cy="12" r="4"/></svg>SM VISION <span class="tag">HOLE · 0.1</span></div>
+<a href="../#vision" id="back">กลับ SM LAB <span aria-hidden="true">↗</span></a>
+</header>
+<h1>นับรูกลมจากภาพ</h1>
+<p id="job" hidden></p>
+<p class="sub">วางกระดาษสีเข้มหลังแผ่นงานสีอ่อน ถ่ายตรงจากด้านบนให้เห็นขอบรูครบทุกวง</p>
+<div class="layout">
+<section>
+<div class="row" id="controls">
+<button id="camera" class="primary"><svg viewBox="0 0 24 24"><path d="M2 8q0-2 2-2h3l2-3h6l2 3h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2Z"/><circle cx="12" cy="13" r="4"/></svg>เปิดกล้อง</button>
+<button id="upload"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 19 6-6 3 3 4-5 4 5"/></svg>เลือกรูป</button>
+</div>
+<input type="file" accept="image/*" id="file" hidden>
+<input type="file" accept="image/*" capture="environment" id="native" hidden>
+<div class="row" id="liveActions" hidden><button class="primary" id="snap" disabled>ถ่ายและนับ</button><button id="cancel">ปิดกล้อง</button></div>
+<div id="notice" role="status" hidden></div>
+<button class="link" id="fallback" hidden>ถ่ายรูปด้วยกล้องของเครื่อง</button>
+<div class="row split"><span id="source"></span><button class="link" id="sample">ตัวอย่าง 8 รู</button></div>
+<div id="stage"><video id="live" muted playsinline autoplay hidden></video><canvas id="photo" aria-label="ภาพชิ้นงานพร้อมวงกลมที่ตรวจพบ"></canvas></div>
+<div id="review">
+<div class="row split" id="tools"><small>แตะวงเพื่อลบ · แตะกลางรูที่ตกหล่นเพื่อเพิ่ม</small><button class="link" id="undo" disabled>↶ ย้อนกลับ</button></div>
+<details>
+<summary>ปรับการตรวจจับ</summary>
+<div class="settings">
+<label>สีภายในรู<select id="polarity"><option value="auto">อัตโนมัติ</option><option value="bright">รูสว่าง</option><option value="dark">รูมืด</option></select></label>
+<label>ความไว<input id="sensitivity" aria-label="ความไว" type="range" min="1" max="99" value="50"></label>
+</div>
+<div class="row split"><small>นับใหม่จะล้างวงที่แก้เอง</small><button id="rerun">นับใหม่</button><button id="clear">ล้างวง</button></div>
+</details>
+</div>
+</section>
+<aside id="result">
+<div class="row split"><h2>ผลนับรูกลม</h2><span id="mode" class="tag"></span></div>
+<div class="readout" aria-live="polite"><div><strong id="count">–</strong> รู</div><small id="detected"></small></div>
+<label class="row split" for="goal"><b>จำนวนรูตามแบบ</b><input type="number" id="goal" inputmode="numeric" min="1" max="99999999" step="1" placeholder="ระบุ" value="8"></label>
+<div><div class="row split"><b id="delta"></b><b id="percent"></b></div><div class="track"><div id="fill"></div></div><small id="note"></small></div>
+<button class="primary" id="confirm">ยืนยันจำนวนรู</button>
+<div id="receipt" role="status" hidden></div>
+<p class="hint"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>ภาพและผลอยู่ในหน้านี้เท่านั้น ปิดแล้วข้อมูลหาย ไม่มีการเปลี่ยนยอดผลิต</p>
+</aside>
+</div>
+<footer>SM LAB &nbsp; / &nbsp; จุดกลมและหัวนอตอาจถูกนับเป็นรูได้ ตรวจวงก่อนยืนยันทุกครั้ง</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const raw=document.createElement('canvas'), photo=$('photo'), video=$('live');
+const ctx=raw.getContext('2d',{willReadFrequently:true});
+let circles=[],historyStack=[],automatic=0,source='',demo=true,stream=null,requestId=0;
+const median=arr=>arr.sort((a,b)=>a-b)[arr.length>>1];
+
+// Vote for circle centres along edge normals. Verify radii from all directions
+// so straight edges, filled rectangles and partial arcs do not count as holes.
+function detect(data,w,h,polarity,sensitivity){
+  const n=w*h,gray=new Float32Array(n),blur=new Float32Array(n);
+  const gx=new Float32Array(n),gy=new Float32Array(n),mag=new Float32Array(n);
+  const minR=Math.max(5,Math.round(Math.min(w,h)*.006)),maxR=Math.floor(Math.min(w,h)*.43);
+  const cut=5+(100-sensitivity)*.31;
+  const signs=polarity==='dark'?[1]:polarity==='bright'?[-1]:[1,-1];
+  for(let i=0;i<n;i++)gray[i]=.299*data[i*4]+.587*data[i*4+1]+.114*data[i*4+2];
+  for(let i=1;i<n-1;i++)blur[i]=(gray[i-1]+2*gray[i]+gray[i+1])/4;
+  for(let i=w;i<n-w;i++)gray[i]=(blur[i-w]+2*blur[i]+blur[i+w])/4;
+  for(let y=2;y<h-2;y++)for(let i=y*w+2;i<(y+1)*w-2;i++){
+    const dx=(gray[i-w+1]+2*gray[i+1]+gray[i+w+1]-gray[i-w-1]-2*gray[i-1]-gray[i+w-1])/4;
+    const dy=(gray[i+w-1]+2*gray[i+w]+gray[i+w+1]-gray[i-w-1]-2*gray[i-w]-gray[i-w+1])/4;
+    gx[i]=dx;gy[i]=dy;mag[i]=Math.sqrt(dx*dx+dy*dy);
+  }
+  const stride=Math.ceil(w/2),votes=new Uint32Array(stride*Math.ceil(h/2));
+  const edges=[];
+  for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
+    const i=y*w+x,m=mag[i];
+    if(m<cut)continue;
+    const dx=gx[i]/m,dy=gy[i]/m,off=Math.round(dx)+w*Math.round(dy);
+    if(m>mag[i-off]&&m>=mag[i+off])edges.push(i);
+  }
+  const skip=Math.max(1,Math.ceil(edges.length/55000));
+  for(let k=0;k<edges.length;k+=skip){
+    const p=edges[k],x=p%w,y=(p/w)|0;
+    for(const sign of signs){
+      const dx=-sign*gx[p]/mag[p],dy=-sign*gy[p]/mag[p];
+      for(let r=minR;r<=maxR;r+=2){
+        const u=x+r*dx,v=y+r*dy;
+        if(u<r-3||v<r-3||u>=w-r+3||v>=h-r+3)break;
+        votes[(u>>1)+(v>>1)*stride]++;
+      }
+    }
+  }
+  const smooth=new Uint32Array(votes.length),peaks=[];
+  for(let i=stride+1;i<votes.length-stride-1;i++){
+    smooth[i]=4*votes[i]+2*(votes[i-1]+votes[i+1]+votes[i-stride]+votes[i+stride])
+      +votes[i-stride-1]+votes[i-stride+1]+votes[i+stride-1]+votes[i+stride+1];
+  }
+  const around=[-stride-1,-stride,-stride+1,-1,1,stride-1,stride,stride+1];
+  for(let i=stride+1;i<votes.length-stride-1;i++){
+    if(smooth[i]>=49 && around.every(o=>smooth[i]>=smooth[i+o]))peaks.push(i);
+  }
+  peaks.sort((a,b)=>smooth[b]-smooth[a]);
+  const rays=48,dirs=Array.from({length:rays},(_,j)=>[Math.cos(2*Math.PI*j/rays),Math.sin(2*Math.PI*j/rays)]);
+  const seen=new Uint8Array(votes.length),candidates=[];
+  let tested=0;
+  for(const i of peaks){
+    if(seen[i])continue;
+    if(++tested>1100)break;
+    const px=2*(i%stride)+.5,py=2*((i/stride)|0)+.5;
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)seen[i+dy*stride+dx]=1;
+    for(const sign of signs){
+      // Opposite arc midpoints correct displaced votes on slightly tilted holes.
+      let x=px,y=py;
+      const reach=Math.min(maxR,Math.floor(Math.min(x,y,w-1-x,h-1-y))-1);
+      const radii=[];
+      for(let j=0;j<16;j++){
+        const [ux,uy]=dirs[j*3];
+        let r=Math.max(2,minR-2);
+        for(;r<=reach;r++){
+          const q=Math.round(y+uy*r)*w+Math.round(x+ux*r);
+          if(sign*(gx[q]*ux+gy[q]*uy)>Math.max(cut*.77,mag[q]*.86))break;
+        }
+        radii[j]=r<=reach?r:0;
+      }
+      let pairs=0,sx=0,sy=0;
+      for(let j=0;j<8;j++){
+        const a=radii[j],b=radii[j+8];
+        if(!a||!b||Math.abs(a-b)>Math.max(5,.26*(a+b)))continue;
+        const [ux,uy]=dirs[j*3];sx+=(a-b)*ux;sy+=(a-b)*uy;pairs++;
+      }
+      if(pairs<3)continue;
+      if(pairs>=5){x+=sx/pairs;y+=sy/pairs}
+      const limit=Math.min(maxR,Math.floor(Math.min(x,y,w-1-x,h-1-y))-1);
+      if(limit<minR)continue;
+      const hist=new Uint16Array(limit+4), hits=[];
+      // Sample a quarter of the rays first to reject weak centre votes cheaply.
+      let seenRays=0;
+      for(let j=0;j<rays;j++){
+        const idx=(j%12)*4+Math.floor(j/12);
+        const [dx,dy]=dirs[idx];
+        const list=[];
+        let best=0,at=0;
+        for(let r=Math.max(2,minR-2);r<=limit+1;r++){
+          const p=Math.round(y+r*dy)*w+Math.round(x+r*dx);
+          const val=(gx[p]*dx+gy[p]*dy)*sign;
+          if(val>=cut*.77 && val>mag[p]*.87 && r<=limit){
+            if(val>best){at=r;best=val}
+          }else if(best){
+            for(let l=at-2;l<=at+2;l++)hist[l]+=3-Math.abs(l-at);
+            list.push(at);best=0;
+          }
+        }
+        hits[idx]=list;
+        if(list.length)seenRays++;
+        if(j===11 && seenRays<6)break;
+      }
+      if(seenRays<rays*.55)continue;
+      for(let r=minR;r<=limit;r++){
+        if(hist[r]<15 || hist[r]<hist[r-1] || hist[r]<=hist[r+1])continue;
+        const tol=Math.max(2,r*.125),sectors=[0,0,0,0];
+        let good=0,rad=0,contrast=0,aligned=0;
+        for(let j=0;j<rays;j++){
+          const [dx,dy]=dirs[j];
+          let best=Infinity;
+          for(const t of hits[j])if(Math.abs(t-r)<Math.abs(best-r))best=t;
+          if(Math.abs(best-r)>tol)continue;
+          const inner=Math.max(1,best*.67),outer=Math.min(limit,best+Math.max(3,best*.14));
+          const delta=sign*(gray[Math.round(y+outer*dy)*w+Math.round(x+outer*dx)]-gray[Math.round(y+inner*dy)*w+Math.round(x+inner*dx)]);
+          if(delta>cut*.85)contrast++;
+          const p=Math.round(y+best*dy)*w+Math.round(x+best*dx);
+          aligned+=sign*(gx[p]*dx+gy[p]*dy)/mag[p];
+          good++;sectors[Math.floor(j/12)]++;rad+=best;
+        }
+        if(good>=rays*(.83-.0026*sensitivity)&&Math.min(...sectors)>=5 &&
+           contrast>=rays*.50 && aligned/good>.969){
+          candidates.push({x,y,r:rad/good,score:good+contrast*.45+hist[r]*.14});
+        }
+      }
+    }
+  }
+  const circles=[];
+  for(const v of candidates.sort((a,b)=>b.score-a.score)){
+    if(!circles.some(t=>Math.hypot(t.x-v.x,t.y-v.y)<(v.r+t.r)*.83))circles.push(v);
+  }
+  return circles.sort((p,q)=>Math.floor(p.y/(h/14))-Math.floor(q.y/(h/14))||p.x-q.x);
+}
+
+// Draw the demo into the same raw canvas used for every camera frame.
+function sampleImage(){
+  raw.width=1120;raw.height=628;
+  const gradient=(x,y,u,v,colors)=>{
+    const g=ctx.createLinearGradient(x,y,u,v);
+    colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g;
+  };
+  ctx.fillStyle=gradient(0,0,1120,628,['#2d424b','#182d35']);ctx.fillRect(0,0,1120,628);
+  const plate=offset=>{
+    ctx.beginPath();
+    const pts=[[120,57],[996,57],[1055,116],[1055,497],[994,558],[124,558],[65,499],[65,112]];
+    for(const [x,y] of pts)ctx.lineTo(x,y+offset);
+    ctx.closePath();
+  };
+  ctx.save();ctx.shadowColor='#071621bb';ctx.shadowBlur=33;ctx.shadowOffsetY=15;
+  plate(12);ctx.fillStyle='#78868e';ctx.fill();ctx.restore();
+  plate(0);ctx.fillStyle=gradient(66,88,987,680,['#abb9c2','#e6ebeb','#bdc9cf','#e6eced','#afbec5']);ctx.fill();
+  ctx.strokeStyle='#f4fafb';ctx.lineWidth=3;ctx.stroke();
+  ctx.save();ctx.clip();
+  let seed=13;
+  const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+  for(let j=0;j<8500;j++){
+    ctx.fillStyle=rand()>.5?'#ffffff18':'#14222e0e';
+    ctx.fillRect(rand()*1400-300,rand()*628,rand()*390,.55);
+  }
+  ctx.restore();
+  for(const x of [205,440,680,915])for(const y of [188,427]){
+    const disc=(r,fill)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()};
+    disc(70,gradient(x-40,y-60,x+40,y+60,['#76858b','#fcffff']));
+    disc(65,gradient(x-35,y-61,x+33,y+65,['#394754','#74828b','#becbd0']));
+    disc(60,gradient(x,y-60,x,y+60,['#0f2029','#263b44']));
+  }
+}
+function draw(){
+  const w=photo.width,h=photo.height,g=photo.getContext('2d');
+  g.drawImage(raw,0,0);
+  const unit=Math.max(1,w/580,h/850);
+  circles.forEach(({x,y,r,manual},i)=>{
+    const color=manual?'#ffcb56':'#46ffc0';
+    g.beginPath();g.arc(x,y,r+unit,0,Math.PI*2);
+    g.lineWidth=4*unit;g.strokeStyle='#0a2a32cb';g.stroke();
+    g.lineWidth=2.1*unit;g.strokeStyle=color;g.stroke();
+    const size=Math.min(19*unit,Math.max(r*1.35,7*unit));
+    g.font='bold '+size+'px Arial';g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle=color;g.shadowColor='#001a1e';g.shadowBlur=3*unit;
+    g.strokeStyle='#071823';g.lineWidth=size*.19;g.strokeText(String(i+1),x,y);g.fillText(String(i+1),x,y);g.shadowBlur=0;
+  });
+  $('undo').disabled=!historyStack.length;
+  $('clear').disabled=!circles.length;
+  refresh();
+}
+function refresh(){
+  const n=circles.length,empty=$('goal').value===''&&!$('goal').validity.badInput,goal=$('goal').valueAsNumber,valid=!empty&&$('goal').checkValidity();
+  $('count').textContent=n;
+  $('mode').textContent=demo?'ภาพตัวอย่าง':'ภาพของคุณ';
+  $('detected').textContent='พบอัตโนมัติ '+automatic+' รู'+(historyStack.length?' · แก้ไขแล้ว':'');
+  $('delta').textContent=empty?'ยังไม่ระบุจำนวนตามแบบ':!valid?'กรอกจำนวนเต็มตั้งแต่ 1':n===goal?'ครบตามจำนวน':n<goal?'ขาด '+(goal-n)+' รู':'เกิน '+(n-goal)+' รู';
+  $('delta').className=valid&&goal===n?'ok':'';
+  $('percent').textContent=valid?Number((n*100/goal).toFixed(1))+'%':'';
+  $('fill').style.width=(valid?Math.min(100,n*100/goal):0)+'%';
+  $('note').textContent=demo?'ตัวอย่างนี้มี 8 รู ลองแตะวงแล้วกดย้อนกลับ':'ตั้งจำนวนตามแบบเพื่อเปรียบเทียบกับภาพนี้';
+  $('receipt').hidden=true;$('confirm').disabled=!valid&&!empty;
+}
+function notice(msg='',fallback=false){
+  $('notice').textContent=msg;$('notice').hidden=!msg;$('fallback').hidden=!fallback;
+}
+function analyze(){
+  const {width:w,height:h}=raw;
+  photo.width=w;photo.height=h;
+  circles=detect(ctx.getImageData(0,0,w,h).data,w,h,$('polarity').value,Number($('sensitivity').value));
+  automatic=circles.length;historyStack=[];
+  $('source').textContent=source;
+  notice(automatic?'':'ไม่พบรูชัดเจน ลองปรับความไวแล้วกดนับใหม่ หรือแตะกลางรูเพื่อเพิ่ม');
+  draw();
+}
+function edit(next){
+  historyStack.push(circles);if(historyStack.length>100)historyStack.shift();
+  circles=next;notice();draw();
+}
+photo.onclick=event=>{
+  const rect=photo.getBoundingClientRect(),scale=photo.width/rect.width;
+  const x=(event.clientX-rect.left)*scale,y=(event.clientY-rect.top)*scale;
+  let hit=null,nearest=Infinity;
+  for(const v of circles){
+    const d=Math.hypot(x-v.x,y-v.y);
+    if(d<=v.r+3*scale && d<nearest){nearest=d;hit=v}
+  }
+  if(hit)edit(circles.filter(v=>v!==hit));
+  else edit([...circles,{x,y,r:circles.length?median(circles.map(v=>v.r)):Math.min(photo.width,photo.height)*.045,manual:true}]);
+};
+$('undo').onclick=()=>{if(historyStack.length){circles=historyStack.pop();draw()}};
+$('clear').onclick=()=>edit([]);
+$('rerun').onclick=analyze;
+let goalEdited=false;
+$('goal').oninput=()=>{goalEdited=true;refresh()};
+$('confirm').onclick=()=>{
+  if(!$('goal').reportValidity())return;
+  $('receipt').textContent='ยืนยันแล้ว · '+source+' · '+circles.length+' รู'+($('goal').value?' จากที่กำหนด '+$('goal').valueAsNumber+' รู · '+$('delta').textContent:'');
+  $('receipt').hidden=false;$('confirm').disabled=true;
+};
+function stop(){
+  requestId++;
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  video.srcObject=null;stream=null;video.hidden=true;
+  $('stage').classList.remove('live');
+  for(const id of ['controls','review','result','sample','photo'])$(id).hidden=false;
+  $('liveActions').hidden=true;$('snap').disabled=true;$('source').textContent=source;
+  $('camera').disabled=false;
+}
+function capture(img,w,h,label){
+  if(!w||!h||Math.min(w,h)<40||Math.max(w,h)/Math.min(w,h)>10)throw Error('image size');
+  const scale=Math.min(1,1200/Math.max(w,h));
+  raw.width=Math.round(w*scale);raw.height=Math.round(h*scale);
+  ctx.fillStyle='white';ctx.fillRect(0,0,raw.width,raw.height);
+  ctx.drawImage(img,0,0,raw.width,raw.height);
+  if(demo&&!goalEdited)$('goal').value='';
+  stop();demo=false;source=label;analyze();
+}
+$('camera').onclick=async()=>{
+  stop();notice();
+  const id=requestId;
+  $('camera').disabled=true;
+  $('source').textContent='รออนุญาตใช้กล้อง…';
+  try{
+    const feed=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false});
+    if(id!==requestId){feed.getTracks().forEach(t=>t.stop());return}
+    stream=feed;video.srcObject=feed;
+    for(const k of ['controls','review','result','sample','photo'])$(k).hidden=true;
+    $('liveActions').hidden=false;video.hidden=false;$('stage').classList.add('live');
+    $('source').textContent='เล็งให้เห็นรูครบ แล้วกดถ่าย';
+    feed.getVideoTracks()[0].onended=()=>{if(id===requestId){stop();notice('กล้องหยุดทำงาน ลองเปิดใหม่หรือเลือกรูป',true)}};
+    await video.play();
+    if(id===requestId)$('snap').disabled=false;
+  }catch(error){
+    if(id!==requestId)return;
+    stop();notice(error.name==='NotAllowedError'?'ยังไม่ได้รับอนุญาตให้ใช้กล้อง กดอนุญาตในเบราว์เซอร์ หรือเลือกรูปแทน':'เปิดกล้องสดไม่ได้ ลองถ่ายด้วยกล้องของเครื่องหรือเลือกรูปแทน',true);
+  }
+};
+$('snap').onclick=()=>{try{capture(video,video.videoWidth,video.videoHeight,'ภาพจากกล้อง')}catch{stop();notice('ถ่ายภาพไม่สำเร็จ ลองเลือกรูปแทน',true)}};
+$('cancel').onclick=stop;
+$('upload').onclick=()=>$('file').click();
+$('fallback').onclick=()=>$('native').click();
+for(const key of ['file','native'])$(key).onchange=async event=>{
+  const file=event.target.files[0];event.target.value='';
+  if(!file)return;
+  stop();const id=requestId,url=URL.createObjectURL(file);
+  try{
+    const img=new Image();img.src=url;await img.decode();
+    if(id===requestId)capture(img,img.naturalWidth,img.naturalHeight,key==='file'?'ภาพจากเครื่อง':'ภาพจากกล้อง');
+  }catch{if(id===requestId)notice('อ่านรูปนี้ไม่ได้ ยังแสดงภาพเดิมอยู่ ลองใช้รูป JPG หรือ PNG')}
+  finally{URL.revokeObjectURL(url)}
+};
+function example(){
+  stop();demo=true;source='ภาพตัวอย่าง';
+  if(!goalEdited)$('goal').value=8;
+  $('polarity').value='auto';$('sensitivity').value=50;
+  sampleImage();analyze();
+}
+$('sample').onclick=example;
+window.addEventListener('pagehide',stop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden && (stream||$('camera').disabled))stop()});
+if(window.parent!==window){
+  $('back').hidden=true;
+  window.addEventListener('message',e=>{
+    if(e.source!==window.parent||e.origin!==location.origin||e.data?.type!=='sm-hole-job')return;
+    $('job').textContent=e.data.label;$('job').hidden=!e.data.label;
+    if(e.data.label){goalEdited=true;$('goal').value='';$('goal').placeholder='ระบุ';refresh()}
+  });
+}
+example();
+</script>
+</body>
+</html>
