@@ -457,6 +457,7 @@ body{background:var(--bg);color:var(--ink)}
 .sm-detail-tools select{width:auto;max-width:180px;min-height:34px}
 .sm-detail-tools label input{accent-color:var(--accent)}
 .sm-detail-table table{min-width:880px}
+.sm-pmix-table table{min-width:1080px}
 .sm-detail-table th,.sm-detail-table td{padding:7px 9px}
 .sm-detail-table .sm-job-heading{min-width:225px}
 .sm-detail-table th button{border:0;background:transparent;padding:2px 0;font:inherit;color:inherit;text-align:start;cursor:pointer}
@@ -1140,6 +1141,11 @@ function smWorkHeader(){
 function smWorkSmt(row){
   return smMonitorDay(row.invoice_date)?row.invoice_date:null;
 }
+function smWorkSmtCell(row){
+  const date=smWorkSmt(row);
+  return '<td class="sm-due sm-smt">'+(date?'<time datetime="'+esc(date)+'">'+esc(due(date))+'</time>'
+    :'<span aria-label="ยังไม่มีวันส่ง SMT">—</span>')+'</td>';
+}
 function smWorkProgress(item){
   const row=item.row,[code,label]=status(row),rank=SM_MONTH_RANK[code];
   const known=Number.isInteger(rank),stage=known?rank+1:null;
@@ -1183,12 +1189,12 @@ function smWorkOpenDocuments(order){
   $('detail').showModal();
 }
 function smWorkRow(item,docs=true,printing=false){
-  const row=item.row,smt=smWorkSmt(row);
+  const row=item.row;
   const open=' data-open="'+esc(row.order_no)+'"';
   const reference=[row.material,row.drawing].filter(Boolean).join(' · ');
   const title=printing?'<strong>'+esc(row.order_no)+'</strong>':'<button type="button"'+open+'>'+esc(row.order_no)+'</button>';
   return '<tr><td class="sm-due">'+(item.overdue?'<span class="trial-badge warn">'+esc(due(row.due))+'</span>':esc(due(row.due)))+'</td>'
-    +'<td class="sm-due sm-smt">'+(smt?'<time datetime="'+esc(smt)+'">'+esc(due(smt))+'</time>':'<span aria-label="ยังไม่มีวันส่ง SMT">—</span>')+'</td>'
+    +smWorkSmtCell(row)
     +'<td class="sm-qty">'+num(row.remaining)+' ชิ้น</td><td class="sm-job-cell"><div class="job-with-thumb">'+jobThumb(row)+'<div class="sm-job-info">'
     +title+'<span class="sm-job-name">'+esc(row.name||'—')+'</span><small>'+esc(reference||'—')+(row.po?' · PO '+esc(row.po):'')+'</small>'
     +smWorkProgress(item)+'</div></div></td>'
@@ -1221,7 +1227,6 @@ function productionResults(){
   $('smWorkPrintDocs').onchange=e=>{smWorkPrintDocs=e.target.checked;};
   $('smWorkPrint').onclick=()=>smWorkPrint(visible);
   $('results').querySelectorAll('[data-sm-work-filter]').forEach(b=>{b.onclick=()=>smWorkFilter(b.dataset.smWorkFilter);});
-  $('results').querySelectorAll('[data-sm-work-docs]').forEach(b=>{b.onclick=()=>smWorkOpenDocuments(b.dataset.smWorkDocs);});
 }
 function smWorkClear(){
   Object.assign(productionFilter,{dept:'ทั้งหมด',search:'',sort:'due',page:0});
@@ -1291,7 +1296,7 @@ const DEPTS=['ทั้งหมด','รอผลิต','PMIX','ตัด','�
 const PMIX_FILTERS={'all':'ทั้งหมด','waiting':'รอเตรียม','working':'กำลังเตรียม','history':'มีประวัติ PMIX','review':'ตรวจสอบสถานะ'};
 let session=null, refreshPromise, view='production', snapshot=null, fetching=false, toastTimer;
 let productionFilter={search:'',dept:'ทั้งหมด',sort:'due',page:0};
-let pmixFilter={search:'',group:'waiting',window:'all',page:0};
+let pmixFilter={search:'',group:'waiting',window:'all',page:0,smtSort:0};
 const printSelection=new Set();
 let scanValues=[], scanError='', scanReceipt='', scanEvent='', saving=false;
 let stream=null, frameTimer, cameraGeneration=0, cameraBusy=false;
@@ -1646,34 +1651,51 @@ function pmixResults(){
   const f=pmixFilter, now=today(), end=deadline(7);
   const rows=jobs().filter(r=>searchMatch(r,f.search)&&(f.group==='all'||pmixState(r)===f.group)
     &&(f.window==='all'||(f.window==='late'&&r.due&&r.due<now)||(f.window==='soon'&&r.due>=now&&r.due<=end)));
-  showTable(rows,f,'pmix');
+  if(f.smtSort)rows.sort((a,b)=>{
+    const first=smWorkSmt(a),second=smWorkSmt(b);
+    if(!first)return second?1:0;
+    if(!second)return -1;
+    return f.smtSort*first.localeCompare(second);
+  });
+  showPMIXTable(rows,f,now);
 }
 function btn(label,attr,cls='secondary tiny'){
   return '<button class="btn '+cls+'" type="button" '+attr+'>'+esc(label)+'</button>';
 }
-function showTable(rows,filter,kind){
-  const pmix=kind==='pmix', pageSize=60, max=Math.max(1,Math.ceil(rows.length/pageSize));
+function showPMIXTable(rows,filter,reference){
+  const pageSize=60, max=Math.max(1,Math.ceil(rows.length/pageSize));
   filter.page=Math.min(filter.page,max-1);
   const slice=rows.slice(filter.page*pageSize,(filter.page+1)*pageSize);
-  const heading=(pmix?'<th>เลือก</th>':'')+'<th>วันส่ง</th><th>ใบสั่งผลิต / ชื่องาน</th><th>PO</th><th>สถานะล่าสุด</th>'
-    +(pmix?'<th>PMIX จาก POonline</th>':'<th>แผนก</th>')+'<th>คงเหลือ</th><th></th>';
+  const smtSort=filter.smtSort,sortAria=smtSort?(smtSort===1?'ascending':'descending'):'none';
+  const heading='<th scope="col">เลือก</th><th scope="col">วันส่ง Sodick</th><th scope="col" aria-sort="'+sortAria+'">'
+    +'<button type="button" id="pmixSmtSort">วันส่ง SMT '+(smtSort===1?'↑':smtSort===-1?'↓':'↕')+'</button></th>'
+    +'<th scope="col" class="sm-job-heading">ใบสั่งผลิต / ชื่องาน</th><th scope="col">PO</th><th scope="col">เวลาเคลื่อนไหว</th>'
+    +'<th scope="col">วันที่ PMIX</th><th scope="col">คงเหลือ</th><th scope="col">หลักฐานเอกสาร</th><th scope="col">รายละเอียด</th>';
   const cells=slice.map(row=>{
-    const s=status(row), late=row.due&&row.due<today()&&row.remaining>0;
-    return '<tr>'+(pmix?'<td><input type="checkbox" data-pick="'+esc(row.order_no)+'" aria-label="เลือก '+esc(row.order_no)+'" '+(printSelection.has(row.order_no)?'checked':'')+'></td>':'')
-      +'<td class="nowrap">'+(late?'<span class="trial-badge warn">'+esc(due(row.due))+'</span>':esc(due(row.due)))+'</td>'
-      +'<td class="job-col"><div class="job-with-thumb">'+jobThumb(row)+'<div><strong>'+esc(row.order_no)+'</strong><br>'+esc(row.name||'—')
-      +'<br><small>'+esc([row.material,row.drawing].filter(Boolean).join(' · '))+'</small></div></div></td><td>'+esc(row.po||'—')+'</td>'
-      +'<td><span class="trial-badge '+(row.conflict?'warn':'')+'">'+esc(s[1])+'</span>'
-      +(row.trial_scan?'<span class="trial-tag">ทดลอง</span>':'')+'<br><small>'+esc(clock(row.last_scan))+'</small></td>'
-      +'<td>'+esc(pmix?due(row.pmix_date):s[2])+'</td><td>'+num(row.remaining)+'</td>'
+    const item=smMonitorItem(row,reference);
+    item.overdue=item.overdue&&row.remaining>0;
+    return '<tr><td><input type="checkbox" data-pick="'+esc(row.order_no)+'" aria-label="เลือก '+esc(row.order_no)+'" '+(printSelection.has(row.order_no)?'checked':'')+'></td>'
+      +'<td class="nowrap">'+(item.overdue?'<span class="trial-badge warn">'+esc(due(row.due))+'</span>':esc(due(row.due)))+'</td>'
+      +smWorkSmtCell(row)
+      +'<td class="sm-job-cell"><div class="job-with-thumb">'+jobThumb(row)+'<div class="sm-job-info"><strong>'+esc(row.order_no)+'</strong>'
+      +'<span class="sm-job-name">'+esc(row.name||'—')+'</span><small>'+esc([row.material,row.drawing].filter(Boolean).join(' · '))+'</small>'
+      +smWorkProgress(item)+'</div></div></td><td>'+esc(row.po||'—')+'</td>'
+      +'<td class="sm-last"><small>'+esc(row.last_scan?clock(row.last_scan):'ยังไม่พบสแกน')+'</small></td>'
+      +'<td class="nowrap">'+esc(due(row.pmix_date))+'</td><td class="sm-qty">'+num(row.remaining)+'</td>'
+      +'<td class="sm-doc-cell">'+smWorkDocuments(row,false)+'</td>'
       +'<td>'+btn('ดูงาน','data-open="'+esc(row.order_no)+'"')+'</td></tr>';
   }).join('');
   $('results').innerHTML='<div class="trial-card"><div class="table-tools"><b>'+num(rows.length)+' รายการ</b>'
-    +(pmix?'<div class="row"><span id="printCount"></span>'+btn('พิมพ์ใบ PMIX ที่เลือก','id="printPMIX"')+btn('ล้างที่เลือก','id="clearPicked"')+'</div>':'')+'</div>'
-    +(cells?'<div class="trial-table"><table><thead><tr>'+heading+'</tr></thead><tbody>'+cells+'</tbody></table></div>':'<p class="empty-state">ไม่พบงานตรงกับตัวกรอง</p>')
+    +'<div class="row"><span id="printCount"></span>'+btn('พิมพ์ใบ PMIX ที่เลือก','id="printPMIX"')+btn('ล้างที่เลือก','id="clearPicked"')+'</div></div>'
+    +'<div class="trial-table sm-detail-table sm-pmix-table" tabindex="0" aria-label="คิว PMIX เลื่อนซ้ายขวาได้"><table><thead><tr>'+heading+'</tr></thead><tbody>'
+    +(cells||'<tr><td colspan="10" class="empty-state">ไม่พบงานตรงกับตัวกรอง</td></tr>')+'</tbody></table></div>'
     +(max>1?'<div class="paging">'+btn('ก่อนหน้า','data-page="-1" '+(filter.page===0?'disabled':''))+'<b>หน้า '+(filter.page+1)+' / '+max+'</b>'+btn('ถัดไป','data-page="1" '+(filter.page>=max-1?'disabled':''))+'</div>':'')+'</div>';
   watchJobThumbs($('results'),true);
-  if(pmix)updatePrintSelection();
+  $('pmixSmtSort').onclick=()=>{
+    filter.smtSort=filter.smtSort===0?1:filter.smtSort===1?-1:0;filter.page=0;
+    pmixResults();$('pmixSmtSort').focus({preventScroll:true});
+  };
+  updatePrintSelection();
 }
 function updatePrintSelection(){
   if(!$('printCount'))return;
@@ -1683,7 +1705,7 @@ function updatePrintSelection(){
 function openJob(order){
   const row=jobFor(order);if(!row)return;
   $('detailTitle').textContent=row.order_no;
-  const fields=[['ชื่องาน',row.name],['รหัสชิ้นงาน',row.material],['Drawing',row.drawing],['PO',row.po],['วันส่ง',due(row.due)],['สถานะล่าสุด',status(row)[1]],['เวลาสแกน',clock(row.last_scan)],['วันที่ PMIX',due(row.pmix_date)]];
+  const fields=[['ชื่องาน',row.name],['รหัสชิ้นงาน',row.material],['Drawing',row.drawing],['PO',row.po],['วันส่ง Sodick',due(row.due)],['วันส่ง SMT',due(smWorkSmt(row))],['สถานะล่าสุด',status(row)[1]],['เวลาสแกน',clock(row.last_scan)],['วันที่ PMIX',due(row.pmix_date)]];
   $('detailBody').innerHTML=(imageNameFor(row)?jobThumb(row,true):'')+'<div class="job-fields">'+fields.map(([label,value])=>'<div><b>'+esc(label)+'</b> '+esc(value||'—')+'</div>').join('')+'</div><div class="scan-tools">'
     +btn('สแกนงานนี้','data-scan-order="'+esc(row.order_no)+'"','')+'</div>';
   if(!$('detail').open)$('detail').showModal();
@@ -1875,6 +1897,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if(d.nav){navigate(d.nav);return;}
+  if(d.smWorkDocs){smWorkOpenDocuments(d.smWorkDocs);return;}
   if(d.open){openJob(d.open);return;}
   if(d.scanOrder&&!saving){$('detail').close();navigate('scan');resetScan();acceptScan(d.scanOrder);return;}
   if(d.dept){productionFilter.dept=d.dept;productionFilter.page=0;renderProduction();return;}
