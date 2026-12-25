@@ -579,6 +579,28 @@ body{background:var(--bg);color:var(--ink)}
 @media(max-width:1100px){.fh .job{grid-template-columns:1fr 1fr auto;gap:9px}.fh .part{grid-column:1/-1}.fh .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.fh{gap:10px}.fh .split{grid-template-columns:1fr}.fh .tile,.fh .box,.fh .job,.fh .pad{padding:12px}.fh .job{grid-template-columns:1fr 1fr}.fh .job .btn{grid-column:1/-1;width:100%}.fh .tile strong{font-size:22px}.fh .filters label{flex-basis:116px}.fh .part .job-thumb{flex-basis:60px}.fh .bar{gap:7px}.fh .btn{min-height:44px}.fh .job>.line{grid-column:1/-1}.fh .job small{font-size:12px}}
 .fh [hidden]{display:none!important}.fh textarea{resize:vertical}.fh .job-thumb img{min-height:0}.fh input[type=checkbox]{padding:0}.fh .part>div{flex:1}.fh .name{overflow-wrap:normal}
+
+/* SM LAB • machine capacity */
+.smcp{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;line-height:1.5;color:#173249;font-size:14px;--sea:#096e65}
+.cp-box,.smcp .cp-tile{border:1px solid #dbe4ea;border-radius:13px;background:#fff;padding:17px;min-width:0;box-shadow:0 2px 5px #14233a05}
+.smcp h2,.smcp h3,.smcp p{margin:0}.smcp h2{font-size:20px}.smcp h3{font-size:17px}.smcp p,.smcp small{font-size:12px;color:#53697a}.smcp small{display:block}
+.smcp .cp-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#cpSetup{display:grid;grid-template-columns:minmax(170px,1.8fr) repeat(3,minmax(90px,1fr)) max-content;gap:10px;align-items:end;margin:15px 0 10px}.smcp label{font-size:13px;display:grid;gap:5px;font-weight:650;min-width:0}
+.smcp select,.smcp input{border:1px solid #bdcdd8;border-radius:8px;background:white;color:#19364b;min-width:0;padding:8px 9px;font:inherit;width:100%;min-height:41px;box-sizing:border-box}
+.smcp button,.smcp summary{cursor:pointer}.smcp .btn{min-height:41px}.smcp :focus-visible{outline:3px solid #167eb8;outline-offset:2px}
+#cpSummary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.smcp .cp-tile{display:grid;text-align:left;align-content:start;gap:2px;font:inherit;color:inherit;padding:14px 16px}.smcp .cp-tile strong{font-size:clamp(21px,2vw,29px);color:var(--sea);font-variant-numeric:tabular-nums}.smcp .cp-review{background:#fff9ed;border-color:#efd196}.smcp .cp-review strong,.smcp .cp-caution{color:#985609}.smcp .cp-caution{margin-top:10px}
+.smcp .cp-scroll{overflow:auto;max-height:65vh;border:1px solid #dfe8ed;border-radius:9px;margin-top:12px}
+.smcp table{border-collapse:separate;border-spacing:0;min-width:765px;width:100%;font-variant-numeric:tabular-nums;line-height:1.45}
+.smcp th,.smcp td{white-space:nowrap;text-align:right;border:none;border-bottom:1px solid #e6edf2;padding:8px 12px;background:#fff;color:#15324c;font-size:14px}
+.smcp th{position:sticky;top:0;background:#183b54;color:white;font-size:13px;z-index:2;padding:11px 12px}
+.smcp th:first-child,.smcp td:first-child{position:sticky;left:0;text-align:left;z-index:1;border-right:1px solid #e6edf2}.smcp th:first-child{z-index:3}
+.smcp tr:last-child td{border-bottom:0}.smcp .cp-empty{text-align:left;color:#61758a;background:#f8fafc}.smcp td input{max-width:66px;min-height:34px;padding:4px 6px;text-align:right}
+.smcp .cp-link{font:inherit;min-height:26px;background:none;border:0;padding:0;color:#0961a1;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.smcp .cp-meter{height:6px;min-width:88px;margin-top:5px;background:#e6eef2;border-radius:4px;overflow:hidden}.smcp .cp-meter i{display:block;height:100%;background:var(--sea);border-radius:4px}
+.smcp .cp-over td:nth-last-child(-n+2){color:#b32d36;background:#fff2f2}.smcp .cp-over i{background:#c23d47}.smcp .cp-ot i{background:#d39a19}.smcp .cp-notes p{margin-top:8px;font-size:13px}.smcp summary{font-weight:700}#cpDetail{scroll-margin-top:96px}#cpDetail:empty{display:none}
+@media(max-width:960px){#cpSetup{grid-template-columns:repeat(2,minmax(0,1fr))}#cpSetup label:first-child{grid-column:1/-1}#cpSummary{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){.smcp{gap:10px}.smcp .cp-box,.smcp .cp-tile{padding:11px}.smcp .cp-header .btn{width:100%}.smcp th,.smcp td{padding:7px 9px}.smcp table{min-width:675px}.smcp .cp-scroll{max-height:63vh}.smcp input,.smcp select{font-size:16px}#cpSummary{gap:8px}}
+
 </style></head>
 <body>
 <div id="login" class="login-wrap"><form id="loginForm" class="login-card">
@@ -1364,7 +1386,7 @@ function showToast(message,bad=false){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.style.display='none',4300);
 }
 function showLogin(message='',bad=false){
-  floor.reset();stopCamera();cancelPlanningDrag();planBoard=null;clearJobImages();$('workspace').hidden=true;$('login').hidden=false;
+  smCapacity.reset();floor.reset();stopCamera();cancelPlanningDrag();planBoard=null;clearJobImages();$('workspace').hidden=true;$('login').hidden=false;
   smWorkClear();$('content').replaceChildren();$('detailBody').replaceChildren();$('detailTitle').textContent='';$('printList').replaceChildren();
   const box=$('loginMessage');box.textContent=message;box.className=bad?'bad':'';
 }
@@ -1438,6 +1460,7 @@ function render(){
   else if(view==='pmix')renderPMIX();
   else if(view==='scan')renderScan();
   else if(view==='planning')renderPlanningBoard();
+  else if(view==='capacity')smCapacity.render();
   else floor.render();
 }
 function status(row){
@@ -1925,6 +1948,134 @@ async function startCamera(){
   }catch{if(generation===cameraGeneration){stopCamera();scanNotice('เปิดกล้องไม่ได้ ใช้เครื่องสแกนหรือกรอกรหัสแทนได้');}}
 }
 // SM LAB 1.0 – extensions for the previously unused modules
+// Capacity uses the authenticated SM-BOM snapshot, never prices or Excel totals.
+const smCapacity=(()=>{
+ const columns=["Laser1","Laser2","Laser3","Turret","Bending1","Bending2","Bending3","Bending4","Spot","Robot1","Robot2","Welding1","Welding2","Welding3","Grinding","QC"];
+ const groups=['ตัด','ตัด','ตัด','ตัด','พับ','พับ','พับ','พับ','ติดน็อต','เชื่อม','เชื่อม','เชื่อม','เชื่อม','เชื่อม','เจียร','ตรวจสอบ'];
+ const endRank=[2,2,2,2,3,3,3,3,4,4,4,4,4,4,5,6];
+ const key=v=>text(v).toUpperCase().replace(/\s/g,'');
+ const drawing=v=>key(v).replace(/^REF\./,'');
+ const fmt=n=>Number(n).toLocaleString('th-TH',{maximumFractionDigits:2});
+ const hours=m=>m>0&&m<0.6?'&lt;0.01':fmt(m/60);
+ const by=(map,k,r)=>{if(!k)return;if(!map.has(k))map.set(k,[]);map.get(k).push(r)};
+ function index(bom){
+  if(!bom||bom.version!==1||!Array.isArray(bom.rows)||!bom.rows.length||JSON.stringify(bom.machines)!==JSON.stringify(columns))throw Error('SM_BOM_FORMAT');
+  const mat=new Map(),draw=new Map(),known=columns.map(()=>false);
+  for(const r of bom.rows){
+   if(!Array.isArray(r)||r.length!==19||r.slice(3).some(x=>x!==null&&(!Number.isFinite(x)||x<0)))throw Error('SM_BOM_ROW');
+   by(mat,key(r[1]),r);by(draw,drawing(r[2]),r);
+   columns.forEach((_,i)=>{if(r[i+3]>0)known[i]=true});
+  }
+  return {mat,draw,known};
+ }
+ function match(row,idx){
+  const code=key(row.material),dw=drawing(row.drawing);
+  const candidates=idx.mat.get(code)||[],drawings=idx.draw.get(dw)||[];
+  let pool=candidates;
+  if(dw&&code){
+   pool=candidates.filter(r=>drawing(r[2])===dw);
+   if(!pool.length){
+    if(candidates.length&&candidates.every(r=>!drawing(r[2]))&&!drawings.length)pool=candidates;
+    else if(!candidates.length&&drawings.length&&drawings.every(r=>!key(r[1])))pool=drawings;
+    else return {refs:candidates.length?candidates:drawings,reason:candidates.length?'Drawing ไม่ตรง':drawings.length?'รหัสชิ้นงานไม่ตรง':'ไม่พบใน SM-BOM'};
+   }
+  }else if(!code)pool=drawings;
+  if(!pool.length)return {reason:'ไม่พบใน SM-BOM'};
+  if(pool.some(r=>r.slice(3).some((v,i)=>v!==pool[0][i+3])))return {refs:pool,reason:'หลายแถว เวลาต่างกัน'};
+  if(!pool[0].slice(3).some(v=>v>0))return {refs:pool,reason:'ยังไม่มีเวลาผลิต'};
+  return {record:pool[0]};
+ }
+ function compute(items,idx){
+  const machines=columns.map((name,i)=>({name,dept:groups[i],known:idx.known[i],mins:0,work:[]}));
+  const issues=[],done=[],included=[];
+  for(const item of items){
+   const r=item.row,n=Number(r.remaining),rank=SM_MONTH_RANK[item.process],linked=match(r,idx);
+   let reason=r.conflict?'สแกนขัดกัน':!Number.isFinite(rank)?'ไม่ทราบขั้นตอน':!Number.isFinite(n)||n<=0?'ตรวจจำนวน':linked.reason;
+   if(rank>=6&&!r.conflict){done.push(item);continue}
+   if(reason){issues.push({item,reason,refs:reason===linked.reason?linked.refs:null});continue}
+   const a=linked.record;
+   included.push(item);
+   machines.forEach((m,i)=>{
+    const unit=a[i+3];if(!unit||rank>=endRank[i])return;
+    const minutes=unit*n;m.mins+=minutes;m.work.push({item,unit,minutes,source:a[0]});
+   });
+  }
+  return {machines,issues,done,included,total:machines.reduce((sum,m)=>sum+m.mins,0)};
+ }
+ let request=0,period='*',days='',shift='8',ot='0',units=columns.map(()=>1);
+ function reset(){request++;period='*';days='';shift='8';ot='0';units=columns.map(()=>1)}
+ function limits(m,i){
+  if(!m.known||!days)return null;
+  const normal=Number(days)*Number(shift)*60*units[i],available=normal+Number(days)*Number(ot)*60*units[i];
+  return {normal,available,delta:available-m.mins,over:m.mins-available>1e-7};
+ }
+ const monthLabel=m=>m==='*'?'ทุกเดือนที่ค้าง':m==='NO_DATE'?'ไม่ระบุวันส่ง':new Date(m+'-01T12:00:00Z').toLocaleDateString('th-TH-u-ca-gregory',{month:'long',year:'numeric',timeZone:'UTC'});
+ const numInput=(k,l,v,min,max,step)=>'<label>'+l+'<input type="number" name="'+k+'" placeholder="ระบุวัน" min="'+min+'" max="'+max+'" step="'+step+'" value="'+esc(v)+'"></label>';
+ const jobLink=r=>'<button type="button" class="cp-link" data-open="'+esc(r.order_no)+'">'+esc(r.order_no)+'</button>';
+ function detail(title,list,issue){
+  const rows=list.map(x=>{
+   const r=x.item.row;
+   return '<tr><td>'+jobLink(r)+'</td><td>'+esc(r.material||'—')+'<small>'+esc(r.drawing||'—')+'</small></td><td>'+esc(due(r.due))+'</td><td>'+esc(x.item.process)+'</td><td>'+fmt(r.remaining)+'</td>'+(issue?'<td>'+esc(x.reason)+'</td><td>'+esc(x.refs?.map(a=>a[0]).join(', ')||'—')+'</td>':'<td>'+fmt(x.unit)+'</td><td>'+fmt(x.minutes)+'</td><td>'+x.source+'</td>')+'</tr>';
+  }).join('');
+  const counts=new Map();if(issue)for(const x of list)counts.set(x.reason,1+(counts.get(x.reason)||0));
+  const hint=issue?'<p>'+Array.from(counts,([k,n])=>esc(k)+' '+fmt(n)).join(' · ')+'</p>':'';
+  return '<div class="cp-box cp-details"><h3>'+esc(title)+' · '+fmt(list.length)+' ใบงาน</h3>'+hint+'<div class="cp-scroll"><table><thead><tr><th>ใบงาน</th><th>Item / Drawing</th><th>กำหนดส่ง</th><th>ล่าสุด</th><th>ชิ้นค้าง</th>'+(issue?'<th>เหตุผลที่ไม่นับ</th><th>แถว BOM ที่พบ</th>':'<th>นาที/ชิ้น</th><th>นาทีรวม</th><th>แถว BOM</th>')+'</tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+ }
+ async function render(){
+  const ticket=++request,host=$('content'),active=()=>ticket===request&&view==='capacity'&&!!session&&!!snapshot;
+  host.innerHTML='<div class="cp-box" role="status">กำลังจับคู่ใบงานกับ SM-BOM…</div>';
+  let bom,idx;
+  try{bom=await rpc('sm_lab_capacity');if(!active())return;idx=index(bom)}
+  catch(err){if(!active())return;host.innerHTML='<div class="cp-box" role="alert">โหลดเวลา SM-BOM ไม่สำเร็จ • '+esc(err.message==='TRIAL_ACCESS_REQUIRED'?'ตรวจสิทธิ์บัญชี':'ตรวจการเชื่อมต่อและข้อมูลต้นทาง')+' <button type="button" class="btn">ลองอีกครั้ง</button></div>';host.querySelector('button').onclick=render;return}
+  const all=smMonitorItems(jobs()),months=['*',...Array.from(new Set(all.map(x=>x.month))).sort()];
+  if(!months.includes(period))period='*';
+  host.innerHTML='<section class="smcp"><div class="cp-box"><div class="cp-header"><div><h2>ภาระงานรายเครื่อง</h2><p>SM-BOM · '+fmt(bom.rows.length)+' แถว · สำเนาข้อมูล ณ '+esc(clock(bom.updated))+' น. (เวลาไทย) • ไม่ซิงก์ Drive อัตโนมัติ</p></div><button class="btn secondary" type="button" id="cpRefresh">รีเฟรชจาก Supabase</button></div>'+
+   '<form id="cpSetup"><label>เดือนส่งตาม PO<select name="month">'+months.map(k=>'<option value="'+esc(k)+'" '+(k===period?'selected':'')+'>'+esc(monthLabel(k))+'</option>').join('')+'</select></label>'+
+   numInput('days','วันทำงาน',days,1,366,1)+numInput('shift','ชม.สุทธิ / วัน',shift,0,24,'any')+numInput('ot','OT / วัน',ot,0,24,'any')+'<button class="btn" type="submit">ประเมินกำลัง</button></form>'+
+   '<p id="cpMessage" role="status"></p></div><div id="cpSummary"></div><div id="cpBoard"></div><div id="cpDetail"></div>'+
+   '<details class="cp-box cp-notes"><summary>วิธีคิดและข้อจำกัด</summary><p>ใช้ชิ้นค้างของใบงานที่ยังไม่จบ × นาทีต่อชิ้นในแต่ละคอลัมน์ G–V โดยไม่ใช้ Total Time เลือกเดือนตามวันส่งของ PO เท่านั้น ไม่ใช่ตารางจัดคิวตามวันผลิต</p>'+
+   '<p>หลังจบตัด พับ เชื่อม เจียร และ QC จะตัดภาระของขั้นที่ผ่านแล้วออกตามลำดับ งานที่เริ่มแล้วยังคิดเต็มจำนวนค้าง รวม Spot ในกลุ่มที่จบเมื่อเชื่อมเสร็จเพราะไม่มีรหัสจบ Spot แยก</p>'+
+   '<p>จับคู่ Item และ Drawing โดยตัด REF. หน้าเลขแบบออก หากต้นทางขาดรหัสหนึ่งจะใช้อีกรหัสเมื่อไม่ขัดกัน แถวซ้ำที่เวลาแตกต่างกันจะพักไว้ให้ตรวจ ข้อมูลว่างไม่ถูกประเมินเพิ่ม หากลงเวลาบวกหลายเครื่องจะนับทุกช่อง</p>'+
+   '<p>กำลังต่อเครื่องหรือสถานี = วันทำงาน × (ชั่วโมงสุทธิ + OT) × จำนวนที่พร้อมทำงานพร้อมกัน ค่าตั้งต้น 1 ต่อแถวและ 8 ชม. เป็นค่าทดลอง ปรับตามคนและเครื่องจริงก่อนใช้ ผลนี้ยังไม่หักคนที่ใช้ร่วมกัน เวลาตั้งงาน หรือข้อจำกัดวัตถุดิบ</p></details></section>';
+  const form=$('cpSetup'),panel=$('cpDetail'),board=$('cpBoard'),sum=$('cpSummary'),message=$('cpMessage');
+  let result,selected='';
+  function show(){
+    if(selected==='review')panel.innerHTML=detail('รอตรวจสอบ',result.issues,true);
+    else if(selected!==''){const m=result.machines[Number(selected)];panel.innerHTML=detail(m.name,m.work,false)}
+    else panel.innerHTML='';
+  }
+  const tile=(label,v,note,action)=>'<'+(action?'button type="button" data-cp="review"':'div')+' class="cp-tile'+(action?' cp-review':'')+'"><span>'+label+'</span><strong>'+v+'</strong><small>'+note+'</small></'+(action?'button':'div')+'>';
+  function repaint(){
+    const cohort=all.filter(i=>period==='*'||i.month===period);result=compute(cohort,idx);
+    const overloaded=result.machines.filter((m,i)=>limits(m,i)?.over).length;
+    message.textContent=days?'สมมติฐาน '+days+' วัน • '+shift+' ชม. + OT '+ot+' ชม. ต่อวัน • ปรับจำนวนเครื่องหรือสถานีที่พร้อมได้ในตาราง':'แสดงชั่วโมงงานค้างแล้ว • กรอกวันทำงานเพื่อดูชั่วโมงที่เหลือหรือขาด ค่าตั้งต้น 8 ชม. และ 1 เครื่องต่อแถวปรับได้';
+    sum.innerHTML=tile('ชั่วโมงงานค้าง',hours(result.total),'รวมเวลาทุกเครื่อง')+tile('นำมาคิดภาระ',fmt(result.included.length)+' / '+fmt(cohort.length),'ใบงาน • ผ่าน QC แล้ว '+fmt(result.done.length))+tile('ยังไม่นำมาคิด',fmt(result.issues.length),'ใบงาน • ดูเหตุผล ↗',result.issues.length)+tile('เกินกำลัง',days?fmt(overloaded):'—',days?'เครื่อง / สถานี':'รอระบุวันทำงาน');
+    let top=Math.max(1,...result.machines.map(m=>m.mins));
+    board.innerHTML='<div class="cp-box"><div class="cp-header"><h3>เครื่องและสถานีงาน</h3><small>กดชื่อเครื่องเพื่อดูใบงาน'+(days?' • สีแดง = ชั่วโมงขาด':' • แถบเทียบกับเครื่องที่ใช้เวลามากสุด')+'</small></div><div class="cp-scroll"><table><thead><tr><th>เครื่อง</th><th>ใบงาน</th><th>งานค้าง (ชม.)</th><th>พร้อมใช้</th><th>กำลังรวม OT (ชม.)</th><th>เหลือ / ขาด (ชม.)</th><th>ใช้กำลัง</th></tr></thead><tbody>'+
+    result.machines.map((m,i)=>{
+      const lim=limits(m,i),ratio=lim?(lim.available?100*m.mins/lim.available:m.mins?101:0):100*m.mins/top;
+      const cls=lim?.over?'cp-over':lim&&m.mins>lim.normal?'cp-ot':'';
+      const title=(m.work.length?'<button type="button" class="cp-link" data-cp="'+i+'">'+m.name+' ↗</button>':'<b>'+m.name+'</b>')+'<small>'+m.dept+'</small>';
+      return '<tr class="'+cls+'"><td>'+title+'</td>'+(m.known?'<td>'+m.work.length+'</td><td><b>'+hours(m.mins)+'</b><div class="cp-meter"><i style="width:'+Math.min(100,ratio)+'%"></i></div></td><td><input aria-label="จำนวนที่พร้อม '+m.name+'" data-units="'+i+'" type="number" min="0" max="999" step="1" required value="'+units[i]+'"></td><td>'+(lim?hours(lim.available):'—')+'</td><td><b>'+(lim?(lim.over?'ขาด ':'เหลือ ')+hours(Math.abs(lim.delta)):'—')+'</b></td><td>'+(lim?(lim.available?fmt(ratio)+'%':m.mins?'ไม่มีเครื่อง':'—'):'—')+'</td>':'<td colspan="6" class="cp-empty">ยังไม่ระบุเวลาใน SM-BOM</td>')+'</tr>';
+    }).join('')+'</tbody></table></div>'+(result.issues.length?'<p class="cp-caution">ยอดนี้ยังขาด '+fmt(result.issues.length)+' ใบงาน ตรวจรายการก่อนยืนยันกำลังผลิต</p>':'')+'</div>';
+    show();
+  }
+  function setup(){
+    const f=form.elements;
+    if(!form.reportValidity())return;
+    if(!f.shift.value||!f.ot.value||+f.shift.value + +f.ot.value>24||+f.shift.value + +f.ot.value<=0){message.textContent='ตรวจเวลาอีกครั้ง ชั่วโมงปกติรวม OT ต้องมากกว่า 0 และไม่เกิน 24 ชม. ยังแสดงผลชุดก่อนหน้า';return}
+    period=f.month.value;days=f.days.value;shift=f.shift.value;ot=f.ot.value;selected='';repaint();
+  }
+  form.onsubmit=ev=>{ev.preventDefault();setup()};
+  form.onchange=setup;
+  board.onchange=ev=>{const input=ev.target;if(input.dataset.units==null)return;const i=Number(input.dataset.units);if(!input.reportValidity()){input.value=units[i];return}units[i]=Number(input.value);repaint()};
+  board.onclick=sum.onclick=ev=>{const b=ev.target.closest('[data-cp]');if(!b)return;selected=b.dataset.cp;show();panel.scrollIntoView({block:'start'})};
+  $('cpRefresh').onclick=async ev=>{const b=ev.currentTarget;b.disabled=true;try{await loadSnapshot()}finally{b.disabled=false}};
+  repaint();
+ }
+ return {render,reset};
+})();
+
 const floor=(()=>{
 const titles={dashboard:'ภาพรวมโรงงาน',orders:'ใบสั่งผลิต',capacity:'กำลังการผลิต',engineering:'ตรวจเอกสารการผลิต',stock:'รับ–เบิกชิ้นงาน',purchasing:'ติดตามการจัดซื้อ',cutting:'ตัด',bending:'พับ',spot:'เชื่อมนอต · Spot Nut',welding:'เชื่อม',grinding:'เจียร',qc:'ตรวจคุณภาพ',rework:'งานแก้และตรวจซ้ำ',packing:'แพ็กสินค้า',delivery:'เตรียมส่งมอบ',assistant:'งานที่ต้องติดตาม',tasks:'งานปรับปรุง',vision:'เทียบภาพชิ้นงาน',simulation:'จำลองแผนผลิต',master:'รหัสกระบวนการ',data:'ตรวจข้อมูลและส่งออก',integration:'สถานะการเชื่อมต่อ',settings:'บัญชีและการแสดงผล'};
 const areaIds=['cutting','bending','spot','welding','grinding','packing'];
@@ -2039,7 +2190,7 @@ function calc(){
 }
 function special(){
  if(view==='dashboard')return dashboard();
- if(['capacity','simulation'].includes(view))return calculator();
+ if(view==='simulation')return calculator();
  if(view==='settings')return box('บัญชีที่เข้าสู่ระบบ','<b>'+e(session.user?.email||'บัญชีทดลอง SM LAB')+'</b>'+sub('สิทธิ์ทดลองใช้ SM LAB · เปลี่ยนบัญชีด้วยปุ่มออกจากระบบ'))+box('การแสดงผลในเครื่องนี้','<form id="fhPrefs" class="filters"><label>จำนวนงานต่อหน้า<select name="limit">'+options([8,12,24,48].map(x=>[String(x),x+' ใบงาน']),String(limit))+'</select></label><label>เรียงเริ่มต้น<select name="sort">'+options([['due','กำหนดส่ง'],['qty','จำนวนค้าง'],['latest','สแกนล่าสุด']],sortBy)+'</select></label><button class="btn">บันทึก</button></form>');
  if(view==='integration')return cardGrid(tile('POonline',num(jobs().length),'ใบงานจาก Supabase','go','orders')+tile('Workflag และสแกนทดลอง',num(jobs().filter(x=>x.last_scan).length),'ใบงานที่มีเวลาสแกน','go','production')+tile('รูปที่จับคู่ได้',num(jobs().filter(imageNameFor).length),'ใบงานที่มีรูปอ้างอิง','go','vision')+tile('บันทึกหน้างาน',num(events.length),'รายการใน SM LAB','go','data'))+box('การนำเข้าล่าสุด',e(clock(snapshot.source?.completed_at))+sub('โหลดข้อมูลล่าสุดจะอ่านจาก Supabase เท่านั้น ไม่ได้สั่งดึงไฟล์ใหม่จากไดรฟ์ Y')+'<br>'+btnH('โหลดข้อมูลล่าสุด','refresh','',true));
  if(view==='master')return cardGrid(Object.entries(PROCESS).map(([id,[code,name,dept]])=>tile(code+' · '+name,num(items.filter(i=>i.process===code).length),'รหัส '+id+' · '+dept+' · ใบงานค้าง','orders','code:'+code)).join(''));
