@@ -918,6 +918,7 @@ body:has(dialog[open]){overflow:hidden}
 #pcRoot p{margin:4px 0;color:#51687b}#pcRoot summary{cursor:pointer;color:#465d78}
 @media(max-width:620px){#pcRoot{padding:9px;gap:7px;font-size:13px}.pc-tabs{width:100%}#pcRoot .pc-picker button{font-size:12px}.pc-end small{width:100%}.pc-tabs button{padding:6px!important}.pc-peak .pc-tag{font-size:10px}.pc-key{gap:4px}}
 
+.pw-bar,.pw-note{background:#e4f1ff;color:#15385b;padding:12px;border-radius:12px;font-size:14px}.pw-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}.pw-bar input{vertical-align:middle}.pw-bar input[type=date]{padding:7px;max-width:155px;background:white;border:1px solid #abc4dc;border-radius:7px;font:inherit}.pw-active{background:#fff2ce;color:#784108}.pw-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pw-pair b{font-size:17px}.pw-pair button:first-child{background:#e1f5ef!important;color:#116557!important}#pcRoot details{min-width:0}#pcRoot details .pc-scroll{max-width:100%}
 </style></head>
 <body>
 <div id="login" class="login-wrap">
@@ -958,7 +959,7 @@ body:has(dialog[open]){overflow:hidden}
   <div class="tagline"><h2>ศูนย์ควบคุมงานผลิต</h2><p>วางแผนงาน &nbsp; / &nbsp; ติดตามใบงาน &nbsp; / &nbsp; ตรวจคุณภาพ</p></div>
  </div>
  <form id="loginForm" class="login-card">
-  <div><span class="trialLabel">ระบบทดลอง</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
+  <div><span class="trialLabel">ระบบทดลอง · P12</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
   <label>อีเมล<input id="email" type="email" autocomplete="username" required placeholder="name@example.com"></label>
   <div><label for="password">รหัสผ่าน</label><div class="passwordLine"><input id="password" type="password" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน"><button type="button" id="passwordToggle" aria-pressed="false">แสดง</button></div></div>
   <button class="btn" type="submit">เข้าสู่ระบบ <span aria-hidden="true">→</span></button><div id="loginMessage" role="status"></div>
@@ -1249,6 +1250,23 @@ function planLiveJobs(rows,previous=[]){
 function planRead(key){
   try{return localStorage.getItem(key);}catch{return null;}
 }
+let pendingSample=new URLSearchParams(location.search||'').get('sample');
+function trialWeek(b,date,include=false){
+ if(b.original||!planValidDate(date))return b;
+ const week=planMonday(date),days=planWeek(week);
+ const count=b.jobs.filter(j=>days.includes(j.due)).length;
+ if(!count){b.note='ไม่มีใบงานค้างที่กำหนดส่งในสัปดาห์นี้';return b}
+ const placed=b.jobs.map(j=>({...j,day:days.includes(j.due)?j.due:include?j.day:null}));
+ return {...b,original:b,jobs:placed,week,day:week,trialWeek:week,include,pcTab:'week',pcDrill:null,pcData:null,
+  qcOff:new Set(b.qcOff||[]),pcCut:'prev',pcOT:false,undo:[],dirty:false,selected:null,search:'',
+  note:'จำลองจากวันส่งลูกค้า '+count+' ใบ • ลองย้ายวันได้โดยไม่ทับแผนเดิม'};
+}
+function pcTry(b){
+ if(b.original)return '<div class="pw-bar pw-active"><div><b>กำลังจำลอง · '+planLabel(b.trialWeek)+' – '+planLabel(planAddDays(b.trialWeek,5))+'</b><br>ไม่บันทึกทับ • '+(b.include?'รวมการ์ดอื่นจากแผนเดิม':'เฉพาะงานที่จัดในแบบจำลอง')+'</div>'+planBtn('ดูสัปดาห์ส่ง','homeSample')+planBtn('กลับแผนเดิม','exitSample','pl-primary')+'</div>';
+ const week=b.sampleDate|| (b.jobs.some(j=>j.due>='2027-01-11'&&j.due<='2027-01-16')?'2027-01-11':b.week);
+ return '<div class="pw-bar"><label>สัปดาห์ส่งลูกค้า <input type="date" id="pwDate" value="'+week+'"></label><label><input id="pwPlus" type="checkbox" '+(b.include?'checked':'')+'> รวมงานอื่นที่วางไว้</label>'+planBtn('ลองจัด PO จริง 1 สัปดาห์','trySample','pl-primary')+'</div>';
+}
+
 function planEnsure(){
   const key='sm-lab-planning-live-v2:'+String(session?.user?.id||'browser');
   if(planBoard?.key===key){
@@ -1312,6 +1330,7 @@ function planUndo(){
   renderPlanningBoard();
 }
 function planSave(){
+  if(planBoard.original)return;
   const b=planBoard;
   try{
     if(planRead(b.key)!==b.raw){
@@ -1395,19 +1414,22 @@ function planRenderQueue(b){
   if(typeof $('planQueueItems').querySelectorAll==='function')watchJobThumbs($('planQueueItems'));
 }
 function renderPlanningBoard(){
-  const b=planEnsure(),days=planWeek(b.week),queue=planQueue(b);
+  let b=planEnsure();
+  if(pendingSample){const d=pendingSample;pendingSample=null;b=planBoard=trialWeek(b,d)}
+  const days=planWeek(b.week),queue=planQueue(b);
   const oldQueue=$('planQueueItems')?.scrollTop||0,oldScroll=$('planningApp')?.querySelector('.pl-calendar-scroll')?.scrollLeft||0;
   const scheduled=b.jobs.filter(job=>days.includes(job.day));
   const selected=b.jobs.find(job=>job.id===b.selected);
   $('content').innerHTML='<div class="planning-app" id="planningApp">'
-    +'<section class="pl-top"><div class="pl-context"><span class="pl-demo">PO จริงจาก Supabase</span><span>แผนบันทึกเฉพาะเบราว์เซอร์นี้</span></div><div class="pl-top-actions">'
+    +pcTry(b)
+    +'<section class="pl-top"><div class="pl-context"><span class="pl-demo">PO จริงจาก Supabase</span><span>'+(b.original?'ทดลองเท่านั้น':'แผนบันทึกเฉพาะเบราว์เซอร์นี้')+'</span></div><div class="pl-top-actions">'
     +'<button class="pl-btn" type="button" data-pl-action="undo" '+(b.undo.length?'':'disabled')+'>ย้อนการจัดแผน</button>'
-    +planBtn('พิมพ์','print')+planBtn('บันทึกแผน','save','pl-primary')+'</div></section>'
+    +planBtn('พิมพ์','print')+(b.original?'':planBtn('บันทึกแผน','save','pl-primary'))+'</div></section>'
     +'<details class="help"><summary>สถานะรูปงาน</summary><div class="pl-image-audit" role="status">รูปใน Storage '+imageNames.size+' ไฟล์ · จับคู่ PO ได้ '+b.jobs.filter(j=>!!(imageNameFor({drawing:j.drawing,material:j.material})||imageNameFor({drawing:j.material,material:j.drawing}))).length+'/'+b.jobs.length+' งาน</div></details>'
     +'<div class="pl-weekbar"><div class="pl-week-actions">'+planBtn('ก่อนหน้า','prev')+'<b>'+planLabel(days[0])+' – '+planLabel(days[5])+' '+planYear.format(planAt(days[5]))+'</b>'
     +planBtn('ถัดไป','next')+planBtn('วันนี้','today')+'</div><div class="pl-stats"><span>รอจัดแผน <b>'+queue.length+'</b></span><span>ส่งสัปดาห์นี้ <b>'+scheduled.length+'</b></span><span>จำนวนชิ้น <b>'+num(scheduled.reduce((sum,job)=>sum+job.qty,0))+'</b></span></div></div>'
     +'<div class="pl-status" role="status"><span>'+esc(selected?'เลือก '+selected.name+' แล้ว · แตะวันส่งลูกค้า':b.note||'ลากการ์ดไปวันส่งลูกค้า หรือกด “จัดวันส่ง” • แตะวันเริ่มบนการ์ดเพื่อดูขั้นตอน')+'</span>'
-    +(selected?planBtn('ยกเลิก','cancel'):'')+(b.dirty?'<b>มีการแก้ไขที่ยังไม่บันทึก</b>':'')+'</div>'
+    +(selected?planBtn('ยกเลิก','cancel'):'')+(!b.original&&b.dirty?'<b>มีการแก้ไขที่ยังไม่บันทึก</b>':'')+'</div>'
     +'<section id="pcRoot" aria-label="แผนกำลังผลิต"></section>'
     +'<div class="pl-daystrip">'+days.map((day,index)=>'<button type="button" data-pl-day="'+day+'" data-pl-drop="'+day+'" aria-pressed="'+(day===b.day)+'"><small>'+PLAN_DAYS[index]+'</small><b>'+planLabel(day)+'</b></button>').join('')+'</div>'
     +'<div class="pl-workboard"><aside class="pl-backlog" data-pl-drop="queue"><header><h2>งานรอจัดแผน</h2><span>'+queue.length+'</span></header><div class="pl-queue-tools">'
@@ -1446,6 +1468,15 @@ function planClick(event){
     return;
   }
   switch(d.plAction){
+    case 'trySample':{
+      const date=$('pwDate').value;
+      if(!planValidDate(date)||!/^20[0-9]{2}-/.test(date)){showToast('กรุณาเลือกวันที่ในสัปดาห์ส่ง');return}
+      const next=trialWeek(b,date,$('pwPlus').checked);
+      if(next===b){showToast(b.note);return}
+      planBoard=next;renderPlanningBoard();return;
+    }
+    case 'exitSample':if(b.original){planBoard=b.original;renderPlanningBoard()}return;
+    case 'homeSample':if(b.original){b.day=b.week=b.trialWeek;b.pcTab='week';b.pcDrill=null;renderPlanningBoard()}return;
     case 'prev':case 'next':case 'today':
       b.week=d.plAction==='today'?planMonday(today()):planAddDays(b.week,d.plAction==='next'?7:-7);
       b.pcDrill=null;b.day=planLocalDate(b.week);renderPlanningBoard();break;
@@ -1504,11 +1535,11 @@ function planPrint(){
     const list=b.jobs.filter(job=>job.day===day);
     return '<section><h2>'+PLAN_DAYS[i]+' '+planLabel(day)+'</h2>'+(list.length?list.map(job=>'<article><strong>'+esc(job.name)+'</strong><p>'+esc(job.id)+' · '+num(job.qty)+' ชิ้น · ส่ง '+planLabel(job.due)+'</p>'+(job.note?'<small>'+esc(job.note)+'</small>':'')+'</article>').join(''):'<p>—</p>')+'</section>';
   }).join('');
-  $('planPrint').innerHTML='<header><h1>กระดานวางแผนงาน</h1><p>'+planLabel(days[0])+' – '+planLabel(days[5])+' '+planYear.format(planAt(days[5]))+' · PO จริงจาก Supabase</p></header><div>'+rows+'</div>';
+  $('planPrint').innerHTML='<header><h1>กระดานวางแผนงาน'+(b.original?' · จำลอง':'')+'</h1><p>'+planLabel(days[0])+' – '+planLabel(days[5])+' '+planYear.format(planAt(days[5]))+' · PO จริงจาก Supabase</p></header><div>'+rows+'</div>';
   document.body.classList.add('plan-printing');window.print();
 }
 window.addEventListener('afterprint',()=>{document.body.classList.remove('plan-printing');$('planPrint')?.replaceChildren();});
-window.addEventListener('beforeunload',event=>{if(session&&planBoard?.dirty){event.preventDefault();event.returnValue='';}});
+window.addEventListener('beforeunload',event=>{if(session&&(planBoard?.original||planBoard)?.dirty){event.preventDefault();event.returnValue='';}});
 
 const SM_WORK_METRICS=[
   ['open','งานค้างทั้งหมด',''],['movedToday','สแกนวันนี้','is-good'],
@@ -2860,6 +2891,7 @@ const smCapacity=(()=>{
   const off=b.qcOff||new Set(),last=planAddDays(dates[0],6);
   const rows=new Map(), pending=[], sunday=[];
   for(const job of b.jobs){
+   if(b.original&&!job.day)continue;
    const due=job.day||job.due;
    if(!due){pending.push(job);continue}
    if(due<dates[0])continue;
@@ -2872,13 +2904,22 @@ const smCapacity=(()=>{
    rows.get(key).push({job,qc,due});
   }
   const card=j=>'<b>'+esc(j.name)+'</b> · '+fmt(j.qty)+' ชิ้น<small>'+esc(j.id)+'</small>';
-  return '<section><h3>แผนผลิตรายสัปดาห์ · เป้าส่งเข้า QC</h3><small>แต่ละช่องคือวันเข้า QC ตามแผนกและขั้นตอนล่าสุด • นับถอยหลัง 2 วันทำงานจากวันส่งบนกระดาน หากยังไม่วาง ใช้วันลูกค้าต้องการ</small>'+
+  return '<section><h3>แผนผลิตรายสัปดาห์ · เป้าส่งเข้า QC</h3><small>แต่ละช่องคือวันเข้า QC ตามแผนกและขั้นตอนล่าสุด • นับถอยหลัง 2 วันทำงานจากวันส่งบนกระดาน '+(b.original?'เฉพาะใบงานที่วางในแบบจำลอง':'หากยังไม่วาง ใช้วันลูกค้าต้องการ')+'</small>'+
    '<details><summary>ข้ามวันอาทิตย์ · วันหยุดพิเศษ '+off.size+' วัน</summary><label>เพิ่มวันหยุดสำหรับเป้า QC <input type="date" data-off-date></label> '+[...off].sort().map(d=>'<button type="button" data-remove-off="'+d+'">'+d+' ×</button>').join('')+'<small>ระบุวันหยุดโรงงานเพิ่มเติมได้ในหน้านี้ มีผลเฉพาะเป้า QC ระหว่างเปิดแผน ตารางกำลังผลิตด้านล่างใช้เงื่อนไขเดิม</small></details>'+
    '<div class="pc-scroll"><table class="pc-week"><thead><tr><th>แผนก / ขั้นตอน</th>'+dates.map((d,i)=>'<th>'+PLAN_DAYS[i]+'<small>'+planLabel(d)+(off.has(d)?' · หยุด':'')+'</small></th>').join('')+'</tr></thead><tbody>'+
    [...rows].sort(([a],[b])=>a.localeCompare(b,'th')).map(([key,list])=>'<tr><th>'+esc(key)+'</th>'+dates.map(d=>'<td style="min-width:140px;vertical-align:top">'+(list.filter(x=>x.qc===d).map(x=>'<div style="background:#e6f5f2;color:#145c51;border-radius:8px;padding:7px;margin:4px;white-space:normal;overflow-wrap:anywhere">'+card(x.job)+'<small>เข้า QC '+planLabel(x.qc)+'<br>ส่ง '+planLabel(x.due)+'</small></div>').join('')||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
    (!rows.size?'<p>ยังไม่มีเป้าเข้า QC ในสัปดาห์นี้</p>':'')+
    (sunday.length?'<p>ส่งวันอาทิตย์ '+planLabel(last)+'</p>'+sunday.map(x=>card(x.job)+' เข้า QC '+planLabel(x.qc)).join('<br>'):'')+
    '<details><summary>รอข้อมูลวันส่ง · '+pending.length+' ใบ</summary>'+pending.map(j=>'<p>'+card(j)+'</p>').join('')+'</details></section>';
+ }
+ function pcCross(b,data){
+  const earlier=data.shipping.filter(p=>p.first?.date<b.week);
+  const before=earlier.reduce((a,p)=>a+p.parts.filter(x=>x.date<b.week).reduce((t,x)=>t+x.minutes,0),0);
+  const count=data.shipping.filter(p=>p.first).length;
+  const prev=planAddDays(b.week,-7);
+  const old=buildWeek({...b,week:prev,day:prev},planIndex).week;
+  return '<div class="pw-note"><b>ส่งสัปดาห์นี้ '+data.shipping.length+' ใบ • คิดเวลาได้ '+count+' ใบ</b><br>'+earlier.length+' ใบต้องเริ่มก่อนสัปดาห์ส่ง รวม '+hours(before)+' ชม.งานก่อนสัปดาห์นี้'+(data.week.issues.length?'<br><strong class="pc-neg">ยอดยังไม่ครบ • ตรวจ BOM หรือสถานะ '+data.week.issues.length+' ใบ</strong>':'')+'</div>'+
+   '<div class="pw-pair">'+[old,data.week].map((w,n)=>'<button type="button" data-pc-period="'+(n?b.week:prev)+'">'+(n?'สัปดาห์ที่เปิด':'สัปดาห์ก่อน')+' · '+planLabel(n?b.week:prev)+'<br><b>'+hours(w.total)+' ชม.งาน</b><small>'+w.items.length+' ใบที่มีภาระผลิต</small></button>').join('')+'</div>';
  }
  function drawPlan(b){
   const el=$('pcRoot');if(!el)return;
@@ -2901,6 +2942,7 @@ const smCapacity=(()=>{
    else if(tab){
     body+='<div class="pc-settings"><label>ผลิตเสร็จภายใน <select id="pcCut">'+[['prev','วันทำงานก่อนส่ง'],['noon','วันส่ง 12:00'],['17','วันส่ง 17:00']].map(([v,n])=>'<option value="'+v+'" '+((b.pcCut||'prev')===v?'selected':'')+'>'+n+'</option>').join('')+'</select></label><label><input type="checkbox" id="pcOT" '+(b.pcOT?'checked':'')+'> จำลองกะถึง 20:00</label></div>';
     if(!weekly)body+=picker;
+    if(weekly)body+=pcCross(b,data);
     if(data.earliest)body+='<button class="pc-start" type="button" data-pc-jump="'+data.earliest.first.date+'">งานส่งสัปดาห์นี้ · ต้องเริ่มภายใน '+pcWhen(data.earliest.first)+' ↗</button>';
     if(!weekly)body+='<small>ภาระในวันผลิตที่เลือก รวมงานที่ส่งสัปดาห์อื่นด้วย</small>';
     if(overload)body+='<small>มีงานในช่วง OT '+overload+' วัน</small>';
@@ -2918,11 +2960,11 @@ const smCapacity=(()=>{
     }
     body+='<div class="pc-end"><small>ต้นทาง '+esc(clock(snapshot.source?.completed_at))+' · อ่านล่าสุด '+esc(clock(snapshotReadAt))+'</small><button type="button" data-pc-refresh>อัปเดต</button><button type="button" data-nav="capacity">ตั้งค่ากำลัง ↗</button></div>';
    }
-   el.innerHTML=controls+(weekly?weeklyTargets(b,dates):'')+body;
+   el.innerHTML=controls+body+(weekly?'<details><summary>เป้าส่งเข้า QC · ก่อนส่ง 2 วันทำงาน (แยกจากกำลังผลิต)</summary>'+weeklyTargets(b,dates)+'</details>':'');
    if(weekly){
     const field=el.querySelector('[data-off-date]');
     const refreshOff=()=>{drawPlan(b);el.querySelector('[data-off-date]').closest('details').open=true};
-    field.onchange=()=>{if(planValidDate(field.value)){(b.qcOff ||= new Set()).add(field.value);refreshOff()}};
+    if(field)field.onchange=()=>{if(planValidDate(field.value)){(b.qcOff ||= new Set()).add(field.value);refreshOff()}};
     el.querySelectorAll('[data-remove-off]').forEach(btn=>btn.onclick=()=>{b.qcOff.delete(btn.dataset.removeOff);refreshOff()});
    }
   }
@@ -2944,6 +2986,7 @@ const smCapacity=(()=>{
    const d=button.dataset;
    if(d.nav){if(d.nav==='capacity')capacityPanel='cpBoard';return}
    if(d.pcRefresh!==undefined){if(!fetching){planStamp=0;planFault=false;loadSnapshot()}return}
+   if(d.pcPeriod){b.week=b.day=d.pcPeriod;setTab('week');renderPlanningBoard();return}
    if(d.pcJump){b.week=planMonday(d.pcJump);b.day=d.pcJump;setTab('day');renderPlanningBoard();return}
    if(d.pcJob){planEditor(d.pcJob);return}
    if(d.pcTab!==undefined)setTab(d.pcTab);
@@ -3247,7 +3290,7 @@ $('loginForm').onsubmit=async e=>{
 $('refresh').onclick=()=>loadSnapshot(true);
 $('logout').onclick=()=>{
   if(saving||fetching)return;
-  if(planBoard?.dirty&&!confirm('มีแผนที่ยังไม่ได้บันทึก ต้องการออกจากระบบและทิ้งการแก้ไขหรือไม่'))return;
+  if((planBoard?.original||planBoard)?.dirty&&!confirm('มีแผนที่ยังไม่ได้บันทึก ต้องการออกจากระบบและทิ้งการแก้ไขหรือไม่'))return;
   if(scanValues.length&&!confirm('มีรายการสแกนที่ยังไม่ได้บันทึก ต้องการออกจากระบบหรือไม่'))return;
   if($('detail').open)$('detail').close();
   cancelScanFeedback();snapshot=null;setSession(null);scanValues=[];scanError='';scanReceipt='';scanEvent='';printSelection.clear();showLogin();
