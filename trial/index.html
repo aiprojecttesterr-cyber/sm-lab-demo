@@ -2856,6 +2856,30 @@ const smCapacity=(()=>{
   return '<section class="pc-drill"><button type="button" class="pc-close" data-pc-hide>ปิด ×</button><b>'+pcLabel(s)+' · '+(issue?'ยังไม่คำนวณ':m.name+' · '+hours(m.mins)+' ชม.')+'</b>'+
    lines.map(({item,minutes,date,start,end,reason,from1,split})=>'<button type="button" class="pc-job" data-pc-job="'+esc(item.row.order_no)+'"><span><b>'+esc(item.row.order_no)+' · '+esc(item.row.name)+'</b><small>'+esc(status(item.row)[1])+' · '+esc(trackText(item.row))+'</small></span><span>ส่ง '+planLabel(item.day)+' · '+(issue?esc(reason):planLabel(date)+' '+wall(start)+'–'+wall(end,true)+' • '+fmt(minutes)+' นาที'+(from1?' จากเชื่อม 1':'')+(split?' (แบ่งเวลา)':''))+'</span></button>').join('')+'</section>';
  }
+ function weeklyTargets(b,dates){
+  const off=b.qcOff||new Set(),last=planAddDays(dates[0],6);
+  const rows=new Map(), pending=[], sunday=[];
+  for(const job of b.jobs){
+   const due=job.day||job.due;
+   if(!due){pending.push(job);continue}
+   if(due<dates[0])continue;
+   let qc=due;
+   for(let n=0;n<2;){qc=prevWork(qc);if(!off.has(qc))n++}
+   if(due===last)sunday.push({job,qc});
+   if(qc<dates[0]||qc>=last)continue;
+   const key=(job.dept||'รอแผนก')+' · '+(job.process||'รอกระบวนการ');
+   if(!rows.has(key))rows.set(key,[]);
+   rows.get(key).push({job,qc,due});
+  }
+  const card=j=>'<b>'+esc(j.name)+'</b> · '+fmt(j.qty)+' ชิ้น<small>'+esc(j.id)+'</small>';
+  return '<section><h3>แผนผลิตรายสัปดาห์ · เป้าส่งเข้า QC</h3><small>แต่ละช่องคือวันเข้า QC ตามแผนกและขั้นตอนล่าสุด • นับถอยหลัง 2 วันทำงานจากวันส่งบนกระดาน หากยังไม่วาง ใช้วันลูกค้าต้องการ</small>'+
+   '<details><summary>ข้ามวันอาทิตย์ · วันหยุดพิเศษ '+off.size+' วัน</summary><label>เพิ่มวันหยุดสำหรับเป้า QC <input type="date" data-off-date></label> '+[...off].sort().map(d=>'<button type="button" data-remove-off="'+d+'">'+d+' ×</button>').join('')+'<small>ระบุวันหยุดโรงงานเพิ่มเติมได้ในหน้านี้ มีผลเฉพาะเป้า QC ระหว่างเปิดแผน ตารางกำลังผลิตด้านล่างใช้เงื่อนไขเดิม</small></details>'+
+   '<div class="pc-scroll"><table class="pc-week"><thead><tr><th>แผนก / ขั้นตอน</th>'+dates.map((d,i)=>'<th>'+PLAN_DAYS[i]+'<small>'+planLabel(d)+(off.has(d)?' · หยุด':'')+'</small></th>').join('')+'</tr></thead><tbody>'+
+   [...rows].sort(([a],[b])=>a.localeCompare(b,'th')).map(([key,list])=>'<tr><th>'+esc(key)+'</th>'+dates.map(d=>'<td style="min-width:140px;vertical-align:top">'+(list.filter(x=>x.qc===d).map(x=>'<div style="background:#e6f5f2;color:#145c51;border-radius:8px;padding:7px;margin:4px;white-space:normal;overflow-wrap:anywhere">'+card(x.job)+'<small>เข้า QC '+planLabel(x.qc)+'<br>ส่ง '+planLabel(x.due)+'</small></div>').join('')||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
+   (!rows.size?'<p>ยังไม่มีเป้าเข้า QC ในสัปดาห์นี้</p>':'')+
+   (sunday.length?'<p>ส่งวันอาทิตย์ '+planLabel(last)+'</p>'+sunday.map(x=>card(x.job)+' เข้า QC '+planLabel(x.qc)).join('<br>'):'')+
+   '<details><summary>รอข้อมูลวันส่ง · '+pending.length+' ใบ</summary>'+pending.map(j=>'<p>'+card(j)+'</p>').join('')+'</details></section>';
+ }
  function drawPlan(b){
   const el=$('pcRoot');if(!el)return;
   const tab=b.pcTab||'',dates=planWeek(b.week),weekly=tab==='week';
@@ -2894,7 +2918,13 @@ const smCapacity=(()=>{
     }
     body+='<div class="pc-end"><small>ต้นทาง '+esc(clock(snapshot.source?.completed_at))+' · อ่านล่าสุด '+esc(clock(snapshotReadAt))+'</small><button type="button" data-pc-refresh>อัปเดต</button><button type="button" data-nav="capacity">ตั้งค่ากำลัง ↗</button></div>';
    }
-   el.innerHTML=controls+body;
+   el.innerHTML=controls+(weekly?weeklyTargets(b,dates):'')+body;
+   if(weekly){
+    const field=el.querySelector('[data-off-date]');
+    const refreshOff=()=>{drawPlan(b);el.querySelector('[data-off-date]').closest('details').open=true};
+    field.onchange=()=>{if(planValidDate(field.value)){(b.qcOff ||= new Set()).add(field.value);refreshOff()}};
+    el.querySelectorAll('[data-remove-off]').forEach(btn=>btn.onclick=()=>{b.qcOff.delete(btn.dataset.removeOff);refreshOff()});
+   }
   }
   el.parentElement.querySelectorAll('[data-peak]').forEach(node=>{
     const s=data?.slots?.find(x=>x.date===node.dataset.peak);
