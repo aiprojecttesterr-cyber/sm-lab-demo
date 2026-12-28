@@ -862,6 +862,18 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:1080px){#cpSetup{grid-template-columns:repeat(2,minmax(0,1fr))}#cpSetup button,#cpSetup label:first-child{grid-column:1/-1}}
 @media(max-width:760px){#workTools .phoneOnly{display:inline-flex}#content .sm-detail-tools{align-items:end}#content .sm-detail-tools label{max-width:100%}.sm-detail-table .sm-qty:after{content:" ค้าง"}.sm-pmix-table .sm-qty:after{content:" ชิ้น"}}
 @media(max-width:410px){#cpSetup{grid-template-columns:1fr}}
+@media(min-height:520px){
+ .trial-main .trial-header{position:sticky;top:0;z-index:32;box-shadow:0 1px 4px #11264a08}
+ html{scroll-padding-top:99px}
+}
+@media(max-width:980px){html{scroll-padding-bottom:88px}}
+#navBody .group .nav-item{min-height:44px}
+#content .sm-detail-table .sm-job-info button{min-height:40px}
+#content .sm-detail-table .sm-doc-cell .btn{min-height:42px}
+#fhList .job button[data-open]{min-height:40px}
+#toast{z-index:51}
+#floorDialog .fh>.bar:first-child{top:-1px;gap:7px}
+#floorDialog .fh>.bar:first-child h2{overflow-wrap:anywhere}
 </style></head>
 <body>
 <div id="login" class="login-wrap">
@@ -1342,7 +1354,7 @@ function renderPlanningBoard(){
   const selected=b.jobs.find(job=>job.id===b.selected);
   $('content').innerHTML='<div class="planning-app" id="planningApp">'
     +'<section class="pl-top"><div class="pl-context"><span class="pl-demo">PO จริงจาก Supabase</span><span>แผนบันทึกเฉพาะเบราว์เซอร์นี้</span></div><div class="pl-top-actions">'
-    +'<button class="pl-btn" type="button" data-pl-action="undo" '+(b.undo.length?'':'disabled')+'>ย้อนกลับ</button>'
+    +'<button class="pl-btn" type="button" data-pl-action="undo" '+(b.undo.length?'':'disabled')+'>ย้อนการจัดแผน</button>'
     +planBtn('พิมพ์','print')+planBtn('บันทึกแผน','save','pl-primary')+'</div></section>'
     +'<details class="help"><summary>สถานะรูปงาน</summary><div class="pl-image-audit" role="status">รูปใน Storage '+imageNames.size+' ไฟล์ · จับคู่ PO ได้ '+b.jobs.filter(j=>!!(imageNameFor({drawing:j.drawing,material:j.material})||imageNameFor({drawing:j.material,material:j.drawing}))).length+'/'+b.jobs.length+' งาน</div></details>'
     +'<div class="pl-weekbar"><div class="pl-week-actions">'+planBtn('ก่อนหน้า','prev')+'<b>'+planLabel(days[0])+' – '+planLabel(days[5])+' '+planYear.format(planAt(days[5]))+'</b>'
@@ -1714,7 +1726,7 @@ function showToast(message,bad=false){
 function showLogin(message='',bad=false){
   if($('navBody'))$('menuSearch').value='';
   $('printList').replaceChildren();$('smProductionPrint').replaceChildren();$('planPrint').replaceChildren();
-  $('sourceStatus').textContent='';$('toast').textContent='';capacityPanel='cpChart';
+  $('sourceStatus').textContent='';$('toast').style.display='none';$('toast').textContent='';capacityPanel='cpChart';
   drawer(false);route='';routes.clear();navVersion++;workTab='list';extraWork=false;
   document.title='เข้าสู่ระบบ · SM LAB';$('password').type='password';$('passwordToggle').textContent='แสดง';$('passwordToggle').setAttribute('aria-pressed','false');
   pmixFilter={search:'',group:'waiting',window:'all',page:0,smtSort:0};printSelection.clear();scanValues=[];scanError='';scanReceipt='';scanEvent='';
@@ -1891,7 +1903,7 @@ function navigate(id,opt={}){
    $('content').querySelectorAll('.sm-monitor-scroll,.sm-month-grid,.trial-table,.pl-backlog-items,.pl-calendar-scroll,.cp-scroll').forEach((el,i)=>{if(info.positions[i])el.scrollTo(...info.positions[i])});
    window.scrollTo(0,info.y);
   }
-  if(opt.job&&jobFor(opt.job)&&$('fhList'))floor.job(opt.job);
+  if(opt.job&&jobFor(opt.job)&&$('fhList'))floor.job(opt.job,true);
  }));
 }
 if('scrollRestoration' in history)history.scrollRestoration='manual';
@@ -2774,7 +2786,7 @@ function download(history=false){
  const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
  const link=document.createElement('a');link.href=url;link.download='SM-LAB-'+view+'-'+today()+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-function job(j){
+function job(j,fromList=false){
  const r=jobFor(j);if(!r)return;
  close();
  const d=$('floorDialog'),a=view==='rework'?'qc':view,q=quality(j),hist=log(j);
@@ -2782,13 +2794,14 @@ function job(j){
  if(a==='qc')keys=q==='fail'?['repair','fail']:q==='repair'?['recheck','fail']:q==='hold'?['repair','pass','fail']:['pass','fail','hold'];
  const checks=checklists[a]||[];
  const refPic=imageNameFor(r)?jobThumb(r,true):'<p class="empty">ไม่มีรูปอ้างอิง</p>';
- const shared='<div class="bar"><h2>'+e(j)+'</h2>'+btnH('ปิด','close')+'</div><div><b>'+e(r.name||r.material)+'</b>'+sub('PO '+(r.po||'—')+' · แบบ '+(r.drawing||'—')+' · ค้าง '+num(r.remaining)+' ชิ้น')+'</div><div class="line">'+chip(status(r)[1])+' '+badgeQC(j)+(a==='stock'?chip('คงคลัง '+num(balance(j))+' ชิ้น'):'')+'</div>';
+ const shared='<div class="bar"><h2>'+e(j)+'</h2>'+(fromList?btnH('กลับไปรายการเดิม','origin'):btnH('ปิด','close'))+'</div><div><b>'+e(r.name||r.material)+'</b>'+sub('PO '+(r.po||'—')+' · แบบ '+(r.drawing||'—')+' · ค้าง '+num(r.remaining)+' ชิ้น')+'</div><div class="line">'+chip(status(r)[1])+' '+badgeQC(j)+(a==='stock'?chip('คงคลัง '+num(balance(j))+' ชิ้น'):'')+'</div>';
  const visual=a==='vision'?'<div class="bigpic"><div>รูปอ้างอิง'+refPic+'</div><div>ภาพจริง<img id="fhPreview" alt="เลือกภาพจากเครื่อง" hidden></div></div><label>ถ่ายภาพหรือเลือกไฟล์บนเครื่อง<input type="file" id="fhFile" accept="image/*" required></label>':(imageNameFor(r)?refPic:'');
  const form=keys?'<form id="fhForm">'+visual+'<label>ผลบันทึก · '+e(titles[a])+'<select name="action" required><option value="">เลือกผล</option>'+options(keys.map(k=>[k,labels[k]]),'')+'</select></label><div id="fhChecks" hidden>'+checks.map(s=>'<label class="check"><input type="checkbox">'+e(s)+'</label>').join('')+'</div><label id="fhQty" hidden>จำนวน (ชิ้น)<input type="number" inputmode="numeric" min="1" step="1" max="1000000" name="qty"></label><label>หมายเหตุ / จุดที่พบ / ผู้รับผิดชอบ<textarea rows="2" name="note" maxlength="500" placeholder="ระบุรายละเอียด"></textarea></label><div id="fhError" class="error" role="alert"></div><button class="btn" id="fhSave" '+(problem?'disabled':'')+'>บันทึกใน SM LAB</button></form>':visual+'<div class="line">'+btnH('ไปหน้าตรวจ QC','target','qc',true)+btnH('เปิดงานปรับปรุง','target','tasks')+'</div>';
  d.innerHTML='<div class="fh">'+shared+form+'<details class="help" '+(!keys?'open':'')+'><summary>ประวัติใบงาน ('+hist.length+')</summary><div class="history">'+(hist.map(x=>entry(x)).join('')||empty)+'</div></details></div>';
  currentForm={j,a,revision:hist[0]?.seq||0,token:crypto.randomUUID()};d.showModal();d.scrollTop=0;watchJobThumbs(d);
  if(!keys)return;
  const f=$('fhForm');
+ f.onkeydown=ev=>{if(ev.key==='Enter'&&ev.target.name==='qty'){ev.preventDefault();if(f.elements.note.required)f.elements.note.focus();else $('fhSave').focus()}};
  f.elements.action.onchange=()=>{
   const k=f.elements.action.value,need=needsQty.includes(k),check=checks.length&&['pass','finish','ready'].includes(k);
   $('fhQty').hidden=!need;f.elements.qty.disabled=!need;f.elements.qty.required=need;
@@ -2847,6 +2860,7 @@ function init(){
  document.addEventListener('click',async ev=>{
   const b=ev.target.closest('[data-fh]');if(!b||!current())return;
   const k=b.dataset.fh,arg=b.dataset.arg;
+  if(k==='origin'){dismiss();if(!currentForm)history.back();return}
   if(k==='close'){dismiss();return}
   if(k==='job'){job(arg);return}
   if(k==='go'||k==='orders'||k==='target'){
