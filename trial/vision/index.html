@@ -49,12 +49,18 @@ details{border-top:1px solid var(--line);margin-top:6px;padding-top:11px}summary
 footer{text-align:center;margin-top:18px;font-size:13px;color:var(--sub)}
 @media(max-width:820px){.layout{grid-template-columns:1fr;gap:12px}main{max-width:640px}header{margin-bottom:12px;padding:6px 0}.layout{margin-top:12px}section,aside{padding:13px;border-radius:14px}aside{gap:11px}.readout{display:flex;align-items:center;justify-content:space-between;gap:8px}.readout small{max-width:53%;margin:0}#count{font-size:43px}canvas,video{max-height:52svh}#controls button{padding:10px 6px}.brand{font-size:16px;gap:6px}.tag{font-size:11px}#stage{margin-top:4px}details{padding-top:6px;margin:0}.sub,.link,small,#source{font-size:13px}#tools{gap:2px}#tools .link{white-space:nowrap}}
 @media(max-width:430px){#controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}#controls button{font-size:15px}#controls .link{display:none}#back{font-size:13px}.settings{grid-template-columns:1fr}button{gap:6px}.brand svg{width:30px;height:30px}.tag{padding:4px 5px}}
+</style><style>
+:root{--green:#185adc;--line:#dce3ef;--sub:#52657d;background:#f4f7fb;color:#13243d}
+.brand svg,#stage{background:#102345;color:#61daff}.primary:hover{background:#1245b1}.tag,.readout{background:#eaf2ff;color:#184695}button:hover,a:hover{background:#eaf2ff}
+section,aside{border-radius:14px}button:focus-visible,summary:focus-visible{outline:3px solid #438de5;outline-offset:2px}
+#back{color:#185adc}#sample{font-size:14px}#controls button{min-height:48px}#tools button{color:#154da5}#undo[disabled]{display:none}
+@media(max-width:560px){.brand{font-size:16px}.brand .tag{display:none}header{gap:4px}}
 </style></head>
 <body>
 <main>
 <header>
 <div class="brand"><svg viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5"/><circle cx="12" cy="12" r="4"/></svg>SM VISION <span class="tag">HOLE · 0.1</span></div>
-<a href="../#vision" id="back">กลับ SM LAB <span aria-hidden="true">↗</span></a>
+<a href="../#vision" id="back">← กลับ SM LAB</a>
 </header>
 <h1>นับรูกลมจากภาพ</h1>
 <p id="job" hidden></p>
@@ -73,9 +79,9 @@ footer{text-align:center;margin-top:18px;font-size:13px;color:var(--sub)}
 <div class="row split"><span id="source"></span><button class="link" id="sample">ตัวอย่าง 8 รู</button></div>
 <div id="stage"><video id="live" muted playsinline autoplay hidden></video><canvas id="photo" aria-label="ภาพชิ้นงานพร้อมวงกลมที่ตรวจพบ"></canvas></div>
 <div id="review">
-<div class="row split" id="tools"><small>แตะวงเพื่อลบ · แตะกลางรูที่ตกหล่นเพื่อเพิ่ม</small><button class="link" id="undo" disabled>↶ ย้อนกลับ</button></div>
+<div class="row split" id="tools"><small>แตะวงเพื่อลบ · แตะกลางรูที่ตกหล่นเพื่อเพิ่ม</small><button class="link" id="undo" disabled>ย้อนการแก้ไข</button></div>
 <details>
-<summary>ปรับการตรวจจับ</summary>
+<summary>ตั้งค่าการนับเพิ่มเติม</summary>
 <div class="settings">
 <label>สีภายในรู<select id="polarity"><option value="auto">อัตโนมัติ</option><option value="bright">รูสว่าง</option><option value="dark">รูมืด</option></select></label>
 <label>ความไว<input id="sensitivity" aria-label="ความไว" type="range" min="1" max="99" value="50"></label>
