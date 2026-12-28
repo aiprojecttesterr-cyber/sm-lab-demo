@@ -60,7 +60,7 @@ section,aside{border-radius:14px}button:focus-visible,summary:focus-visible{outl
 <main>
 <header>
 <div class="brand"><svg viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5"/><circle cx="12" cy="12" r="4"/></svg>SM VISION <span class="tag">HOLE · 0.1</span></div>
-<a href="../#vision" id="back">← กลับ SM LAB</a>
+<a href="../" id="back">← กลับ SM LAB</a>
 </header>
 <h1>นับรูกลมจากภาพ</h1>
 <p id="job" hidden></p>
@@ -301,7 +301,7 @@ function refresh(){
   $('delta').className=valid&&goal===n?'ok':'';
   $('percent').textContent=valid?Number((n*100/goal).toFixed(1))+'%':'';
   $('fill').style.width=(valid?Math.min(100,n*100/goal):0)+'%';
-  $('note').textContent=demo?'ตัวอย่างนี้มี 8 รู ลองแตะวงแล้วกดย้อนกลับ':'ตั้งจำนวนตามแบบเพื่อเปรียบเทียบกับภาพนี้';
+  $('note').textContent=demo?'ตัวอย่างนี้มี 8 รู ลองแตะวงแล้วกด “ย้อนการแก้ไข”':'ตั้งจำนวนตามแบบเพื่อเปรียบเทียบกับภาพนี้';
   $('receipt').hidden=true;$('confirm').disabled=!valid&&!empty;
 }
 function notice(msg='',fallback=false){
