@@ -984,6 +984,13 @@ body:has(dialog[open]){overflow:hidden}
  .trial-header .pageName h1{white-space:normal;overflow-wrap:anywhere}
 }
 @media print{.sm-live-motion,#smDashboardFactory{display:none!important}}
+</style><style>
+.sm-job-signal.sm-signal-good{--sm-signal:#26986a}
+.sm-job-signal.sm-signal-warn{--sm-signal:#c39524}
+.sm-job-signal.sm-signal-danger{--sm-signal:#cf4651}
+.pl-card.sm-job-signal,.fh .job.sm-job-signal{border:2px solid var(--sm-signal);border-radius:8px}
+.pl-card.is-picked.sm-job-signal{outline-offset:2px}
+@media print{.pl-card.sm-job-signal,.fh .job.sm-job-signal{border-color:#aaa}}
 </style></head>
 <body>
 <div id="login" class="login-wrap">
@@ -1448,9 +1455,18 @@ function planState(job){
   if(!job.process||job.process==='ยังไม่พบสแกน')return 'รอข้อมูลผลิต';
   return 'มีข้อมูลกระบวนการ';
 }
+function smJobSignal(item,reference=today()){
+  if(!item)return 'warn';
+  if(item.overdue||item.conflict)return 'danger';
+  const due=item.row?.due, start=smMonitorDay(reference), end=smMonitorDay(due);
+  if(!end||!start||item.stalled||item.process==='ไม่ทราบ'||(end-start)/86400000<=3)return 'warn';
+  return 'good';
+}
+function smJobSignalClass(item){return 'sm-job-signal sm-signal-'+smJobSignal(item)}
+function smPlanSignal(job){const row=jobFor(job.id);return smJobSignalClass(row?smMonitorItem(row):null)}
 function planCard(job,board){
   const selected=job.id===board.selected;
-  return '<article class="pl-card'+(job.day?' is-planned':'')+(selected?' is-picked':'')+'" data-pl-card="'+esc(job.id)+'">'
+  return '<article class="pl-card'+(job.day?' is-planned':'')+(selected?' is-picked':'')+' '+smPlanSignal(job)+'" data-pl-card="'+esc(job.id)+'">'
     +'<div class="pl-card-head"><button type="button" class="pl-card-title" title="'+esc(job.name)+'" data-pl-edit="'+esc(job.id)+'">'+esc(job.name)+'</button>'
     +'<span class="pl-card-part" title="'+esc(job.material||job.drawing||'')+'">'+esc(job.material||job.drawing||'—')+'</span></div>'
     +'<div class="pl-card-subhead"><span class="pl-card-order">'+esc(job.id)+'</span><span class="pl-card-process-name" title="'+esc(job.process||'')+'">'+esc(job.process||'ยังไม่ทราบ')+'</span></div>'
@@ -2160,7 +2176,7 @@ function sfSort(a,b){
 function sfCard(r){
  const {j,stage,state,task,group,urgent,overdue}=r;
  const stageLabel=SF_STATIONS.find(([k])=>k===stage)?.[1]||'ตรวจข้อมูล';
- return '<div class="sf-job" data-sf-job="'+esc(j.id)+'"><div class="sf-job-top"><span>'+esc(stageLabel)+'</span>'+(urgent?'<span class="sf-urgent">'+(overdue?'เลยกำหนด':'ส่งวันนี้')+'</span>':'')+'</div>'+planCard(j,{selected:null})+'<div class="sf-state sf-'+group+'"><strong>'+esc(state)+'</strong>'+(task?'<span>'+esc(task)+'</span>':'')+'</div><button class="sf-open" type="button" data-pl-edit="'+esc(j.id)+'">ดูงาน / สแกน <span aria-hidden="true">›</span></button></div>';
+ return '<div class="sf-job" data-sf-job="'+esc(j.id)+'"><div class="sf-job-top"><span>'+esc(stageLabel)+'</span>'+'</div>'+planCard(j,{selected:null})+'<div class="sf-state sf-'+group+'"><strong>'+esc(state)+'</strong>'+(task?'<span>'+esc(task)+'</span>':'')+'</div><button class="sf-open" type="button" data-pl-edit="'+esc(j.id)+'">ดูงาน / สแกน <span aria-hidden="true">›</span></button></div>';
 }
 function sfRefreshCards(){
  const root=$('content'),board=planEnsure(),date=sfDay|| (board.original?board.day:today());
@@ -3351,7 +3367,7 @@ function row(i){
  const reasons=[i.conflict?'สแกนขัดกัน':'',i.overdue?'เลยกำหนด':'',i.stalled?(r.last_scan?'ไม่ขยับเกิน 2 วัน':'ไม่มีสแกน'):'',!r.drawing?'ไม่มีเลขแบบ':'',!r.due?'ไม่มีวันส่ง':'',!r.name?'ไม่มีชื่องาน':'',i.process==='ไม่ทราบ'?'ตรวจขั้นตอน':'',state(j,'tasks')==='todo'?'ปัญหาเปิดอยู่':''].filter(Boolean);
  const stale=(a==='delivery'&&s?.action==='ready'||a==='packing'&&s?.action==='finish')&&blocked(j);
  const info=chip(i.process,i.conflict?'risk':'')+' '+(a==='stock'?chip('คงคลัง '+num(balance(j))+' ชิ้น','ok'):'')+' '+badgeQC(j)+(s&&!stale&&a!=='qc'?' '+chip(labels[s.action],mood(s.action)):'')+sub('ค้าง '+num(r.remaining)+' ชิ้น')+((view==='assistant'||view==='data')?sub(reasons.join(' · ')):'');
- return '<article class="job">'+item(r)+'<div>'+info+'</div><div><b style="color:'+(i.overdue?'#a72d36':'inherit')+'">Sodick '+fmt(r.due)+'</b>'+sub('SMT '+(smWorkSmt(r)?due(smWorkSmt(r)):'—'))+(s&&!stale?sub(labels[s.action]+' · '+clock(s.recorded_at)):'')+'</div>'+(view==='vision'?'<div class="holeButtons">'+holeButton(j):'')+btnH(act?(view==='vision'?'เทียบภาพ':view==='rework'?'ติดตามแก้':view==='qc'?'ตรวจงาน':'เปิดบันทึก'):'ดูประวัติ','job',j,false)+(view==='vision'?'</div>':'')+'</article>';
+ return '<article class="job '+smJobSignalClass(i)+'">'+item(r)+'<div>'+info+'</div><div><b style="color:'+(i.overdue?'#a72d36':'inherit')+'">Sodick '+fmt(r.due)+'</b>'+sub('SMT '+(smWorkSmt(r)?due(smWorkSmt(r)):'—'))+(s&&!stale?sub(labels[s.action]+' · '+clock(s.recorded_at)):'')+'</div>'+(view==='vision'?'<div class="holeButtons">'+holeButton(j):'')+btnH(act?(view==='vision'?'เทียบภาพ':view==='rework'?'ติดตามแก้':view==='qc'?'ตรวจงาน':'เปิดบันทึก'):'ดูประวัติ','job',j,false)+(view==='vision'?'</div>':'')+'</article>';
 }
 function filters(){
  let modes=[['all','ทั้งหมด'],['late','เลยกำหนด'],['soon','ส่งใน 3 วัน'],['idle','ไม่มีสแกน / ไม่ขยับ'],['blocked','ติด QC / งานแก้'],['logged','มีประวัติหน้างาน'],['missing','ข้อมูลไม่ครบ']];
