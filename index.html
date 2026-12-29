@@ -3825,8 +3825,9 @@ function dismiss(){
 return {titles,init,reset,close,render,prepare,dismiss,job,readPreview:sync,previewEvents:()=>events,capture:()=>({query,mode,page,sortBy})};
 })();
 // This is a view simulator for a single test account. Access is still decided by the server.
+const previewDepartments=['cutting','bending','welding','grinding'];
 const viewProfiles = {
- cutting:['ตัด',['PMIXF','CUS']],bending:['พับ / ต๊าป',['CUF','BNS']],
+ cutting:['ตัด',['PMIXF','CUS']],bending:['พับ',['CUF','BNS']],
  welding:['เชื่อม',['BNF','WES']],spot:['เชื่อมนอต',[]],
  grinding:['เจียร',['WEF','GRS']],qc:['ตรวจคุณภาพ',['GRF','QCS']],
  packing:['แพ็กสินค้า',['QCF','PKS']],delivery:['จัดส่ง',['PKF']],
@@ -3872,7 +3873,9 @@ async function showViewSwitch(){
 }
 function changePreview(){
  if(!$('roleView').open||!session||!snapshot)return;
- const preset=viewPreset($('rvDept').value,$('rvLevel').value==='lead');
+ const area=$('rvDept').value;
+ if(!previewDepartments.includes(area))return;
+ const preset=viewPreset(area,$('rvLevel').value==='lead');
  const frame=document.createElement('iframe');
  frame.title='ตัวอย่าง '+preset.label;frame.name='smView';
  const permittedImages=new Set(preset.data.jobs.map(imageNameFor).filter(Boolean));
@@ -3897,7 +3900,7 @@ function closeView(){
  if($('roleView').open)$('roleView').close();
 }
 function enablePreview(){
- $('rvDept').innerHTML=options(Object.entries(viewProfiles).map(([id,[name]])=>[id,name]),'cutting');
+ $('rvDept').innerHTML=options(previewDepartments.map(id=>[id,viewProfiles[id][0]]),previewDepartments[0]);
  $('roleOpen').onclick=async()=>{
   if(!session||!snapshot||$('roleOpen').hidden)return;
   stopCamera();
