@@ -764,7 +764,7 @@ body:has(dialog[open]){overflow:hidden}
 #content .trial-table input[type=checkbox]{width:22px;height:22px}
 #content .scan-three-steps{display:flex;gap:8px;flex-wrap:wrap}
 #content .scan-three-steps li{display:flex;flex:1;min-width:140px;padding:10px;gap:8px}
-.scan-step-empty,.scan-step-check{display:none}
+.scan-step-empty{display:none}.scan-step-check{display:grid;flex:none}
 .scan-step-number{flex:none;width:28px;height:28px}
 #content .scan-three-steps .is-active{background:#edf4ff;border-color:#6b9bf4}
 #content .is-active .scan-step-number{background:var(--accent)}
@@ -2810,7 +2810,7 @@ async function showScanFeedback(ok,message,next,finish){
   overlay.querySelector('h2').textContent=ok?'สแกนสำเร็จ':'สแกนไม่สำเร็จ';
   overlay.querySelector('p').textContent=message;
   const hint=overlay.querySelector('.scan-feedback-next');hint.textContent=next;hint.hidden=false;
-  await scanFeedbackWait(ok?350:950);
+  await scanFeedbackWait(ok?1800:2000);
   if(token!==scanFeedbackToken||view!=='scan')return;
   overlay.remove();scanFeedbackBusy=false;
   finish?.();
