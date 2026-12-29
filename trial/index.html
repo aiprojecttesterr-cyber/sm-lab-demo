@@ -978,6 +978,14 @@ body:has(dialog[open]){overflow:hidden}
 .pl-card.sm-job-signal,.fh .job.sm-job-signal{border:2px solid var(--sm-signal);border-radius:8px}
 .pl-card.is-picked.sm-job-signal{outline-offset:2px}
 @media print{.pl-card.sm-job-signal,.fh .job.sm-job-signal{border-color:#aaa}}
+</style><style>
+.fh .deptLink{display:block;width:100%;min-height:58px;text-align:left;color:var(--ink);background:#fff;border:0;border-top:1px solid var(--line);padding:10px 0}
+.fh .dept-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:24px;line-height:1.45}
+.fh .dept-head b{font-size:14px;white-space:normal;overflow-wrap:anywhere}
+.fh .dept-count{color:var(--muted);font-size:12px;white-space:nowrap;text-align:right}
+.fh .dept-meter{display:block;width:100%;height:7px;margin-top:7px;border-radius:5px;background:#e5eef2;overflow:hidden}
+.fh .dept-meter i{display:block;height:100%;background:#347de7;border-radius:5px}
+@media(max-width:560px){.fh .dept-head{align-items:flex-start;flex-direction:column;gap:2px}.fh .dept-count{text-align:left;white-space:normal}}
 </style></head>
 <body>
 <div id="login" class="login-wrap">
@@ -3564,7 +3572,7 @@ const empty='<p class="empty">ยังไม่มีรายการ</p>';
 function dashboard(){
  const groups=DEPTS.slice(1).map(d=>[d,items.filter(i=>status(i.row)[2]===d)]).filter(x=>x[1].length).sort((a,b)=>b[1].length-a[1].length);
  return cardGrid([['งานค้าง','all','ใบงาน'],['เลยกำหนด','late','ใบงาน'],['ส่งภายใน 3 วัน','soon','รวมวันนี้'],['ติด QC','blocked','รอแก้ / ตรวจซ้ำ']].map(([h,m,d])=>tile(h,num(items.filter(i=>matches(i,m)).length),d,'orders',m)).join(''))+
- '<div class="split">'+box('งานค้างตามแผนก · ขั้นตอนล่าสุด',groups.map(([d,arr])=>'<button type="button" class="entry deptLink" data-dept="'+e(d)+'"><span class="bar"><b>'+e(d)+'</b><span>'+num(arr.length)+' ใบงาน · '+num(units(arr))+' ชิ้น ›</span></span><span class="meter"><i style="width:'+100*arr.length/groups[0][1].length+'%"></i></span></button>').join('')||empty)+box('บันทึกหน้างานล่าสุด',events.slice(-6).reverse().map(x=>entry(x,true)).join('')||empty)+'</div><div class="line">'+btnH('งานที่ต้องติดตาม','go','assistant')+btnH('งานแก้','go','rework')+btnH('เตรียมส่ง','go','delivery')+'</div>';
+ '<div class="split">'+box('งานค้างตามแผนก · ขั้นตอนล่าสุด',groups.map(([d,arr])=>'<button type="button" class="entry deptLink" data-dept="'+e(d)+'"><span class="dept-head"><b>'+e(d)+'</b><span class="dept-count">'+num(arr.length)+' ใบงาน · '+num(units(arr))+' ชิ้น ›</span></span><span class="dept-meter"><i style="width:'+100*arr.length/groups[0][1].length+'%"></i></span></button>').join('')||empty)+box('บันทึกหน้างานล่าสุด',events.slice(-6).reverse().map(x=>entry(x,true)).join('')||empty)+'</div><div class="line">'+btnH('งานที่ต้องติดตาม','go','assistant')+btnH('งานแก้','go','rework')+btnH('เตรียมส่ง','go','delivery')+'</div>';
 }
 function calculator(){
  const sim=view==='simulation';
