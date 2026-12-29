@@ -1018,7 +1018,7 @@ body:has(dialog[open]){overflow:hidden}
   <div class="tagline"><h2>ศูนย์ควบคุมงานผลิต</h2><p>วางแผนงาน &nbsp; / &nbsp; ติดตามใบงาน &nbsp; / &nbsp; ตรวจคุณภาพ</p></div>
  </div>
  <form id="loginForm" class="login-card">
-  <div><span class="trialLabel">ระบบทดลอง · P18</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
+  <div><span class="trialLabel">ระบบทดลอง · P19</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
   <label>อีเมล<input id="email" type="email" autocomplete="username" required placeholder="name@example.com"></label>
   <div><label for="password">รหัสผ่าน</label><div class="passwordLine"><input id="password" type="password" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน"><button type="button" id="passwordToggle" aria-pressed="false">แสดง</button></div></div>
   <button class="btn" type="submit">เข้าสู่ระบบ <span aria-hidden="true">→</span></button><div id="loginMessage" role="status"></div>
@@ -2235,7 +2235,7 @@ function sfProgress(rows,reference=today()){
  });
  return {month,total:cohort.length,unknown,undated,stages};
 }
-// P18. Decorative animation only. All points are in the original 941 x 1672 artwork.
+// P19. Decorative animation only. All points are in the original 941 x 1672 artwork.
 function sfAmbientFrame(g,src,t){
  const tau=2*Math.PI,round=Math.round;
  const cycle=(period,offset=0)=>((t+offset)%period)/period;
@@ -2261,14 +2261,43 @@ function sfAmbientFrame(g,src,t){
   g.restore();
  }
  g.clearRect(0,0,941,1672);g.imageSmoothingEnabled=false;
- // Parked truck: two little amber lamps, one-pixel idle, no translation down the road.
- const idle=round(1.1*Math.sin(tau*t*1.7)+.36*Math.sin(tau*t*2.4));
- if(idle)copy(536,107,61,173,0,idle);
+ // Restore the asphalt behind the four original road sprites, leaving all markings in place.
+ // The two long routes use different lanes. The left verge stays free of wheels.
+ g.save();g.beginPath();g.rect(481,60,117,1598);g.clip();
+ g.drawImage(src,536,504,62,177,536,105,62,177);
+ g.drawImage(src,545,530,49,72,545,397,49,72);
+ g.drawImage(src,498,588,72,118,498,751,72,118);
+ g.drawImage(src,512,1005,51,76,512,1126,51,76);
+ // Decelerate as the truck nears FG, idle for a moment, then leave the frame.
+ const age=cycle(27,15)*27;
+ const truckY=round(age<17?1660-86*age:age<19?198-86*(age-17)+21.5*(age-17)**2:age<23?112:112-19*(age-23)**2);
+ const idle=age>=19&&age<23?round(Math.sin(tau*t*1.7)):0;
+ const ty=truckY+idle;
+ g.save();g.translate(0,ty-110);
+ g.beginPath();g.moveTo(546,110);g.lineTo(587,110);g.lineTo(594,117);g.lineTo(594,137);g.lineTo(597,137);g.lineTo(597,156);g.lineTo(595,156);g.lineTo(595,268);g.lineTo(591,275);g.lineTo(542,275);g.lineTo(538,270);g.lineTo(538,155);g.lineTo(536,155);g.lineTo(536,138);g.lineTo(539,138);g.lineTo(539,118);g.closePath();g.clip();
+ copy(536,109,62,168);g.restore();
  const blink=pulse(cycle(3.6),.04,.20)+pulse(cycle(3.6),.23,.39);
  for(const x of [546,586]){
-  box(x-2,116+idle,5,3,'#b65f17');
-  if(blink>.05){g.globalAlpha=blink;box(x-3,115+idle,7,4,'#fff4a1');g.globalAlpha=1;glow(x,116+idle,13,'#ffad36',blink*.82)}
+  box(x-2,ty+6,5,3,'#b65f17');
+  if(blink>.05){g.globalAlpha=blink;box(x-3,ty+5,7,4,'#fff4a1');g.globalAlpha=1;glow(x,ty+6,13,'#ffad36',blink*.82)}
  }
+ // Left lane. The load and the steel frame surround a seated operator.
+ const fy=round(-23+1688*cycle(23.5,8.1));
+ g.save();g.translate(505,fy);
+ box(0,5,29,66,'#0b1225');box(3,1,23,75,'#0b1225');
+ box(3,6,24,43,'#4c5770');box(5,9,20,36,'#202939');
+ box(3,4,23,2,'#abb7cd');box(3,6,2,35,'#8997ad');box(25,6,2,35,'#8997ad');
+ worker(15,48,13,1,false,0,false);
+ box(0,39,29,28,'#090e1a');box(2,41,26,24,'#ffa915');box(4,42,22,16,'#583719');
+ box(5,43,20,13,'#ffdd9f');box(13,43,4,13,'#d6a158');box(5,50,20,2,'#ecb869');
+ box(2,62,26,3,'#ffcd30');box(4,69,22,3,'#f3a923');box(2,66,5,2,'#fef1a4');box(23,66,5,2,'#fef1a4');g.restore();
+ // Separate walking ranges; no crossing in front of either vehicle.
+ for(const [i,a,b,period,offset] of [[0,142,781,29,6],[1,882,1580,32,23]]){
+  const p=cycle(period,offset),u=p<.5?p*2:2-2*p;
+  const s=Math.max(0,Math.min(1,(u-.045)/.91)),y=round(a+(b-a)*s);
+  worker(492,y,14+i,1,false,s>0&&s<1?Math.sin(tau*t*1.42+i):0,p>.5);
+ }
+ g.restore();
  // Three laser heads sweep behind their window frames, out of phase.
  for(const [x,y,w,lightX,lightY,period,offset] of [[318,1417,73,420,1345,6.9,2.3],[644,940,74,724,866,7.8,5.1],[806,952,63,884,866,8.4,.5]]){
   const p=cycle(period,offset),k=Math.min(1,pulse(p,.03,.75)*3.5);
@@ -2328,24 +2357,36 @@ function sfAmbientFrame(g,src,t){
  g.save();g.beginPath();g.rect(294,1586,25,11);g.clip();
  g.globalAlpha=.7;box(294,1586+screen*11,25,2,'#78f6ff');
  for(let i=0;i<3;i++)box(295,1587+3*i,round(3+((screen*22+8*i)%17)),1,'#b6ffff');g.restore();
- // Small original sprites. Their boots stay anchored while the head turns occasionally.
- function worker(x,y,phase,face,visor=false,size=1){
+ // All workers use the same helmet, body and boot dimensions.
+ function worker(x,y,phase,face,visor=false,stride=0,back=false){
   const p=cycle(9.7+phase*.19,phase*1.87),turn=p<.11||p>.84?0:p<.46?face:-face;
   const outline='#0b1224',gold='#ffcb14';
-  g.save();g.translate(x,y);g.scale(size,size);
+  g.save();g.translate(x,y);g.scale(.84,.84);
   g.fillStyle='#15153442';g.beginPath();g.ellipse(0,0,12,3,0,0,tau);g.fill();
-  box(-9,-8,8,9,outline);box(1,-8,8,9,outline);box(-7,-8,5,5,'#295fa8');box(2,-8,5,5,'#295fa8');
+  const step=round(2.7*stride);
+  box(-9,-8+step,8,9,outline);box(1,-8-step,8,9,outline);
+  box(-7,-8+step,5,5,'#295fa8');box(2,-8-step,5,5,'#295fa8');
+  g.translate(0,-round(Math.abs(stride)));
   box(-11,-17,22,10,outline);box(-8,-20,16,14,outline);box(-6,-19,12,11,'#1359a7');box(-5,-18,10,6,'#348ce1');
-  box(-9,-15,3,5,'#ffbe68');box(6,-15,3,5,'#ffbe68');box(-4,-13,8,2,'#98def9');box(-1,-18,2,4,'#ffe6b3');
+  box(-9,-15-step,3,5,'#ffbe68');box(6,-15+step,3,5,'#ffbe68');box(-4,-13,8,2,'#98def9');box(-1,-18,2,4,'#ffe6b3');
   g.translate(turn,turn===0?1:0);
   box(-9,-29,18,10,outline);box(-6,-22,12,5,outline);box(-7,-28,14,7,'#efab57');box(-5,-23,10,4,'#ffd18b');
   box(-10,-34,20,8,outline);box(-7,-37,14,4,outline);box(-4,-39,8,4,outline);box(-12,-30,24,5,outline);
   box(-8,-33,16,5,gold);box(-6,-35,12,6,gold);box(-3,-37,6,6,'#ffde45');box(-10,-29,20,2,gold);box(-5,-34,4,2,'#fff7b3');
-  if(visor){box(-8+turn,-26,16,10,outline);box(-6+turn,-25,12,7,'#364962');box(-5+turn*2,-24,10,3,'#71d5e1');box(-4+turn*2,-24,4,1,'#efffff')}
+  if(back){box(-8,-27,16,6,'#212b43');box(-6,-24,12,5,'#18253b');box(-5,-27,10,2,'#b68104');box(-4,-19,8,2,'#305999')}
+  else if(visor){box(-8+turn,-26,16,10,outline);box(-6+turn,-25,12,7,'#364962');box(-5+turn*2,-24,10,3,'#71d5e1');box(-4+turn*2,-24,4,1,'#efffff')}
   else{box(-4+turn*2,-24,2,3,outline);box(2+turn*2,-24,2,3,outline);box(-1+turn,-21,3,1,'#b37539')}
   g.restore();
  }
- for(const [i,w] of [[65,599,1,1],[442,732,-1,1],[65,865,1,1],[259,997,1,1],[150,454,1,1,.64],[768,829,-1,1,.83],[38,1296,1,0,.75],[448,1305,-1,0,.72],[41,1465,1,0,.78],[304,1483,1,0,.8],[145,228,-1,0,.91],[342,1642,-1,0,.87]].entries())worker(w[0],w[1],i,w[2],w[3],w[4]);
+ // Identical scale at every station. Short steps happen at different times, with long rests.
+ const posts=[[61,597,1,1,0,-15],[442,728,-1,1,0,-17],[64,868,1,1,0,-16],[257,994,1,1,0,-16],
+  [149,452,1,1,0,-16],[768,829,-1,1,0,-14],[39,1296,1,0,0,-12],[445,1302,-1,0,0,-9],
+  [41,1465,1,0,0,-14],[306,1482,1,0,13,0],[145,228,-1,0,0,-11],[343,1641,-1,0,-11,0]];
+ for(const [i,[x,y,face,visor,dx,dy]] of posts.entries()){
+  const u=cycle(8.5+i*.28,1.93*i),v=Math.min(1,Math.max(0,Math.min((u-.13)/.12,(.77-u)/.12)));
+  const f=v*v*(3-2*v),stride=v>0&&v<1?Math.sin(tau*v*1.5):0;
+  worker(round(x+dx*f),round(y+dy*f),i,face,visor,stride,false);
+ }
 }
 let sfAmbientStop=null;
 function sfAmbientMount(map){
@@ -2362,7 +2403,7 @@ function sfAmbientMount(map){
  function draw(ms){
   frame=0;if(!map.isConnected){dispose();return}
   if(closed||!visible||document.hidden||reduce?.matches)return;
-  if(ms-last>=65){sfAmbientFrame(g,img,ms/1000);last=ms}
+  if(ms-last>=40){sfAmbientFrame(g,img,ms/1000);last=ms}
   frame=requestAnimationFrame(draw);
  }
  function resume(){
