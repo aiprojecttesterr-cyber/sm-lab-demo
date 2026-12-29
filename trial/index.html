@@ -951,36 +951,8 @@ body:has(dialog[open]){overflow:hidden}
 #visionLink[hidden]{display:none!important}
 #smDashboardFactory{margin-bottom:16px;min-width:0}
 #smDashboardFactory .sf-factory{border:2px solid #30496c;border-radius:6px}
-/* Factory motion: preserve the approved image; use department-level data, not fictitious workers. */
-.sf-pixel .sm-live-motion{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
-.sf-pixel .sf-progress{z-index:3}
-.sf-pixel .sf-motion-badge{position:absolute;display:grid;grid-template-columns:1fr auto;gap:.35cqw .8cqw;align-items:center;transform:translate(-100%,-100%);padding:.8cqw 1cqw;background:#0a1830f5;color:#e4edf8;border:1px solid #8295b1;box-shadow:0 .55cqw 0 #07132380;border-radius:2px;font-size:clamp(9px,2.8cqw,16px);line-height:1.1;font-variant-numeric:tabular-nums;min-width:13.5cqw;white-space:nowrap}
-.sf-pixel .sf-motion-badge[data-side=right]{transform:translate(0,-100%)}
-.sf-pixel .sf-motion-badge b{font-size:clamp(11px,3.4cqw,20px);color:#e0eaff}
-.sf-pixel .sf-motion-badge small{grid-column:1/-1;display:flex;align-items:center;gap:.8cqw;font-size:clamp(8px,2.5cqw,14px);color:#bed1e6;line-height:1.1}
-.sf-pixel .sf-motion-badge .sf-pips{display:flex;gap:.35cqw;align-items:center;margin-left:auto}
-.sf-pixel .sf-motion-badge .sf-pips i{width:1.1cqw;height:1.1cqw;background:#568299;display:block}
-.sf-pixel .sf-motion-badge[data-active=true]{border-color:#82deb0}
-.sf-pixel .sf-motion-badge[data-active=true] b{color:#a7f6bf}
-.sf-pixel .sf-motion-badge[data-active=true] .sf-pips i{background:#8de5ab;animation:sfPip 2.1s ease-in-out infinite}
-.sf-pixel .sf-motion-badge[data-active=true] .sf-pips i:nth-child(2){animation-delay:.22s}
-.sf-pixel .sf-motion-badge[data-active=true] .sf-pips i:nth-child(3){animation-delay:.44s}
-.sf-pixel .sf-motion-badge[data-empty=true]{background:#101c32d9;color:#b2bfd3;border-color:#7b8ca8}
-.sf-pixel .sf-motion-badge[data-arrival=true]{outline:2px solid #ffdf8c;outline-offset:1px;animation:sfArrival 1.5s ease-out 1}
-.sf-pixel .sf-transfer{position:absolute;left:0;top:0;width:5.7cqw;height:10.9cqw;z-index:5;will-change:transform;pointer-events:none}
-.sf-pixel .sf-forklift-sprite{position:absolute;inset:0;background-image:url('./factory-map-p15.webp');background-repeat:no-repeat;background-size:1809.6% 1639.2%;background-position:57.25% 48.28%;image-rendering:pixelated;clip-path:polygon(8% 6%,18% 1%,83% 1%,94% 9%,98% 82%,90% 94%,74% 99%,17% 99%,3% 89%,3% 18%);filter:drop-shadow(0 1px 1px #061322)}
-.sf-pixel .sf-transfer[data-up=true] .sf-forklift-sprite{transform:rotate(180deg)}
-.sf-pixel .sf-transfer b{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);min-width:4.8cqw;text-align:center;padding:.5cqw .7cqw;background:#ffdc82;color:#18213a;border:1px solid #6c572d;border-radius:2px;box-shadow:0 1px 2px #061322;font-size:2.8cqw;line-height:1.15;font-variant-numeric:tabular-nums}
-.sf-pixel .sf-progress-fill{transition:width .85s cubic-bezier(.2,.75,.25,1)}
-.sf-pixel .sf-motion-summary{width:min(100%,560px);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 9px;background:#112540;border:1px solid #334969;border-radius:5px;font-size:12px;color:#dce9fa}
-.sf-pixel .sf-motion-summary strong{font-size:13px;color:#9deec3}
-.sf-pixel .sf-motion-summary span{color:#c4d2e5}
-.sf-pixel[data-feed=stale] .sf-pips i{animation:none!important;background:#78899f!important}
-.sf-pixel[data-feed=stale] .sf-transfer{display:none}
-.sf-pixel[data-feed=stale] .sf-motion-summary strong{color:#ffc8a0}
-@keyframes sfPip{0%,100%{opacity:.35}40%{opacity:1}}
-@keyframes sfArrival{0%{outline-color:#ffdf8c}100%{outline-color:transparent}}
-@media(prefers-reduced-motion:reduce){.sf-pixel .sf-pips i,.sf-pixel .sf-motion-badge{animation:none!important}.sf-pixel .sf-progress-fill{transition:none}.sf-pixel .sf-transfer{display:none}}
+.sf-pixel #sfPixelMap canvas.sm-live-motion{display:block;position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;object-fit:fill;pointer-events:none;z-index:1}.sf-pixel #sfProgress{z-index:2}
+@media(prefers-reduced-motion:reduce){.sf-pixel #sfPixelMap canvas.sm-live-motion{display:none}}
 @media screen{
  .sidebar .nav-item,.trial-header .square,.btn,.fh .tile,.fh .box,.pl-card,.sf-stage-tile{border-radius:5px}
  .sidebar .nav-item[aria-current="page"],.sidebar .nav-item.active{box-shadow:inset 3px 0 #8edeb3}
@@ -1046,7 +1018,7 @@ body:has(dialog[open]){overflow:hidden}
   <div class="tagline"><h2>ศูนย์ควบคุมงานผลิต</h2><p>วางแผนงาน &nbsp; / &nbsp; ติดตามใบงาน &nbsp; / &nbsp; ตรวจคุณภาพ</p></div>
  </div>
  <form id="loginForm" class="login-card">
-  <div><span class="trialLabel">ระบบทดลอง · P17</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
+  <div><span class="trialLabel">ระบบทดลอง · P18</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
   <label>อีเมล<input id="email" type="email" autocomplete="username" required placeholder="name@example.com"></label>
   <div><label for="password">รหัสผ่าน</label><div class="passwordLine"><input id="password" type="password" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน"><button type="button" id="passwordToggle" aria-pressed="false">แสดง</button></div></div>
   <button class="btn" type="submit">เข้าสู่ระบบ <span aria-hidden="true">→</span></button><div id="loginMessage" role="status"></div>
@@ -1906,6 +1878,7 @@ function showToast(message,bad=false){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.style.display='none',4300);
 }
 function showLogin(message='',bad=false){
+  sfAmbientStop?.();
   if($('navBody'))$('menuSearch').value='';
   $('printList').replaceChildren();$('smProductionPrint').replaceChildren();$('planPrint').replaceChildren();
   $('sourceStatus').textContent='';$('toast').style.display='none';$('toast').textContent='';capacityPanel='cpChart';
@@ -1913,7 +1886,7 @@ function showLogin(message='',bad=false){
   document.title='เข้าสู่ระบบ · SM LAB';$('password').type='password';$('passwordToggle').textContent='แสดง';$('passwordToggle').setAttribute('aria-pressed','false');
   pmixFilter={search:'',group:'waiting',window:'all',page:0,smtSort:0};printSelection.clear();scanValues=[];scanError='';scanReceipt='';scanEvent='';
   $('detail').close();
-  $('holeTrial')?.close();smCapacity.reset();floor.reset();stopCamera();cancelPlanningDrag();planBoard=null;sfScope='all';sfDept='all';sfDay='';sfSearch='';sfDoc=false;sfFilter='all';sfPage=0;sfReadFailed=false;sfTVPrev=new Map();sfTVSnap=null;sfTVProgress=null;sfTVSummary=null;clearJobImages();$('workspace').hidden=true;$('login').hidden=false;
+  $('holeTrial')?.close();smCapacity.reset();floor.reset();stopCamera();cancelPlanningDrag();planBoard=null;sfScope='all';sfDept='all';sfDay='';sfSearch='';sfDoc=false;sfFilter='all';sfPage=0;sfReadFailed=false;sfTVPrev=new Map();sfTVSnap=null;clearJobImages();$('workspace').hidden=true;$('login').hidden=false;
   smWorkClear();$('content').replaceChildren();$('detailBody').replaceChildren();$('detailTitle').textContent='';$('printList').replaceChildren();
   const box=$('loginMessage');box.textContent=message;box.className=bad?'bad':'';
 }
@@ -2074,7 +2047,7 @@ function navigate(id,opt={}){
  else recordRoute(id,!route||!!opt.pop);
  cancelScanFeedback();stopCamera();cancelPlanningDrag();if($('detail').open)$('detail').close();
  $('holeTrial')?.close();$('smMonthlyDialog')?.close();
- floor.close();view=id;restore(info);
+ sfAmbientStop?.();floor.close();view=id;restore(info);
  if(opt.dept){smWorkClear();workTab='list';productionFilter.dept=opt.dept}
  if(id==='production'&&!opt.pop&&!opt.dept&&workTab!=='list')workTab='list';
  if(floor.titles[id]&&id!=='capacity')floor.prepare(id,info?.floor,opt);
@@ -2147,7 +2120,6 @@ function sfFreshness(){
  const label=sfReadFailed?'อัปเดตไม่สำเร็จ · แสดงข้อมูลล่าสุดที่มี':'อ่านข้อมูล '+last;
  const el=$('sfLiveStatus');if(el){el.className='sf-feed'+(sfReadFailed?' sf-feed-error':'');el.innerHTML='<span class="sf-feed-dot"></span><span>'+label+' · ต้นทาง '+source+'</span>';}
  const tv=$('sfTVTime');if(tv){tv.textContent=(sfReadFailed?'อัปเดตไม่สำเร็จ · ข้อมูลล่าสุด ':'จากสแกนล่าสุด · ')+clock(snapshotReadAt)+' · ต้นทาง '+clock(snapshot?.source?.completed_at);tv.className=sfReadFailed?'sf-tv-error':'';}
- const factory=$('sfFactory');if(factory)factory.dataset.feed=sfReadFailed?'stale':'ok';
 }
 function sfDetail(id){
  const j=sfRows().find(x=>x.id===id),r=jobFor(id);if(!j||!r)return;
@@ -2263,97 +2235,160 @@ function sfProgress(rows,reference=today()){
  });
  return {month,total:cohort.length,unknown,undated,stages};
 }
-// Marker positions on the approved artwork; aggregate counts, not machine or worker locations.
-const SF_MOTION_POINTS={
- eng:{label:'ENG',x:49.2,y:98.3,road:94.6},
- cut:{label:'CUT',x:49.2,y:89.5,road:85.9},
- bend:{label:'BEND',x:49.2,y:78.9,road:74.4},
- weld:{label:'WELD',x:49.2,y:61.0,road:58.3},
- grind:{label:'GRIND',x:28.7,y:14.8,road:15.8},
- qc:{label:'QC',x:49.2,y:28.1,road:25.4},
- pack:{label:'PACK',x:65.7,y:14.8,road:17.5,side:'right'}
-};
-let sfTVProgress=null,sfTVSummary=null;
-function sfMotionData(rows,previous=null){
- const next=new Map(),counts=Object.fromEntries(SF_STATIONS.map(([k])=>[k,0])),active={...counts},moves=new Map();
- let changed=0;
- for(const j of rows){
-  const id=norm(j.id);if(!id||next.has(id))continue;
-  const stage=sfStatus(j)[0];next.set(id,stage);counts[stage]++;
-  if(SF_ACTIVE.has(j.processCode))active[stage]++;
-  if(previous?.has(id)&&previous.get(id)!==stage){
-   changed++;
-   const from=previous.get(id),to=stage;
-   if(SF_MOTION_POINTS[from]&&SF_MOTION_POINTS[to]){
-    const key=from+'>'+to,old=moves.get(key);
-    moves.set(key,{from,to,n:(old?.n||0)+1});
-   }
+// P18. Decorative animation only. All points are in the original 941 x 1672 artwork.
+function sfAmbientFrame(g,src,t){
+ const tau=2*Math.PI,round=Math.round;
+ const cycle=(period,offset=0)=>((t+offset)%period)/period;
+ const pulse=(p,a,b)=>p<=a||p>=b?0:Math.sin(Math.PI*(p-a)/(b-a))**2;
+ const box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(round(x),round(y),w,h)};
+ const copy=(x,y,w,h,dx=0,dy=0)=>g.drawImage(src,x,y,w,h,x+round(dx),y+round(dy),w,h);
+ function glow(x,y,r,color,k){
+  if(k<.025)return;
+  const grad=g.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,color);grad.addColorStop(1,'rgba(0,0,0,0)');
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=k;g.fillStyle=grad;g.fillRect(x-r,y-r,r*2,r*2);g.restore();
+ }
+ function spark(x,y,level,phase,warm=false,dir=1){
+  if(level<.05)return;
+  glow(x,y,warm?15:21,warm?'#ff9225':'#52ceff',.67*level);
+  g.save();g.globalAlpha=level;
+  const c=warm?'#ffb23d':'#65dcff';
+  box(x-6,y-1,13,3,c);box(x-1,y-6,3,13,c);box(x-2,y-2,5,5,'#ffffec');
+  for(let k=0;k<5;k++){
+   const v=(phase*2+k*.37)%1,sign=warm?dir:k%2?-1:1;
+   const px=x+sign*v*(13+3*(k%4)),py=y-(warm?-1:1)*v*(6+k*3)+v*v*9;
+   g.globalAlpha=level*(1-v*.84);box(px,py,3,2,k%2?'#fff9b0':warm?'#ff8724':'#b8f4ff');
   }
+  g.restore();
  }
- return {next,counts,active,changed,moves:[...moves.values()].sort((a,b)=>b.n-a.n)};
-}
-function sfMotionBadges(layer,data){
- for(const [key,point] of Object.entries(SF_MOTION_POINTS)){
-  let marker=layer.querySelector('[data-station="'+key+'"]');
-  if(!marker){
-   marker=document.createElement('div');marker.className='sf-motion-badge';marker.dataset.station=key;marker.dataset.side=point.side||'left';
-   marker.style.left=point.x+'%';marker.style.top=point.y+'%';
-   marker.innerHTML='<span>'+point.label+'</span><b></b><small><span></span><span class="sf-pips" aria-hidden="true"><i></i><i></i><i></i></span></small>';
-   layer.append(marker);
+ g.clearRect(0,0,941,1672);g.imageSmoothingEnabled=false;
+ // Parked truck: two little amber lamps, one-pixel idle, no translation down the road.
+ const idle=round(1.1*Math.sin(tau*t*1.7)+.36*Math.sin(tau*t*2.4));
+ if(idle)copy(536,107,61,173,0,idle);
+ const blink=pulse(cycle(3.6),.04,.20)+pulse(cycle(3.6),.23,.39);
+ for(const x of [546,586]){
+  box(x-2,116+idle,5,3,'#b65f17');
+  if(blink>.05){g.globalAlpha=blink;box(x-3,115+idle,7,4,'#fff4a1');g.globalAlpha=1;glow(x,116+idle,13,'#ffad36',blink*.82)}
+ }
+ // Three laser heads sweep behind their window frames, out of phase.
+ for(const [x,y,w,lightX,lightY,period,offset] of [[318,1417,73,420,1345,6.9,2.3],[644,940,74,724,866,7.8,5.1],[806,952,63,884,866,8.4,.5]]){
+  const p=cycle(period,offset),k=Math.min(1,pulse(p,.03,.75)*3.5);
+  const led=.2+.8*pulse(cycle(2.75,offset),0,.64);
+  g.globalAlpha=led;box(lightX-3,lightY-1,7,5,'#a7ff86');g.globalAlpha=1;glow(lightX,lightY,10,'#69fd9b',led*.55);
+  if(k<.03)continue;
+  g.save();g.beginPath();g.rect(x,y,w,17);g.clip();
+  const pX=round(x+5+(w-10)*(.5-.5*Math.cos(tau*(p-.03)/.72))),pY=y+11+round(2*Math.sin(tau*p*3));
+  glow(pX,pY,16,'#44edff',.8*k);
+  g.globalAlpha=k;box(pX-1,y,3,pY-y,'#74eeff');box(pX-4,pY,9,2,'#f5ffff');box(pX-1,pY-1,3,4,'white');
+  for(let i=0;i<3;i++)box(pX+(i-1)*5,pY+3+round(2*Math.sin(t*11+i)),2,2,'#ffd57c');
+  g.restore();
+ }
+ // Turret punch and four press brakes. Only the moving tooling is redrawn.
+ const stroke=p=>p<.30?.5-.5*Math.cos(Math.PI*p/.30):p<.48?1:p<.9?.5+.5*Math.cos(Math.PI*(p-.48)/.42):0;
+ const press=round(stroke(Math.min(1,cycle(4.9,1.5)*3))*7);
+ if(press){box(123,1413,18,press+1,'#d49906');copy(121,1412,23,18,0,press)}
+ for(const [i,x] of [59,170,274,378].entries()){
+  const d=round(6*stroke(Math.min(1,cycle(7.3+i*.31,[.3,4.2,6.9,2.1][i])*2.45)));
+  if(d){box(x,1268,60,d,'#132747');copy(x,1268,60,9,0,d)}
+ }
+ // Grinding wheels.
+ for(const [x,offset] of [[83,1.7],[197,5.3]]){
+  const p=cycle(8.2,offset);spark(x+1,191,pulse(p,.04,.29),p*4,true,-1);
+ }
+ // Industrial arms with a fixed pedestal, elbow, and a short torch traverse.
+ function robot(dx,offset){
+  const p=cycle(7.6,offset),reach=(.5-.5*Math.cos(tau*p)),arc=Math.min(1,2.2*pulse(p,.13,.65));
+  const wx=665+dx+round(10*reach),wy=350+round(2*Math.sin(tau*p)),ex=690+dx+round(5*reach),ey=328-round(3*reach);
+  const strokeLine=(x1,y1,x2,y2,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+  const pivot=(x,y,r)=>{for(const [rr,c] of [[r+2,'#241900'],[r,'#ffcb08'],[r-2,'#ffe747'],[3,'#75521a'],[1.6,'#ffbd0d']]){g.beginPath();g.arc(x,y,rr,0,tau);g.fillStyle=c;g.fill()}};
+  g.save();g.translate(dx,0);
+  // Local backing for the moving joints, copying only unoccupied mesh and wall pixels.
+  g.beginPath();g.moveTo(646,372);g.lineTo(649,342);g.lineTo(682,315);g.lineTo(700,315);g.lineTo(728,341);g.lineTo(711,355);g.lineTo(691,343);g.lineTo(687,375);g.lineTo(683,387);g.lineTo(646,387);g.closePath();g.clip();
+  for(let x=645;x<730;x+=7)g.drawImage(src,644,315,7,55,x,315,7,55);
+  for(let x=645;x<730;x+=7)g.drawImage(src,644,348,7,15,x,367,7,15);
+  box(646,374,42,13,'#081528');box(647,377,40,10,'#adc8e7');box(650,381,34,6,'#1e4b8a');
+  g.restore();g.save();g.lineCap='round';
+  for(const [a,b,u,v] of [[721+dx,351,ex,ey],[ex,ey,wx,wy]]){
+   strokeLine(a,b,u,v,19,'#21180c');strokeLine(a,b,u,v,14,'#d28a03');strokeLine(a,b-1,u,v-1,12,'#ffce08');strokeLine(a,b-4,u,v-4,3,'#ffef76');
   }
-  marker.dataset.active=String(data.active[key]>0);marker.dataset.empty=String(data.counts[key]===0);
-  marker.querySelector('b').textContent=num(data.counts[key]);
-  marker.querySelector('small span').textContent='เริ่ม '+num(data.active[key]);
-  marker.title=point.label+' · '+num(data.counts[key])+' PO ตามสถานะล่าสุด · เริ่มงาน '+num(data.active[key])+' PO (ไม่ใช่สถานะเครื่องจริง)';
+  pivot(ex,ey,8);pivot(721+dx,351,6);
+  strokeLine(wx,wy+2,wx,369,7,'#091727');strokeLine(wx,wy+4,wx,366,3,'#6796b0');
+  g.restore();spark(wx,372,arc*(.88+.1*Math.sin(t*9)),p*3);
  }
-}
-function sfAnimateTransfers(layer,moves){
- if(sfReadFailed||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)return;
- const rect=layer.getBoundingClientRect();if(rect.width<20||rect.height<20)return;
- for(const [i,m] of moves.slice(0,5).entries()){
-  const from=SF_MOTION_POINTS[m.from],to=SF_MOTION_POINTS[m.to],up=to.road<from.road;
-  const x=(up ? .60 : .54)*rect.width,first=from.road/100*rect.height,last=to.road/100*rect.height;
-  const token=document.createElement('div');token.className='sf-transfer';token.dataset.up=String(up);token.setAttribute('aria-hidden','true');
-  token.innerHTML='<span class="sf-forklift-sprite"></span><b>+'+num(m.n)+'</b>';
-  layer.append(token);
-  if(!token.animate){token.remove();continue;}
-  const xy=y=>'translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%)';
-  const anim=token.animate([{transform:xy(first),opacity:0,offset:0},{transform:xy(first),opacity:1,offset:.12},{transform:xy(last),opacity:1,offset:.87},{transform:xy(last),opacity:0,offset:1}],{duration:Math.min(5200,2100+Math.abs(last-first)*5),delay:i*260,easing:'linear',fill:'both'});
-  anim.onfinish=()=>{token.remove();const marker=layer.querySelector('[data-station="'+m.to+'"]');if(marker){marker.dataset.arrival='false';requestAnimationFrame(()=>{if(marker.isConnected){marker.dataset.arrival='true';setTimeout(()=>{if(marker.isConnected)marker.dataset.arrival='false'},1600)}})}};
-  anim.oncancel=()=>token.remove();
+ robot(0,.6);robot(154,4.4);
+ // Slow, staggered light on the actual benches, never on the department signs.
+ const benches=[];
+ for(let i=0;i<7;i++){benches.push([148,579+66.4*i],[350,579+66.4*i])}
+ benches.push([91,373],[205,373],[91,432],[205,432],[709,740],[857,740],[709,804],[857,804]);
+ for(let i=0;i<benches.length;i++){
+  const p=cycle(23.1,((i*9)%22)*1.05),k=pulse(p,0,.105);
+  if(k>.02)spark(benches[i][0]+round(p*58),benches[i][1],k*(.91+.08*Math.cos(t*9)),p*8);
  }
+ // Engineering monitor.
+ const screen=cycle(6.4,1.5);
+ g.save();g.beginPath();g.rect(294,1586,25,11);g.clip();
+ g.globalAlpha=.7;box(294,1586+screen*11,25,2,'#78f6ff');
+ for(let i=0;i<3;i++)box(295,1587+3*i,round(3+((screen*22+8*i)%17)),1,'#b6ffff');g.restore();
+ // Small original sprites. Their boots stay anchored while the head turns occasionally.
+ function worker(x,y,phase,face,visor=false,size=1){
+  const p=cycle(9.7+phase*.19,phase*1.87),turn=p<.11||p>.84?0:p<.46?face:-face;
+  const outline='#0b1224',gold='#ffcb14';
+  g.save();g.translate(x,y);g.scale(size,size);
+  g.fillStyle='#15153442';g.beginPath();g.ellipse(0,0,12,3,0,0,tau);g.fill();
+  box(-9,-8,8,9,outline);box(1,-8,8,9,outline);box(-7,-8,5,5,'#295fa8');box(2,-8,5,5,'#295fa8');
+  box(-11,-17,22,10,outline);box(-8,-20,16,14,outline);box(-6,-19,12,11,'#1359a7');box(-5,-18,10,6,'#348ce1');
+  box(-9,-15,3,5,'#ffbe68');box(6,-15,3,5,'#ffbe68');box(-4,-13,8,2,'#98def9');box(-1,-18,2,4,'#ffe6b3');
+  g.translate(turn,turn===0?1:0);
+  box(-9,-29,18,10,outline);box(-6,-22,12,5,outline);box(-7,-28,14,7,'#efab57');box(-5,-23,10,4,'#ffd18b');
+  box(-10,-34,20,8,outline);box(-7,-37,14,4,outline);box(-4,-39,8,4,outline);box(-12,-30,24,5,outline);
+  box(-8,-33,16,5,gold);box(-6,-35,12,6,gold);box(-3,-37,6,6,'#ffde45');box(-10,-29,20,2,gold);box(-5,-34,4,2,'#fff7b3');
+  if(visor){box(-8+turn,-26,16,10,outline);box(-6+turn,-25,12,7,'#364962');box(-5+turn*2,-24,10,3,'#71d5e1');box(-4+turn*2,-24,4,1,'#efffff')}
+  else{box(-4+turn*2,-24,2,3,outline);box(2+turn*2,-24,2,3,outline);box(-1+turn,-21,3,1,'#b37539')}
+  g.restore();
+ }
+ for(const [i,w] of [[65,599,1,1],[442,732,-1,1],[65,865,1,1],[259,997,1,1],[150,454,1,1,.64],[768,829,-1,1,.83],[38,1296,1,0,.75],[448,1305,-1,0,.72],[41,1465,1,0,.78],[304,1483,1,0,.8],[145,228,-1,0,.91],[342,1642,-1,0,.87]].entries())worker(w[0],w[1],i,w[2],w[3],w[4]);
 }
+let sfAmbientStop=null;
+function sfAmbientMount(map){
+ if(sfAmbientStop)sfAmbientStop();
+ const c=map.querySelector('canvas'),img=map.querySelector('img'),g=c?.getContext('2d');
+ if(!g||!img)return;
+ const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+ let frame=0,last=-1e3,visible=true,closed=false,observer;
+ function dispose(){
+  if(closed)return;closed=true;cancelAnimationFrame(frame);observer?.disconnect();
+  document.removeEventListener('visibilitychange',resume);reduce?.removeEventListener?.('change',resume);img.removeEventListener('load',resume);
+  if(sfAmbientStop===dispose)sfAmbientStop=null;
+ }
+ function draw(ms){
+  frame=0;if(!map.isConnected){dispose();return}
+  if(closed||!visible||document.hidden||reduce?.matches)return;
+  if(ms-last>=65){sfAmbientFrame(g,img,ms/1000);last=ms}
+  frame=requestAnimationFrame(draw);
+ }
+ function resume(){
+  if(!map.isConnected){dispose();return}
+  cancelAnimationFrame(frame);frame=0;
+  if(closed||!img.complete||!img.naturalWidth)return;
+  if(reduce?.matches){g.clearRect(0,0,941,1672);return}
+  if(visible&&!document.hidden)frame=requestAnimationFrame(draw);
+ }
+ sfAmbientStop=dispose;
+ if(window.IntersectionObserver){observer=new IntersectionObserver(entries=>{visible=entries[entries.length-1].isIntersecting;resume()});observer.observe(map)}
+ img.addEventListener('load',resume);document.addEventListener('visibilitychange',resume);reduce?.addEventListener?.('change',resume);resume();
+}
+
 function sfFactory(root=$('content')){
- const rows=sfRows(),newSnapshot=sfTVSnap!==snapshot,firstSnapshot=sfTVSnap===null;
- const data=sfMotionData(rows,firstSnapshot?null:sfTVPrev),counts=data.counts,active=Object.values(data.active).reduce((n,v)=>n+v,0);
- const firstMount=!root.querySelector('#sfPixelMap');
- if(firstMount){
-  root.innerHTML='<section class="sf-factory sf-pixel" id="sfFactory"><div class="sf-tvhead"><div><b>Factory Live</b><br><small id="sfTVTime"></small></div><button id="sfTVFull" type="button">เต็มจอ</button></div><div class="sf-map" id="sfPixelMap"><img src="./factory-map-p15.webp" alt="ผังโรงงาน SM LAB แบบพิกเซล 2 มิติ"><div class="sm-live-motion" id="sfMotionLayer"></div><div class="sf-progress" id="sfProgress" aria-label="ความคืบหน้าของ PO คงเหลือ"></div></div><div class="sf-motion-summary" id="sfMotionSummary"></div><div class="sf-map-note" id="sfProgressNote"></div><div class="sf-totals" id="sfTVTotals"></div></section>';
+ const rows=sfRows(),counts=Object.fromEntries(SF_STATIONS.map(([k])=>[k,0]));
+ for(const j of rows)counts[sfStatus(j)[0]]++;
+ if(!root.querySelector('#sfPixelMap')){
+  root.innerHTML='<section class="sf-factory sf-pixel" id="sfFactory"><div class="sf-tvhead"><div><b>Factory Live</b><br><small id="sfTVTime"></small></div><button id="sfTVFull" type="button">เต็มจอ</button></div><div class="sf-map" id="sfPixelMap"><img src="./factory-map-p15.webp" alt="ผังโรงงาน SM LAB แบบพิกเซล 2 มิติ"><canvas class="sm-live-motion" width="941" height="1672" aria-hidden="true"></canvas><div class="sf-progress" id="sfProgress" aria-label="ความคืบหน้าของ PO คงเหลือ"></div></div><div class="sf-map-note" id="sfProgressNote"></div><div class="sf-totals" id="sfTVTotals"></div></section>';
   $('sfTVFull').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else if($('sfFactory').requestFullscreen)$('sfFactory').requestFullscreen().catch(()=>showToast('เบราว์เซอร์ไม่รองรับเต็มจอ',true));else showToast('เบราว์เซอร์ไม่รองรับเต็มจอ',true)};
  }
+ if(!sfAmbientStop||!$('sfPixelMap').dataset.ambient){sfAmbientMount($('sfPixelMap'));$('sfPixelMap').dataset.ambient='1'}
  cancelAnimationFrame(sfTVFrame);sfFreshness();
- const p=sfProgress(jobs()),layer=$('sfMotionLayer');
- sfMotionBadges(layer,data);
- if(newSnapshot){
-  if(!firstSnapshot&&data.changed){
-   sfTVSummary={changed:data.changed,at:clock(snapshotReadAt)};
-   requestAnimationFrame(()=>{if(layer.isConnected&&sfTVSnap===snapshot)sfAnimateTransfers(layer,data.moves)});
-  }
-  sfTVPrev=data.next;sfTVSnap=snapshot;
- }
- $('sfMotionSummary').innerHTML='<strong>เริ่มงาน '+num(active)+' PO</strong><span>'+(sfTVSummary?'เปลี่ยนขั้น '+num(sfTVSummary.changed)+' PO · '+esc(sfTVSummary.at):'รอการเปลี่ยนขั้นล่าสุด')+'</span>';
- // Transition only from previous value on a new snapshot, never reset the bars on every repaint.
- const previous=sfTVProgress,changed=!previous||p.stages.some((s,i)=>s.percent!==previous[i]);
- if(firstMount||changed){
-  $('sfProgress').innerHTML='<div class="sf-progress-total"><span>PO '+num(p.total)+'</span><b>'+(p.total?'100%':'—')+'</b></div>'+p.stages.map((s,i)=>'<div class="sf-progress-row" title="'+esc(s.label+' ผ่านถึงขั้น '+s.done+' / '+p.total+' PO')+'"><span>'+esc(s.label)+'</span><b>'+(s.percent===null?'—':s.percent+'%')+'</b><span class="sf-progress-track"><span class="sf-progress-fill" style="width:'+(previous?.[i]??s.percent??0)+'%"></span></span></div>').join('');
-  const progress=$('sfProgress');requestAnimationFrame(()=>{if(!progress.isConnected)return;requestAnimationFrame(()=>{if(progress.isConnected)progress.querySelectorAll('.sf-progress-fill').forEach((el,i)=>el.style.width=(p.stages[i].percent??0)+'%')})});
- }else{
-  const progress=$('sfProgress');progress.querySelector('.sf-progress-total span').textContent='PO '+num(p.total);
-  progress.querySelector('.sf-progress-total b').textContent=p.total?'100%':'—';
-  progress.querySelectorAll('.sf-progress-row').forEach((el,i)=>el.title=p.stages[i].label+' ผ่านถึงขั้น '+p.stages[i].done+' / '+p.total+' PO');
- }
- sfTVProgress=p.stages.map(s=>s.percent);
- $('sfProgressNote').textContent='PO คงเหลือเดือนก่อน + ถึง '+smMonitorMonth(p.month)+' · ผ่านถึงขั้นตามสถานะล่าสุด (ไม่รวม PO ที่ปิดแล้ว)'+(p.unknown?' · ไม่ทราบสถานะ '+num(p.unknown)+' PO':'')+(p.undated?' · ไม่ระบุวันส่ง '+num(p.undated)+' PO':'')+' · รถแสดงการเปลี่ยนขั้น ไม่ใช่ตำแหน่งจริง';
+ const p=sfProgress(jobs());
+ $('sfProgress').innerHTML='<div class="sf-progress-total"><span>PO '+num(p.total)+'</span><b>'+(p.total?'100%':'—')+'</b></div>'+p.stages.map(s=>'<div class="sf-progress-row" title="'+esc(s.label+' ผ่านถึงขั้น '+s.done+' / '+p.total+' PO')+'"><span>'+esc(s.label)+'</span><b>'+(s.percent===null?'—':s.percent+'%')+'</b><span class="sf-progress-track"><span class="sf-progress-fill" style="width:'+(s.percent??0)+'%"></span></span></div>').join('');
+ $('sfProgressNote').textContent='PO คงเหลือเดือนก่อน + ถึง '+smMonitorMonth(p.month)+' · ผ่านถึงขั้นตามสถานะล่าสุด (ไม่รวม PO ที่ปิดแล้ว)'+(p.unknown?' · ไม่ทราบสถานะ '+num(p.unknown)+' PO':'')+(p.undated?' · ไม่ระบุวันส่ง '+num(p.undated)+' PO':'')+' · ภาพเคลื่อนไหวจำลอง';
  $('sfTVTotals').innerHTML=SF_STATIONS.map(([k,n])=>'<span>'+esc(n)+' <b>'+num(counts[k])+'</b></span>').join('');
 }
 function sfDraw(c,counts,moves,t){
