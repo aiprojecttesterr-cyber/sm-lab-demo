@@ -1923,7 +1923,7 @@ const due=value=>value?clock(value+'T12:00:00+07:00').split(' ')[0]:'—';
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const deadline=days=>{const d=new Date(today()+'T12:00:00+07:00');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);};
 MENU.push({id:'flow',label:'คิวงานผลิต',title:'คิวงานผลิต'},{id:'factory3d',label:'Factory Live',title:'Factory Live'});
-const ACTIVE={scan:'สแกนงาน',production:'งานอยู่ที่ไหน',pmix:'PMIX',planning:'กระดานวางแผนงาน'};
+const ACTIVE={weekly:'ตารางรายสัปดาห์',scan:'สแกนงาน',production:'งานอยู่ที่ไหน',pmix:'PMIX',planning:'กระดานวางแผนงาน'};
 const SESSION_KEY='sm-lab-real-trial-session';
 const PROCESS={
   10:['POS','รับใบสั่งผลิต','รอผลิต'],20:['PMIXS','เริ่มเตรียมโปรแกรม','PMIX'],25:['PMIXF','เตรียมโปรแกรมเสร็จ','PMIX'],
@@ -2017,11 +2017,11 @@ async function loadSnapshot(refreshImages=false){
 }
 function initialView(){
   const id=location.hash.slice(1);
-  return MENU.some(m=>m.id===id)?id:'dashboard';
+  return id==='weekly'||MENU.some(m=>m.id===id)?id:'dashboard';
 }
 // Navigation state stays in this tab. URLs contain only the module name.
 const sections=[
- ['งานหลัก',['dashboard','production','scan','orders','qc']],
+ ['งานหลัก',['dashboard','production','weekly','scan','orders','qc']],
  ['วางแผนการผลิต',['planning','capacity','simulation','pmix','engineering']],
  ['หน้างานผลิต',['flow','factory3d','cutting','bending','spot','welding','grinding']],
  ['คุณภาพและติดตาม',['rework','tasks','assistant','vision']],
@@ -2029,6 +2029,7 @@ const sections=[
  ['จัดการระบบ',['data','master','integration','settings']]
 ];
 const uiPath={
+ weekly:'M3 5h18v16H3z M3 10h18 M3 15h18 M9 10v11 M15 10v11 M7 3v4 M17 3v4',
  dashboard:'M3 3h7v7H3z M14 3h7v11h-7z M3 14h7v7H3z M14 18h7v3h-7z',
  production:'M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13z M15 9a3 3 0 1 0-6 0 3 3 0 0 0 6 0',
  scan:'M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M7 8v8m3-8v8m4-8v8m3-8v8',
@@ -2048,19 +2049,23 @@ const uiPath={
 function glyph(key){return '<svg aria-hidden="true" class="uiIcon" viewBox="0 0 24 24"><path d="'+(uiPath[key]||uiPath.list)+'"/></svg>'}
 const uiLabel=id=>ACTIVE[id]||floor.titles[id]||MENU.find(m=>m.id===id)?.label||'SM LAB';
 const uiGroup=id=>sections.findIndex(s=>s[1].includes(id));
-function navButton(id,label){
- return '<button class="nav-item '+(view===id?'active':'')+'" type="button" data-nav="'+id+'" '+(view===id?'aria-current="page"':'')+'>'+glyph(id)+esc(label)+'</button>';
+// Both entry points use the original SM FLOW matrix and its existing filters.
+const workRoute=tab=>tab==='week'?'weekly':'production';
+const activeRoute=()=>view==='production'?workRoute(workTab):view;
+function navButton(id,label,groupWork=false){
+ const active=id===activeRoute()||(groupWork&&id==='production'&&activeRoute()==='weekly');
+ return '<button class="nav-item '+(active?'active':'')+'" type="button" data-nav="'+id+'" '+(active?'aria-current="page"':'')+'>'+glyph(id)+esc(label)+'</button>';
 }
 function nav(){
  if(previewMode)return roleNav();
  const current=uiGroup(view);
  $('sectionName').textContent='SM LAB  /  '+sections[current][0];
- document.title=uiLabel(view)+' · SM LAB';
+ document.title=uiLabel(activeRoute())+' · SM LAB';
  $('menu').innerHTML=sections.map(([name,ids],i)=>{
   const links=ids.map(id=>navButton(id,uiLabel(id))).join('');
   return i?'<details class="group" '+(i===current?'open':'')+'><summary>'+glyph(ids[0])+name+glyph('arrow')+'</summary>'+links+'</details>':'<div class="firstLinks">'+links+'</div>';
  }).join('');
- $('mobileMenu').innerHTML=[['dashboard','ภาพรวม'],['production','หางาน'],['scan','สแกน'],['qc','ตรวจ QC']].map(([id,label])=>navButton(id,label)).join('')+'<button class="nav-item '+(!['dashboard','production','scan','qc'].includes(view)?'active':'')+'" type="button" data-menu>'+glyph('menu')+'เมนู</button>';
+ $('mobileMenu').innerHTML=[['dashboard','ภาพรวม'],['production','หางาน'],['scan','สแกน'],['qc','ตรวจ QC']].map(([id,label])=>navButton(id,label,true)).join('')+'<button class="nav-item '+(!['dashboard','production','scan','qc'].includes(view)?'active':'')+'" type="button" data-menu>'+glyph('menu')+'เมนู</button>';
  $('backPage').hidden=!history.state?.smBack;
  $('menuSearch').value='';
  $('menuEmpty').hidden=true;
@@ -2078,7 +2083,7 @@ $('menuSearch').oninput=e=>{
  if(!q){nav();return}
  let count=0;
  for(const b of $('menu').querySelectorAll('[data-nav]')){
-  b.hidden=!norm(b.textContent+' '+b.dataset.nav+' '+sections[uiGroup(b.dataset.nav)][0]).includes(q);if(!b.hidden)count++;
+  b.hidden=!norm(b.textContent+' '+(b.dataset.nav==='weekly'?'SM FLOW งานอยู่ที่ไหน ':'')+b.dataset.nav+' '+sections[uiGroup(b.dataset.nav)][0]).includes(q);if(!b.hidden)count++;
  }
  for(const g of $('menu').querySelectorAll('details')){g.hidden=![...g.querySelectorAll('button')].some(b=>!b.hidden);g.open=!g.hidden}
  $('menuEmpty').hidden=!!count;
@@ -2110,7 +2115,7 @@ function restore(info){
 }
 function recordRoute(id,replace=false){
  if(previewMode){
-  if(!replace&&view!==id)previewStack.push(view);
+  if(!replace&&route)previewStack.push({id:activeRoute(),key:route});
   route=crypto.randomUUID();return;
  }
  route=crypto.randomUUID();
@@ -2118,24 +2123,26 @@ function recordRoute(id,replace=false){
  $('backPage').hidden=replace;
 }
 function navigate(id,opt={}){
+ const target=id;
+ if(id==='weekly')id='production';
  if(!previewAllows(id))return;
  if(previewMode&&opt.pop)opt={...opt,previewBack:true,pop:false};
  if(!MENU.some(m=>m.id===id)||!snapshot)return;
  drawer(false);
- if(route&&id===view&&!opt.pop&&!opt.filter&&!opt.job&&!opt.dept){
-  if(id==='production'&&workTab!=='list')changeWork('list');
+ if(route&&id===view&&!opt.pop&&!opt.previewBack&&!opt.filter&&!opt.job&&!opt.dept){
+  if(id==='production'){const tab=target==='weekly'?'week':'list';if(tab!==workTab)changeWork(tab)}
   nav();window.scrollTo(0,0);return
  }
  const ticket=++navVersion;
- const info=opt.pop?routes.get(history.state?.smRoute):null;
+ const info=opt.previewBack?routes.get(opt.key):opt.pop?routes.get(history.state?.smRoute):null;
  remember();
- if(opt.pop&&info?.id===id)route=history.state.smRoute;
- else recordRoute(id,!route||!!opt.pop||!!opt.previewBack);
+ if(info?.id===id)route=opt.previewBack?opt.key:history.state.smRoute;
+ else recordRoute(target,!route||!!opt.pop||!!opt.previewBack);
  cancelScanFeedback();stopCamera();cancelPlanningDrag();if($('detail').open)$('detail').close();
  $('holeTrial')?.close();$('smMonthlyDialog')?.close();
  sfAmbientStop?.();floor.close();view=id;restore(info);
  if(opt.dept){smWorkClear();workTab='list';productionFilter.dept=opt.dept}
- if(id==='production'&&!opt.pop&&!opt.dept&&workTab!=='list')workTab='list';
+ if(id==='production'&&!info)workTab=target==='weekly'?'week':'list';
  if(floor.titles[id]&&id!=='capacity')floor.prepare(id,info?.floor,opt);
  nav();const result=render();window.scrollTo(0,0);
  $('screenTitle').focus({preventScroll:true});
@@ -2153,7 +2160,7 @@ window.addEventListener('popstate',()=>{
  if(!snapshot||$('workspace').hidden)return;
  const dialog=document.querySelector('dialog[open]');
  if(dialog&&route&&history.state?.smRoute!==route){
-  history.pushState({smRoute:route,smBack:!!history.state?.smRoute},'','#'+view);
+  history.pushState({smRoute:route,smBack:!!history.state?.smRoute},'','#'+activeRoute());
   if(dialog.id==='floorDialog')floor.dismiss();else dialog.close();
   return;
  }
@@ -2161,13 +2168,13 @@ window.addEventListener('popstate',()=>{
 });
 function changeWork(tab,change){
  if(!['list','week','month'].includes(tab))return;
- if(tab!==workTab){remember();recordRoute('production')}
- workTab=tab;change?.();renderProduction();window.scrollTo(0,0);
+ if(tab!==workTab){remember();recordRoute(workRoute(tab))}
+ workTab=tab;change?.();nav();render();window.scrollTo(0,0);
 }
 
 
 function render(){
-  $('screenTitle').textContent=ACTIVE[view]||floor.titles[view]||MENU.find(m=>m.id===view)?.title||'SM LAB';
+  $('screenTitle').textContent=activeRoute()==='weekly'?'งานอยู่ที่ไหน · รายสัปดาห์':ACTIVE[view]||floor.titles[view]||MENU.find(m=>m.id===view)?.title||'SM LAB';
   if(view==='production')renderProduction();
   else if(view==='pmix')renderPMIX();
   else if(view==='scan')renderScan();
@@ -3834,7 +3841,7 @@ function viewPreset(area,lead){
  if(codes&&area!=='delivery')pages.push('scan');
  if(lead)pages.push('orders','production','tasks');
  if(lead&&planning)pages.push('capacity');
- const allowed=[...new Set(pages)];
+ const allowed=[...new Set(pages.flatMap(id=>id==='production'?[id,'weekly']:[id]))];
  const label=(lead?'หัวหน้า':'พนักงาน')+' · '+name;
  const events=floor.previewEvents(),byJob=new Map();
  for(const ev of events){
@@ -3911,9 +3918,9 @@ const previewAllows=id=>!previewMode||previewMode.allowed.includes(id);
 function roleNav(){
  const {allowed,label}=previewMode;
  $('sectionName').textContent=label;
- document.title=uiLabel(view)+' · '+label;
+ document.title=uiLabel(activeRoute())+' · '+label;
  $('menu').innerHTML='<div class="firstLinks">'+allowed.map(id=>navButton(id,uiLabel(id))).join('')+'</div>';
- const short={production:'หางาน',orders:'ใบงาน',planning:'แผน',engineering:'เอกสาร',qc:'ตรวจ QC',scan:'สแกน',rework:'งานแก้',tasks:'ติดตาม',stock:'คลัง',purchasing:'จัดซื้อ',packing:'แพ็ก',delivery:'จัดส่ง',spot:'เชื่อมนอต'};
+ const short={weekly:'สัปดาห์',production:'หางาน',orders:'ใบงาน',planning:'แผน',engineering:'เอกสาร',qc:'ตรวจ QC',scan:'สแกน',rework:'งานแก้',tasks:'ติดตาม',stock:'คลัง',purchasing:'จัดซื้อ',packing:'แพ็ก',delivery:'จัดส่ง',spot:'เชื่อมนอต'};
  const bar=$('mobileMenu'),links=allowed.slice(0,4);
  bar.style.gridTemplateColumns='repeat('+(links.length+1)+',minmax(0,1fr))';
  bar.innerHTML=links.map(id=>navButton(id,short[id]||uiLabel(id))).join('')+'<button class="nav-item" type="button" data-menu>'+glyph('menu')+'เมนู</button>';
@@ -3926,7 +3933,7 @@ function bootPreview(){
  session={user:{id:p.userId}};
  snapshot=structuredClone(p.data);snapshotReadAt=new Date();
  $('login').hidden=true;$('workspace').hidden=false;
- $('backPage').onclick=()=>{if(previewStack.length)navigate(previewStack.pop(),{pop:true})};
+ $('backPage').onclick=()=>{if(previewStack.length){const prev=previewStack.pop();navigate(prev.id,{pop:true,key:prev.key})}};
  const protect=()=>{
   for(const b of document.querySelectorAll('[data-nav],[data-task],[data-fh="go"],[data-fh="target"],[data-scan-order]')){
    const id=b.dataset.nav||b.dataset.task||(b.hasAttribute('data-scan-order')?'scan':b.dataset.arg);
