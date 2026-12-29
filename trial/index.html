@@ -929,6 +929,23 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:1100px){.sf-stage-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:640px){.sf-primary{gap:8px}.sf-primary>div:first-child{width:100%}.sf-switch button{flex:1;padding:9px 7px;font-size:14px}.sf-actions{width:100%;justify-content:flex-end}.sf-stage-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.sf-stage-tile{min-height:65px;padding:8px}.sf-stage-tile b{font-size:22px}.sf-section{padding:9px;border-radius:11px}.sf-searchbox{flex:1 1 100%}.sf-filterbar{gap:5px}.sf-filterbar button{padding:7px;font-size:11px;min-height:36px}.sf-cardgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sf-job .pl-card-photo{min-height:102px}.sf-job .pl-card-title,.sf-job .pl-card-part{font-size:11px}.sf-job .sf-state strong,.sf-job-top,.sf-open{font-size:11px}.sf-job-top{padding:6px}.sf-urgent{padding:2px 4px;font-size:10px}.sf-detail-actions{grid-template-columns:1fr}.sf-pager button{padding:5px 8px}.sf-result-head{justify-content:center}.sf-result-head small{margin-right:auto}}
 @media(max-width:340px){.sf-cardgrid{grid-template-columns:1fr}.sf-stage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style><style>
+/* P15 Factory Live: locked portrait artwork plus a live PO progress panel. */
+.sf-factory.sf-pixel{background:#08152f;padding:8px;gap:8px;justify-items:center}
+.sf-pixel .sf-tvhead{width:100%}
+.sf-pixel .sf-map{position:relative;width:min(100%,560px);container-type:inline-size;aspect-ratio:941/1672;overflow:hidden;background:#09152e;margin:auto}
+.sf-pixel .sf-map img{display:block;width:100%;height:100%;object-fit:contain}
+.sf-pixel .sf-progress{position:absolute;left:66.3%;top:78.3%;width:31.2%;height:20.1%;display:flex;flex-direction:column;justify-content:space-around;padding:0 1.2cqw;color:#f1f7ff;font-size:3.05cqw;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}
+.sf-pixel .sf-progress-total{display:flex;justify-content:space-between;align-items:center;font-size:3.5cqw;color:#ffe270;padding-bottom:.5cqw;border-bottom:1px solid #4d6789}
+.sf-pixel .sf-progress-row{display:grid;grid-template-columns:1fr auto;gap:.6cqw;align-items:center}
+.sf-pixel .sf-progress-track{grid-column:1/-1;height:.85cqw;background:#26395b;overflow:hidden}
+.sf-pixel .sf-progress-fill{display:block;height:100%;background:#72e0ae}
+.sf-pixel .sf-progress-row b{color:#a9efba}
+.sf-pixel .sf-map-note{font-size:12px;color:#bcd0e7;max-width:560px;text-align:center;line-height:1.4}
+.sf-pixel .sf-totals{justify-content:center}
+.sf-pixel:fullscreen{overflow:auto;align-items:center;justify-content:flex-start}
+.sf-pixel:fullscreen .sf-map{flex:none;width:min(100%,calc((100dvh - 160px)*941/1672));max-width:560px}
+@media(max-width:600px){.sf-factory.sf-pixel{padding:4px}.sf-pixel .sf-map{width:100%}.sf-pixel .sf-tvhead{padding:4px}.sf-pixel .sf-map-note{font-size:11px}}
 </style></head>
 <body>
 <div id="login" class="login-wrap">
@@ -969,7 +986,7 @@ body:has(dialog[open]){overflow:hidden}
   <div class="tagline"><h2>ศูนย์ควบคุมงานผลิต</h2><p>วางแผนงาน &nbsp; / &nbsp; ติดตามใบงาน &nbsp; / &nbsp; ตรวจคุณภาพ</p></div>
  </div>
  <form id="loginForm" class="login-card">
-  <div><span class="trialLabel">ระบบทดลอง · P14</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
+  <div><span class="trialLabel">ระบบทดลอง · P15</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
   <label>อีเมล<input id="email" type="email" autocomplete="username" required placeholder="name@example.com"></label>
   <div><label for="password">รหัสผ่าน</label><div class="passwordLine"><input id="password" type="password" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน"><button type="button" id="passwordToggle" aria-pressed="false">แสดง</button></div></div>
   <button class="btn" type="submit">เข้าสู่ระบบ <span aria-hidden="true">→</span></button><div id="loginMessage" role="status"></div>
@@ -1431,7 +1448,7 @@ function renderPlanningBoard(){
   const scheduled=b.jobs.filter(job=>days.includes(job.day));
   const selected=b.jobs.find(job=>job.id===b.selected);
   $('content').innerHTML='<div class="planning-app" id="planningApp">'
-    +'<div class="sf-bar"><button class="btn secondary" data-nav="flow">คิวงานผลิต</button><button class="btn secondary" data-nav="factory3d">Factory Live 3D</button></div>'
+    +'<div class="sf-bar"><button class="btn secondary" data-nav="flow">คิวงานผลิต</button><button class="btn secondary" data-nav="factory3d">Factory Live</button></div>'
     +pcTry(b)
     +'<section class="pl-top"><div class="pl-context"><span class="pl-demo">PO จริงจาก Supabase</span><span>'+(b.original?'ทดลองเท่านั้น':'แผนบันทึกเฉพาะเบราว์เซอร์นี้')+'</span></div><div class="pl-top-actions">'
     +'<button class="pl-btn" type="button" data-pl-action="undo" '+(b.undo.length?'':'disabled')+'>ย้อนการจัดแผน</button>'
@@ -1794,7 +1811,7 @@ const clock=value=>value?new Date(value).toLocaleString('th-TH-u-ca-gregory',{ti
 const due=value=>value?clock(value+'T12:00:00+07:00').split(' ')[0]:'—';
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const deadline=days=>{const d=new Date(today()+'T12:00:00+07:00');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);};
-MENU.push({id:'flow',label:'คิวงานผลิต',title:'คิวงานผลิต'},{id:'factory3d',label:'Factory Live 3D',title:'Factory Live 3D'});
+MENU.push({id:'flow',label:'คิวงานผลิต',title:'คิวงานผลิต'},{id:'factory3d',label:'Factory Live',title:'Factory Live'});
 const ACTIVE={scan:'สแกนงาน',production:'งานอยู่ที่ไหน',pmix:'PMIX',planning:'กระดานวางแผนงาน'};
 const SESSION_KEY='sm-lab-real-trial-session';
 const PROCESS={
@@ -2127,7 +2144,7 @@ function sfRefreshCards(){
  const prev='<button type="button" data-sf-page="-1" '+(sfPage===0?'disabled':'')+'>‹ ก่อนหน้า</button>',next='<button type="button" data-sf-page="1" '+(sfPage>=pages-1?'disabled':'')+'>ถัดไป ›</button>';
  const pager=pages>1?'<nav class="sf-pager" aria-label="หน้าใบงาน">'+prev+'<b>'+num(sfPage+1)+' / '+num(pages)+'</b>'+next+'</nav>':'';
  const empty='<div class="sf-empty-card"><b>'+(!scheduled&&sfScope==='day'?'ยังไม่มีข้อมูลคิวแผน':'ไม่พบงานในรายการนี้')+'</b><span>'+((sfSearch||sfFilter!=='all')?'ลองล้างตัวกรองหรือเปลี่ยนคำค้น':'เลือกแผนกอื่น หรือดูคิวปัจจุบัน')+'</span><button type="button" class="btn secondary" data-sf-reset>ดูทั้งหมด</button></div>';
- root.innerHTML='<div class="sf-shell sf14"><div class="sf-primary"><div>'+switchScope+dateBar+'</div><div class="sf-actions"><button type="button" class="btn" data-nav="scan">'+glyph('scan')+' สแกนงาน</button><details class="sf-more"><summary>อื่น ๆ</summary><div><button class="btn secondary" data-nav="planning">กระดานวางแผน</button><button class="btn secondary" data-nav="factory3d">Factory Live 3D</button><button class="btn secondary" data-sf-doc>โครงงาน / เอกสาร</button></div></details></div></div>'+notice+'<div class="sf-feed" id="sfLiveStatus" role="status"></div>'+
+ root.innerHTML='<div class="sf-shell sf14"><div class="sf-primary"><div>'+switchScope+dateBar+'</div><div class="sf-actions"><button type="button" class="btn" data-nav="scan">'+glyph('scan')+' สแกนงาน</button><details class="sf-more"><summary>อื่น ๆ</summary><div><button class="btn secondary" data-nav="planning">กระดานวางแผน</button><button class="btn secondary" data-nav="factory3d">Factory Live</button><button class="btn secondary" data-sf-doc>โครงงาน / เอกสาร</button></div></details></div></div>'+notice+'<div class="sf-feed" id="sfLiveStatus" role="status"></div>'+
  '<section class="sf-section"><div class="sf-section-head"><h2>เลือกแผนก</h2><span>จำนวนใบงาน</span></div>'+stages+'</section>'+
  '<section class="sf-section" id="sfResults"><div class="sf-searchline"><div><h2>'+esc(sfDept==='all'?'ทุกแผนก':SF_STATIONS.find(([k])=>k===sfDept)?.[1]||'ทุกแผนก')+'</h2><span>'+num(filtered.length)+' ใบ · '+num(filtered.reduce((a,r)=>a+r.j.qty,0))+' ชิ้นคงเหลือ</span></div><div class="sf-searchbox"><input type="search" id="sfSearch" aria-label="ค้นหางาน" placeholder="ค้นหา PO / ใบงาน / Drawing" value="'+esc(sfSearch)+'">'+(sfSearch?'<button type="button" data-sf-clear aria-label="ล้างการค้นหา">×</button>':'')+'</div></div>'+filters+
  '<div class="sf-result-head"><small>'+(filtered.length?num(start+1)+'–'+num(start+shown.length)+' จาก '+num(filtered.length)+' ใบ · เรียงวันส่งลูกค้า':'')+'</small>'+pager+'</div>'+
@@ -2154,24 +2171,40 @@ function renderShop(){
 }
 // Isometric scene is an original visualization, not a machine monitoring or physical-position feed.
 let sfTVPrev=new Map(),sfTVFrame=0,sfTVMoves=[],sfTVSnap=null;
+// Current outstanding PO cohort due through the current Bangkok calendar month.
+function sfProgress(rows,reference=today()){
+ const month=reference.slice(0,7),unique=new Map();
+ let undated=0;
+ for(const r of rows){
+  const id=norm(r.order_no);
+  if(!id||!(Number(r.remaining)>0)||text(r.source_status).toUpperCase()==='DONE'||unique.has(id))continue;
+  unique.set(id,r);
+ }
+ const cohort=[];
+ for(const r of unique.values()){
+  if(!smMonitorDay(r.due)){undated++;continue;}
+  if(r.due.slice(0,7)<=month)cohort.push(r);
+ }
+ const unknown=cohort.filter(r=>!Number.isFinite(SM_MONTH_RANK[status(r)[0]])).length;
+ const labels=['PMIX','ตัด','พับ','เชื่อม','เจียร','QC','แพ็ก'];
+ const stages=SM_MONTH_STAGES.map((s,i)=>{
+   const done=cohort.filter(r=>smMonthlyComplete(r,s)).length;
+   return {label:labels[i],done,percent:cohort.length?Math.round(done/cohort.length*100):null};
+ });
+ return {month,total:cohort.length,unknown,undated,stages};
+}
 function sfFactory(){
- const root=$('content'),rows=sfRows(),next=new Map(rows.map(j=>[j.id,sfStatus(j)[0]]));
- const counts=Object.fromEntries(SF_STATIONS.map(([k])=>[k,0]));next.forEach(k=>counts[k]++);
- if(!$('sfCanvas')){
-  root.innerHTML='<section class="sf-factory" id="sfFactory"><div class="sf-tvhead"><div><b>SM LAB · Factory Live</b><br><small id="sfTVTime"></small></div><button id="sfTVFull" type="button">เต็มจอ</button></div><canvas id="sfCanvas" width="1440" height="900" aria-label="ภาพรวมกระบวนการผลิตตามสแกนล่าสุด"></canvas><div class="sf-totals" id="sfTVTotals"></div></section>';
+ const root=$('content'),rows=sfRows(),counts=Object.fromEntries(SF_STATIONS.map(([k])=>[k,0]));
+ for(const j of rows)counts[sfStatus(j)[0]]++;
+ if(!$('sfPixelMap')){
+  root.innerHTML='<section class="sf-factory sf-pixel" id="sfFactory"><div class="sf-tvhead"><div><b>Factory Live</b><br><small id="sfTVTime"></small></div><button id="sfTVFull" type="button">เต็มจอ</button></div><div class="sf-map" id="sfPixelMap"><img src="./factory-map-p15.webp" alt="ผังโรงงาน SM LAB แบบพิกเซล 2 มิติ"><div class="sf-progress" id="sfProgress" aria-label="ความคืบหน้าของ PO คงเหลือ"></div></div><div class="sf-map-note" id="sfProgressNote"></div><div class="sf-totals" id="sfTVTotals"></div></section>';
   $('sfTVFull').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else if($('sfFactory').requestFullscreen)$('sfFactory').requestFullscreen().catch(()=>showToast('เบราว์เซอร์ไม่รองรับเต็มจอ',true));else showToast('เบราว์เซอร์ไม่รองรับเต็มจอ',true)};
-  sfTVPrev=new Map();sfTVSnap=null;sfTVMoves=[];
  }
- sfFreshness();
+ cancelAnimationFrame(sfTVFrame);sfFreshness();
+ const p=sfProgress(jobs());
+ $('sfProgress').innerHTML='<div class="sf-progress-total"><span>PO '+num(p.total)+'</span><b>'+(p.total?'100%':'—')+'</b></div>'+p.stages.map(s=>'<div class="sf-progress-row" title="'+esc(s.label+' ผ่านถึงขั้น '+s.done+' / '+p.total+' PO')+'"><span>'+esc(s.label)+'</span><b>'+(s.percent===null?'—':s.percent+'%')+'</b><span class="sf-progress-track"><span class="sf-progress-fill" style="width:'+(s.percent??0)+'%"></span></span></div>').join('');
+ $('sfProgressNote').textContent='PO คงเหลือเดือนก่อน + ถึง '+smMonitorMonth(p.month)+' · ผ่านถึงขั้นตามสถานะล่าสุด (ไม่รวม PO ที่ปิดแล้ว)'+(p.unknown?' · ไม่ทราบสถานะ '+num(p.unknown)+' PO':'')+(p.undated?' · ไม่ระบุวันส่ง '+num(p.undated)+' PO':'');
  $('sfTVTotals').innerHTML=SF_STATIONS.map(([k,n])=>'<span>'+esc(n)+' <b>'+num(counts[k])+'</b></span>').join('');
- if(sfTVSnap!==snapshot){
-  sfTVMoves=[];for(const [id,k] of next){const p=sfTVPrev.get(id);if(p&&p!==k)sfTVMoves.push({from:p,to:k})}
-  sfTVPrev=next;sfTVSnap=snapshot;
- }
- cancelAnimationFrame(sfTVFrame);const start=performance.now();
- const paint=now=>{if(view!=='factory3d'||!$('sfCanvas'))return;const f=Math.min(1,(now-start)/1400);sfDraw($('sfCanvas'),counts,sfTVMoves,f);
- if(f<1&&sfTVMoves.length)sfTVFrame=requestAnimationFrame(paint)};
- sfTVFrame=requestAnimationFrame(paint);
 }
 function sfDraw(c,counts,moves,t){
  const g=c.getContext('2d');if(!g)return;
