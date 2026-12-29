@@ -919,6 +919,8 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:620px){#pcRoot{padding:9px;gap:7px;font-size:13px}.pc-tabs{width:100%}#pcRoot .pc-picker button{font-size:12px}.pc-end small{width:100%}.pc-tabs button{padding:6px!important}.pc-peak .pc-tag{font-size:10px}.pc-key{gap:4px}}
 
 .pw-bar,.pw-note{background:#e4f1ff;color:#15385b;padding:12px;border-radius:12px;font-size:14px}.pw-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}.pw-bar input{vertical-align:middle}.pw-bar input[type=date]{padding:7px;max-width:155px;background:white;border:1px solid #abc4dc;border-radius:7px;font:inherit}.pw-active{background:#fff2ce;color:#784108}.pw-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pw-pair b{font-size:17px}.pw-pair button:first-child{background:#e1f5ef!important;color:#116557!important}#pcRoot details{min-width:0}#pcRoot details .pc-scroll{max-width:100%}
+</style><style>.sf-shell{display:grid;gap:14px}.sf-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.sf-bar input,.sf-bar select{border:1px solid #cbd7df;border-radius:9px;padding:11px;background:white;color:#16344a;min-width:0}.sf-bar input[type=search]{flex:1;min-width:160px}.sf-bar button[aria-pressed=true]{background:#163b53;color:white}.sf-lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.sf-lane{border:1px solid #d4dfe5;border-radius:12px;background:#f0f5f7;min-width:0;overflow:hidden}.sf-lane h2{background:#173e56;color:white;font-size:16px;margin:0;padding:13px 14px;display:flex;justify-content:space-between;align-items:center}.sf-lane h2 b{font-size:22px}.sf-jobs{padding:9px;display:grid;gap:9px;max-height:620px;overflow:auto;align-content:start}.sf-jobs .pl-card{width:100%;min-width:0;max-width:none}.sf-jobs .pl-handle,.sf-jobs .setDay,.sf-jobs .pc-card{display:none!important}.sf-state{display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:13px;padding:8px 10px;color:#204659;background:white;border-top:1px solid #dae4e9}.sf-state strong{color:#087568}.sf-empty{padding:12px;color:#617783}.sf-source{color:#536a77;font-size:13px}.sf-warn{padding:10px 12px;background:#fff5d9;color:#81590c;border-radius:8px}.sf-docgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.sf-docgrid section{background:white;border:1px solid #d7e0e5;border-radius:12px;padding:15px}.sf-docgrid h2{font-size:17px;margin:0 0 8px;color:#163b53}.sf-docgrid ul{margin:0;padding-left:20px;line-height:1.65}.sf-docgrid p{margin:8px 0}.sf-factory{background:#0b2332;color:#e9f5fa;border-radius:14px;overflow:hidden;padding:12px;display:grid;gap:6px}.sf-factory:fullscreen{border-radius:0;display:flex;flex-direction:column;padding:14px}.sf-tvhead{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.sf-tvhead b{font-size:20px}.sf-tvhead small{color:#bdd4de}.sf-factory canvas{width:100%;height:auto;aspect-ratio:16/10;display:block;max-height:78vh;min-height:200px;object-fit:contain}.sf-factory:fullscreen canvas{flex:1;width:100%;height:100%;min-height:0;max-height:none}.sf-tvhead button{background:#23495c;color:#fff;border:1px solid #64899b;border-radius:8px;padding:8px 12px}.sf-totals{display:flex;gap:8px;flex-wrap:wrap;color:#bad2dd;font-size:13px}.sf-totals span{border-left:3px solid #62c9ad;padding:3px 8px}.sf-totals b{color:white}
+@media(max-width:600px){.sf-lanes{grid-template-columns:1fr}.sf-jobs{grid-template-columns:repeat(2,minmax(0,1fr));max-height:unset}.sf-jobs .pl-card{font-size:11px}.sf-jobs .pl-card-photo{min-height:100px}.sf-state{flex-wrap:wrap}.sf-factory{padding:7px}.sf-tvhead b{font-size:16px}.sf-factory canvas{aspect-ratio:16/10;min-height:0}.sf-bar .btn{padding:10px}.sf-docgrid{grid-template-columns:1fr}}
 </style></head>
 <body>
 <div id="login" class="login-wrap">
@@ -1421,6 +1423,7 @@ function renderPlanningBoard(){
   const scheduled=b.jobs.filter(job=>days.includes(job.day));
   const selected=b.jobs.find(job=>job.id===b.selected);
   $('content').innerHTML='<div class="planning-app" id="planningApp">'
+    +'<div class="sf-bar"><button class="btn secondary" data-nav="flow">คิวงานผลิต</button><button class="btn secondary" data-nav="factory3d">Factory Live 3D</button></div>'
     +pcTry(b)
     +'<section class="pl-top"><div class="pl-context"><span class="pl-demo">PO จริงจาก Supabase</span><span>'+(b.original?'ทดลองเท่านั้น':'แผนบันทึกเฉพาะเบราว์เซอร์นี้')+'</span></div><div class="pl-top-actions">'
     +'<button class="pl-btn" type="button" data-pl-action="undo" '+(b.undo.length?'':'disabled')+'>ย้อนการจัดแผน</button>'
@@ -1783,6 +1786,7 @@ const clock=value=>value?new Date(value).toLocaleString('th-TH-u-ca-gregory',{ti
 const due=value=>value?clock(value+'T12:00:00+07:00').split(' ')[0]:'—';
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const deadline=days=>{const d=new Date(today()+'T12:00:00+07:00');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);};
+MENU.push({id:'flow',label:'คิวงานผลิต',title:'คิวงานผลิต'},{id:'factory3d',label:'Factory Live 3D',title:'Factory Live 3D'});
 const ACTIVE={scan:'สแกนงาน',production:'งานอยู่ที่ไหน',pmix:'PMIX',planning:'กระดานวางแผนงาน'};
 const SESSION_KEY='sm-lab-real-trial-session';
 const PROCESS={
@@ -1815,7 +1819,7 @@ function showLogin(message='',bad=false){
   document.title='เข้าสู่ระบบ · SM LAB';$('password').type='password';$('passwordToggle').textContent='แสดง';$('passwordToggle').setAttribute('aria-pressed','false');
   pmixFilter={search:'',group:'waiting',window:'all',page:0,smtSort:0};printSelection.clear();scanValues=[];scanError='';scanReceipt='';scanEvent='';
   $('detail').close();
-  $('holeTrial')?.close();smCapacity.reset();floor.reset();stopCamera();cancelPlanningDrag();planBoard=null;clearJobImages();$('workspace').hidden=true;$('login').hidden=false;
+  $('holeTrial')?.close();smCapacity.reset();floor.reset();stopCamera();cancelPlanningDrag();planBoard=null;sfScope='all';sfDept='all';sfDay='';sfSearch='';sfDoc=false;sfTVPrev=new Map();sfTVSnap=null;clearJobImages();$('workspace').hidden=true;$('login').hidden=false;
   smWorkClear();$('content').replaceChildren();$('detailBody').replaceChildren();$('detailTitle').textContent='';$('printList').replaceChildren();
   const box=$('loginMessage');box.textContent=message;box.className=bad?'bad':'';
 }
@@ -1873,7 +1877,7 @@ function initialView(){
 const sections=[
  ['งานหลัก',['dashboard','production','scan','orders','qc']],
  ['วางแผนการผลิต',['planning','capacity','simulation','pmix','engineering']],
- ['หน้างานผลิต',['cutting','bending','spot','welding','grinding']],
+ ['หน้างานผลิต',['flow','factory3d','cutting','bending','spot','welding','grinding']],
  ['คุณภาพและติดตาม',['rework','tasks','assistant','vision']],
  ['คลังและจัดส่ง',['purchasing','stock','packing','delivery']],
  ['จัดการระบบ',['data','master','integration','settings']]
@@ -2016,8 +2020,140 @@ function render(){
   else if(view==='scan')renderScan();
   else if(view==='planning')renderPlanningBoard();
   else if(view==='capacity')return smCapacity.render();
+  else if(view==='flow')renderShop();
+  else if(view==='factory3d')sfFactory();
   else return floor.render();
 }
+// One order, one position: projection of the latest authenticated Workflag snapshot.
+const SF_STATIONS=[
+ ['eng','Engineer / PMIX'],['cut','ตัด'],['bend','ต๊าป / พับ'],['weld','Spot / เชื่อม'],['grind','เจียร'],['qc','QC'],['pack','แพ็ก / ส่ง'],['hold','รอ / ตรวจข้อมูล']
+];
+const SF_STATUS={POS:['eng','รอเตรียมงาน'],PMIXS:['eng','กำลังเตรียมโปรแกรม'],PMIXF:['cut','รอตัด'],CUS:['cut','กำลังตัด'],CUF:['bend','รอขั้นถัดไป'],BNS:['bend','กำลังพับ'],BNF:['weld','รอขั้นถัดไป'],WVD:['hold','รอเวนเดอร์'],WST:['hold','รอ SODICK'],WES:['weld','กำลังเชื่อม'],WEF:['grind','รอขั้นถัดไป'],GRS:['grind','กำลังเจียร'],GRF:['qc','รอตรวจ QC'],QCS:['qc','กำลังตรวจ'],QCF:['pack','รอแพ็ก'],PKS:['pack','กำลังแพ็ก'],PKF:['pack','แพ็กเสร็จ / รอส่ง']};
+function sfStatus(j){return SF_STATUS[j.processCode]||['hold','ตรวจข้อมูลล่าสุด']}
+function sfStageForPart(i){return i<4?'cut':i<8?'bend':i<14?'weld':i===14?'grind':'qc'}
+const SF_DOCS=[
+ ['Engineer',['รับ Monthly PO · ตรวจว่าเคยผลิตหรือไม่','งานเดิม: ตรวจ Drawing, 3D/2D, BOM และโปรแกรมเดิม','งานใหม่: ทำ 3D / ตรวจ Assembly → แบบพับและ 2D → ใบเสนอราคา → BOM','เตรียมโปรแกรมแต่ละเครื่อง (งานเดียวใช้ได้หลายเครื่อง)','จัดทำเอกสารสนับสนุนทุกแผนกและเตรียมโปรแกรมรายวัน']],
+ ['Cutting',['Turret Punching 1 เครื่อง: Tooling, ความหนาเหล็ก, รูและรูต๊าป','Laser 3 เครื่อง: งานแผ่น / เครื่องที่รองรับท่อ (รอยืนยันหมายเลขเครื่อง)','Drawing, โปรแกรมตัด, แผนตัด, ตรวจชิ้นแรก']],
+ ['Tapping',['Drawing รูต๊าป งานแผ่น / ท่อ','ขนาดเกลียว, จุดต๊าป, วิธีตรวจ, บันทึกงาน']],
+ ['Bending',['4 เครื่อง ทำงานเป็นทีม','แบบพับ, ลำดับการพับ, Tooling, ระยะและด้านพับ, ตรวจชิ้นแรก']],
+ ['Spot Nut',['Drawing / BOM, ตำแหน่งและขนาด M4 / M5 / M6','ค่าตั้งอ้างอิง, WI, ตรวจขนาดและตำแหน่ง']],
+ ['Welding',['ทีม 1 งานใหญ่ / Body: 14 คน','ทีม 2 งานเล็ก: 4 คน (ช่วยงานเกินทีม 1 ตามแผน)','ทีม 3 งานกลาง: 4 คน','Drawing, BOM, แนวเชื่อม, ค่าไฟอ้างอิง, Jig, WI, In-process check, NG / Rework, บันทึกผลิต']],
+ ['Welding Robot',['Yaskawa YRC1000 · 2 เครื่อง (อยู่แผนกเชื่อม)','โปรแกรม / Revision / Backup, ค่าตั้งอ้างอิง, Jig, WI, Alarm / Downtime, บันทึกผลิต']],
+ ['Grinding',['รับงานจากทุกกลุ่มเชื่อม','เจียรแนวเชื่อม, ผิวงาน, รอยไหม้','Drawing, WI, จุดตรวจผิว, NG / Rework, บันทึกผลิต']],
+ ['QC',['In-process, Final inspection','NG / Rework, ตรวจซ้ำ','เอกสารและประวัติ — รอเชื่อมงาน QC ของทีม']],
+ ['Packing / Delivery',['Packing WI, ใบตรวจ, รายการส่งลูกค้า, เอกสารส่งมอบ']]
+];
+let sfScope='all',sfDept='all',sfDay='',sfSearch='',sfDoc=false,sfCache=null;
+function sfRows(){return planEnsure().jobs}
+function sfDocs(){return '<div class="sf-docgrid">'+SF_DOCS.map(([title,items])=>'<section><h2>'+esc(title)+'</h2><ul>'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></section>').join('')+'</div>'}
+function sfDetail(id){
+ const j=sfRows().find(x=>x.id===id),r=jobFor(id);if(!j||!r)return;
+ $('detailTitle').textContent=j.name+' · '+j.id;
+ $('detailBody').innerHTML='<div class="pl-detail-image">'+planImage(j,true)+'</div><div class="job-fields">'+[['PO',j.po],['Part Number',j.material],['Drawing',j.drawing],['คงเหลือ',num(j.qty)],['ล่าสุด',j.process],['ผู้สแกนล่าสุด',smCapacity.trackText(r)],['วันส่งลูกค้า',planLabel(j.due)],['วันส่งตามแผน',j.day?planLabel(j.day):'ยังไม่ได้วาง']].map(([k,v])=>'<div><b>'+esc(k)+'</b> '+esc(v||'—')+'</div>').join('')+'</div>';
+ watchJobThumbs($('detailBody'));if(!$('detail').open)$('detail').showModal();
+}
+function renderShop(){
+ const root=$('content'),board=planEnsure(),date=sfDay||today();
+ let result=null,scheduled=null;
+ if(sfScope==='day'&&!sfDoc){result=smCapacity.shopPlan(board,date);scheduled=result?.plans||null}
+ const test=norm(sfSearch),byStage=new Map(SF_STATIONS.map(([k])=>[k,[]]));
+ for(const j of board.jobs){
+  let [stage,state]=sfStatus(j),task='';
+  if(test&&![j.id,j.po,j.name,j.material,j.drawing].some(x=>norm(x).includes(test)))continue;
+  if(sfScope==='day'){
+   if(!scheduled)continue;
+   const p=scheduled.get(j.id);
+   if(!p)continue;
+   if(p.reason){if(j.day>date)continue;stage='hold';task='ตรวจแผน: '+p.reason;}
+   else {
+    // Finished status can skip unneeded operations; BOM says planned next work, not actual physical location.
+    const parts=p.parts||[],first=parts[0];
+    if(first&&['PMIXF','CUF','BNF','WEF','GRF'].includes(j.processCode)){stage=sfStageForPart(first.i);state='รอขั้นตามแผน • '+j.process;}
+    const relevant=stage==='eng'||stage==='hold'?parts:parts.filter(x=>sfStageForPart(x.i)===stage);
+    const ready=relevant.filter(x=>x.date<=date);
+    if(!ready.length)continue;
+    const exact=ready.filter(x=>x.date===date),use=exact.length?exact:ready;
+    task=stage==='eng'?'เตรียมก่อนเริ่มผลิต':(exact.length?'แผนวันนี้: ':'แผนค้าง: ')+[...new Set(use.map(x=>smCapacity.shopMachine(x.i)))].join(' / ');
+   }
+  }
+  if(sfDept!=='all'&&stage!==sfDept)continue;
+  byStage.get(stage).push({j,state,task});
+ }
+ const count=[...byStage.values()].reduce((s,a)=>s+a.length,0);
+ const scroll=[...root.querySelectorAll('.sf-jobs')].map(el=>el.scrollTop);
+ root.innerHTML='<div class="sf-shell"><div class="sf-bar"><button class="btn secondary" data-nav="planning">กระดานวางแผน</button><button class="btn secondary" data-nav="factory3d">Factory Live 3D</button><button class="btn secondary" data-sf-doc aria-pressed="'+sfDoc+'">'+(sfDoc?'กลับคิวงาน':'โครงงาน / เอกสาร')+'</button></div>'+
+ (sfDoc?'<div class="sf-warn">โครงสร้างเอกสารที่ล็อกไว้ · ยังไม่ได้ใส่ไฟล์หรือสร้างใบงานใหม่</div>'+sfDocs():
+ '<div class="sf-bar"><button type="button" class="btn secondary" data-sf-scope="all" aria-pressed="'+(sfScope==='all')+'">งานปัจจุบัน</button><button type="button" class="btn secondary" data-sf-scope="day" aria-pressed="'+(sfScope==='day')+'">งานตามแผนรายวัน</button>'+(sfScope==='day'?'<input type="date" id="sfDay" aria-label="วันผลิต" value="'+esc(date)+'">':'')+'<select id="sfDept" aria-label="แผนก">'+options([['all','ทุกแผนก'],...SF_STATIONS],sfDept)+'</select><input type="search" id="sfSearch" aria-label="ค้นหาใบงาน" placeholder="ค้นหา PO / ใบงาน" value="'+esc(sfSearch)+'"></div>'+
+ (sfScope==='day'&&!scheduled?'<div class="sf-warn">'+(smCapacity.shopFault()?'โหลด SM-BOM ไม่สำเร็จ · กดอัปเดตด้านบน':'กำลังโหลด SM-BOM')+'</div>':'')+
+ (sfScope==='day'&&scheduled?'<div class="sf-source">แผน'+(board.original?'จำลอง':'ในเบราว์เซอร์นี้')+' · งานตามแผนถึงวันที่เลือกที่ยังอยู่ขั้นนั้น · '+[...scheduled.values()].filter(p=>p.reason).length+' ใบวางเวลาไม่ได้</div>':'')+
+ '<div class="sf-source">'+num(count)+' ใบ · อ่านข้อมูล '+esc(clock(snapshotReadAt))+' · ตำแหน่งตามสแกนล่าสุด ไม่ใช่ตำแหน่งจริง</div>'+
+ '<div class="sf-lanes">'+SF_STATIONS.filter(([k])=>sfDept==='all'||sfDept===k).map(([k,label])=>{const list=byStage.get(k).sort((a,b)=>(a.j.day||a.j.due||'9999').localeCompare(b.j.day||b.j.due||'9999'));return '<section class="sf-lane"><h2>'+esc(label)+' <b>'+list.length+'</b></h2><div class="sf-jobs">'+(list.length?list.map(({j,state,task})=>'<div>'+planCard(j,{selected:null})+'<div class="sf-state"><strong>'+esc(state)+'</strong>'+(task?'<span>'+esc(task)+'</span>':'')+'</div></div>').join(''):'<div class="sf-empty">ไม่มีงาน</div>')+'</div></section>'}).join('')+'</div>')+'</div>';
+ root.querySelectorAll('.sf-jobs').forEach((el,i)=>el.scrollTop=scroll[i]||0);
+ root.querySelector('[data-sf-doc]').onclick=()=>{sfDoc=!sfDoc;renderShop()};
+ root.querySelectorAll('[data-sf-scope]').forEach(b=>b.onclick=()=>{sfScope=b.dataset.sfScope;renderShop()});
+ if($('sfDay'))$('sfDay').onchange=e=>{if(planValidDate(e.target.value)){sfDay=e.target.value;renderShop()}};
+ if($('sfDept'))$('sfDept').onchange=e=>{sfDept=e.target.value;renderShop()};
+ if($('sfSearch'))$('sfSearch').oninput=e=>{sfSearch=e.target.value;const c=e.target.selectionStart;renderShop();$('sfSearch').focus();try{$('sfSearch').setSelectionRange(c,c)}catch{}};
+ root.querySelectorAll('[data-pl-edit]').forEach(el=>el.onclick=()=>sfDetail(el.dataset.plEdit));
+ if(!sfDoc)watchJobThumbs(root);
+}
+// Isometric scene is an original visualization, not a machine monitoring or physical-position feed.
+let sfTVPrev=new Map(),sfTVFrame=0,sfTVMoves=[],sfTVSnap=null;
+function sfFactory(){
+ const root=$('content'),rows=sfRows(),next=new Map(rows.map(j=>[j.id,sfStatus(j)[0]]));
+ const counts=Object.fromEntries(SF_STATIONS.map(([k])=>[k,0]));next.forEach(k=>counts[k]++);
+ if(!$('sfCanvas')){
+  root.innerHTML='<section class="sf-factory" id="sfFactory"><div class="sf-tvhead"><div><b>SM LAB · Factory Live</b><br><small id="sfTVTime"></small></div><button id="sfTVFull" type="button">เต็มจอ</button></div><canvas id="sfCanvas" width="1440" height="900" aria-label="ภาพรวมกระบวนการผลิตตามสแกนล่าสุด"></canvas><div class="sf-totals" id="sfTVTotals"></div></section>';
+  $('sfTVFull').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else if($('sfFactory').requestFullscreen)$('sfFactory').requestFullscreen().catch(()=>showToast('เบราว์เซอร์ไม่รองรับเต็มจอ',true));else showToast('เบราว์เซอร์ไม่รองรับเต็มจอ',true)};
+  sfTVPrev=new Map();sfTVSnap=null;sfTVMoves=[];
+ }
+ $('sfTVTime').textContent='สถานะจากสแกนล่าสุด · '+clock(snapshotReadAt)+' · ต้นทาง '+clock(snapshot.source?.completed_at);
+ $('sfTVTotals').innerHTML=SF_STATIONS.map(([k,n])=>'<span>'+esc(n)+' <b>'+num(counts[k])+'</b></span>').join('');
+ if(sfTVSnap!==snapshot){
+  sfTVMoves=[];for(const [id,k] of next){const p=sfTVPrev.get(id);if(p&&p!==k)sfTVMoves.push({from:p,to:k})}
+  sfTVPrev=next;sfTVSnap=snapshot;
+ }
+ cancelAnimationFrame(sfTVFrame);const start=performance.now();
+ const paint=now=>{if(view!=='factory3d'||!$('sfCanvas'))return;const f=Math.min(1,(now-start)/1400);sfDraw($('sfCanvas'),counts,sfTVMoves,f);
+ if(f<1&&sfTVMoves.length)sfTVFrame=requestAnimationFrame(paint)};
+ sfTVFrame=requestAnimationFrame(paint);
+}
+function sfDraw(c,counts,moves,t){
+ const g=c.getContext('2d');if(!g)return;
+ const W=c.width,H=c.height;g.clearRect(0,0,W,H);
+ const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#102e40');bg.addColorStop(1,'#081b27');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ const pt=(x,y,z=0)=>[500+(x-y)*.76,140+(x+y)*.44-z];
+ function poly(a,fill,stroke){g.beginPath();a.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1.5;g.stroke()}}
+ function block(x,y,w,d,h,col,z=0){const a=pt(x,y,z),b=pt(x+w,y,z),c=pt(x+w,y+d,z),e=pt(x,y+d,z),A=pt(x,y,z+h),B=pt(x+w,y,z+h),C=pt(x+w,y+d,z+h),E=pt(x,y+d,z+h);poly([b,c,C,B],col[2]);poly([e,c,C,E],col[1]);poly([A,B,C,E],col[0],'#8da5ad')}
+ const metal=['#b7cad0','#617c88','#385664'],steel=['#7694a6','#38596d','#244957'],green=['#6dd0ab','#2e896f','#22624f'],gold=['#ffd897','#b38b52','#946835'],dark=['#456173','#293d4d','#203343'];
+ const pos={eng:[25,25],cut:[270,25],bend:[515,25],weld:[760,25],grind:[760,285],qc:[515,285],pack:[270,285],hold:[25,285]};
+ // Floor and lanes.
+ poly([pt(-20,-20),pt(1000,-20),pt(1000,540),pt(-20,540)],'#355568','#7393a0');
+ for(let x=0;x<=1000;x+=50){g.beginPath();g.moveTo(...pt(x,0));g.lineTo(...pt(x,530));g.strokeStyle='#426476';g.lineWidth=1;g.stroke()}
+ for(let y=0;y<=530;y+=50){g.beginPath();g.moveTo(...pt(0,y));g.lineTo(...pt(1000,y));g.strokeStyle='#426476';g.stroke()}
+ const centers=Object.fromEntries(Object.entries(pos).map(([k,[x,y]])=>[k,pt(x+108,y+105)]));
+ g.setLineDash([8,8]);g.strokeStyle='#c4b478';g.lineWidth=4;g.beginPath();['eng','cut','bend','weld','grind','qc','pack'].forEach((k,i)=>i?g.lineTo(...centers[k]):g.moveTo(...centers[k]));g.stroke();g.setLineDash([]);
+ const ordered=SF_STATIONS.slice().sort((a,b)=>pos[a[0]].reduce((s,x)=>s+x,0)-pos[b[0]].reduce((s,x)=>s+x,0));
+ for(const [k,label] of ordered){
+  const [x,y]=pos[k],n=counts[k];
+  block(x,y,210,210,5,k==='hold'?gold:steel);
+  // Distinct machine silhouettes, not literal models of the factory.
+  if(k==='eng'){block(x+18,y+20,95,65,35,metal,5);block(x+35,y+28,34,25,55,dark,40);block(x+125,y+23,48,65,72,steel,5)}
+  if(k==='cut'){block(x+13,y+18,165,107,38,metal,5);block(x+23,y+28,145,86,6,dark,43);block(x+33,y+43,125,18,36,steel,49);block(x+89,y+37,22,30,50,green,49)}
+  if(k==='bend'){block(x+20,y+22,160,60,90,steel,5);block(x+31,y+78,142,25,24,metal,5);block(x+23,y+22,154,61,18,metal,95)}
+  if(k==='weld'){block(x+22,y+30,90,80,42,metal,5);block(x+128,y+40,55,55,15,dark,5);block(x+138,y+48,35,35,75,gold,20);block(x+88,y+48,75,28,20,gold,95);block(x+88,y+60,23,25,35,gold,60)}
+  if(k==='grind'){block(x+27,y+40,150,80,39,metal,5);block(x+53,y+51,76,45,12,dark,44);block(x+112,y+66,31,28,24,green,56)}
+  if(k==='qc'){block(x+20,y+20,151,78,41,metal,5);block(x+28,y+27,130,10,100,steel,46);block(x+42,y+43,90,40,6,green,46)}
+  if(k==='pack'){block(x+10,y+20,86,65,36,metal,5);for(let i=0;i<3;i++)block(x+103+i%2*38,y+20+Math.floor(i/2)*45,34,36,36,gold,5)}
+  if(k==='hold'){block(x+18,y+24,160,27,54,steel,5);block(x+22,y+58,148,12,9,metal,45);block(x+22,y+58,148,12,9,metal,22)}
+  for(let i=0;i<Math.min(8,n);i++)block(x+22+i%4*42,y+143+Math.floor(i/4)*26,30,21,15,n&&k==='hold'?gold:green,5);
+ }
+ for(const m of moves.slice(0,30)){const a=centers[m.from],b=centers[m.to];if(!a||!b||t>=1)continue;g.fillStyle='#ffd166';g.beginPath();g.arc(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-12,7,0,Math.PI*2);g.fill()}
+ // Station counts float over the model; same order never appears twice.
+ for(const [k,label] of SF_STATIONS){const [x,y]=pos[k],[sx,sy]=pt(x+105,y+104,122);const n=counts[k];g.fillStyle='#0a2435';g.fillRect(sx-92,sy-15,184,65);g.strokeStyle=k==='hold'?'#ffca76':'#83d7bf';g.lineWidth=2;g.strokeRect(sx-92,sy-15,184,65);g.textAlign='center';g.font='bold 17px sans-serif';g.fillStyle='#d8eef4';g.fillText(({eng:'ENGINEER / PMIX',cut:'CUTTING',bend:'TAP / BENDING',weld:'SPOT / WELDING',grind:'GRINDING',qc:'QC',pack:'PACK / DELIVERY',hold:'HOLD / REVIEW'})[k],sx,sy+6,176);g.font='bold 30px sans-serif';g.fillStyle=k==='hold'?'#ffd18a':'#83e0c1';g.fillText(num(n),sx,sy+38)}
+}
+setInterval(()=>{if(session&&snapshot&&(view==='flow'||view==='factory3d')&&!document.querySelector('dialog[open]')&&document.activeElement?.id!=='sfSearch'&&!fetching)loadSnapshot()},60000);
+
 function status(row){
   if(row.conflict)return ['—','ข้อมูลสแกนขัดกัน','ไม่ระบุ'];
   if(PROCESS[row.last_process])return PROCESS[row.last_process];
@@ -2740,6 +2876,7 @@ const smCapacity=(()=>{
    if(planLoading!==ticket)return;
    planLoading=null;
    if(view==='planning'&&session&&planBoard&&$('pcRoot'))drawPlan(planBoard);
+   if(view==='flow'&&session&&sfScope==='day'&&!sfDoc)renderShop();
   });
  }
  // Day offsets are working minutes. Noon and the afternoon break consume no capacity.
@@ -3009,7 +3146,9 @@ const smCapacity=(()=>{
   const b=planEnsure();drawPlan(b);ensureBom();
  }
 
- return {render,reset,attachPlan,routeInfo,trackText,refreshBom:()=>{planStamp=0;planFault=false}};
+ return {render,reset,attachPlan,routeInfo,trackText,refreshBom:()=>{planStamp=0;planFault=false},
+ shopPlan:(b,date)=>{ensureBom();if(!planIndex)return null;return buildWeek({...b,week:planMonday(date),day:date},planIndex)},
+ shopMachine:i=>columns[i],shopFault:()=>planFault};
 })();
 
 const floor=(()=>{
@@ -3148,7 +3287,7 @@ function paint(){
   if(view==='stock')summary=cardGrid(tile('ชิ้นงานคงคลัง',num(items.reduce((v,i)=>v+balance(i.row.order_no),0)),'ชิ้น · เฉพาะใบงานค้าง','mode','stocked')+tile('ประวัติรับ–เบิก',num(events.filter(x=>x.area==='stock').length),'ดาวน์โหลด CSV','history'));
   html=summary+'<details class="help"><summary>วิธีใช้หน้านี้</summary><div class="sub">'+e(hints[view]||'บันทึกความคืบหน้าใน SM LAB แยกจากขั้นตอนสแกนเดิม')+(stages[view]?.length?' · คิวแนะนำอิงขั้นตอนล่าสุดและบันทึกหน้างาน เลือก “ทั้งหมด” เพื่อค้นหาใบงานอื่น':'')+'</div></details>'+filters();
  }
- host.innerHTML='<div class="fh">'+(problem?top:'')+html+(problem?'':'<div class="syncFooter">'+top+'</div>')+'</div>';list();calc();
+ host.innerHTML='<div class="fh">'+(['engineering','cutting','bending','spot','welding','grinding','packing','delivery','qc'].includes(view)?'<div class="sf-bar"><button class="btn secondary" data-sf-structure>โครงงาน / เอกสาร</button><button class="btn secondary" data-sf-queue>คิวงานผลิต</button></div>':'')+(problem?top:'')+html+(problem?'':'<div class="syncFooter">'+top+'</div>')+'</div>';list();calc();
 }
 function download(history=false){
  const csvCell=x=>{let s=String(x??'');if(/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
@@ -3310,7 +3449,9 @@ document.addEventListener('click',e=>{
   const d=b.dataset;
   if(d.holeOrder!==undefined){openHoleTrial(d.holeOrder);return;}
   if(d.menu!==undefined){drawer(true);return}
-  if(d.nav){navigate(d.nav);return}
+  if(d.sfStructure!==undefined){sfDoc=true;navigate('flow');return}
+  if(d.sfQueue!==undefined){sfDoc=false;navigate('flow');return}
+  if(d.nav){if(d.nav==='flow')sfDoc=false;navigate(d.nav);return}
   if(d.tab){if(d.tab!==workTab)changeWork(d.tab);return}
   if(d.clearWork!==undefined){smWorkClear();renderProduction();return}
   if(d.taskJob){navigate(d.task,{job:d.taskJob});return}
