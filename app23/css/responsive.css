@@ -1,0 +1,91 @@
+
+/* P22. Keep eight rows inside the map's painted progress panel. */
+.sf-pixel #sfProgress{
+ top:77.8%;height:20%;display:grid;grid-template-columns:minmax(0,1fr);
+ grid-template-rows:minmax(0,1.03fr) repeat(7,minmax(0,1fr));gap:0;align-items:stretch;
+ font-size:2.65cqw;line-height:1.22;white-space:nowrap;
+ -webkit-text-size-adjust:100%;text-size-adjust:100%
+}
+.sf-pixel #sfProgress .sf-progress-total{min-height:0;padding:0;font-size:2.95cqw}
+.sf-pixel #sfProgress .sf-progress-row{
+ min-height:0;grid-template-columns:minmax(0,1fr) auto;
+ grid-template-rows:minmax(0,1fr) .56cqw;gap:0;padding-bottom:.22cqw
+}
+.sf-pixel #sfProgress .sf-progress-track{height:100%;align-self:stretch}
+.sf-pixel #sfProgress .sf-progress-row b{font-size:2.8cqw}
+#content .sf-pixel .sf-tvhead>div{flex:1 1 165px;min-width:0;overflow-wrap:anywhere}
+#content .sf-pixel .sf-tvhead button{flex:none}
+#content .sf-pixel .sf-totals{flex-wrap:wrap}
+#content .sf-pixel .sf-totals>span{white-space:nowrap}
+/* Shared order cards and floor lists */
+.sf-job .pl-card-overlays{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px}
+.sf-job .pl-card-count{grid-column:2;grid-row:1/3;font-size:clamp(18px,2vw,24px)}
+.sf-job .pl-date-tag{grid-column:1;justify-self:start;max-width:100%;white-space:normal;line-height:1.3;overflow-wrap:anywhere}
+#content .fh :is(.part,.job>div,.box,.tile,.filters label,.sub,.bar>div),
+#content .sf-job :is(.sf-state,.sf-job-top),#content .smcp :is(.cp-header>div,.cp-box,.cp-tile),
+#content .sf5 :is(.sbox,.foot5,output){min-width:0;overflow-wrap:anywhere}
+#content .fh .job{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto}
+@media(max-width:1100px){
+ #content .fh .job{grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+}
+@media(max-width:760px){
+ #content .fh .job{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:480px){
+ .trial-main .trial-header{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:5px;padding:8px}
+ .trial-main .trial-header .pageName{grid-column:3}
+ .trial-main .trial-header .toptools{grid-column:4}
+ .trial-main .trial-header .pageName small{line-height:1.3;display:block}
+ .trial-main .trial-header .pageName h1{line-height:1.35;margin-top:1px}
+ .trial-main .trial-header:has(#roleOpen:not([hidden])) .pageName small{display:none}
+ #mobileMenu button{font-size:clamp(11px,3.35vw,13px);white-space:nowrap}
+}
+@media(max-height:520px) and (min-width:600px) and (max-width:980px){
+ #mobileMenu button{flex-direction:row;min-height:40px;padding-block:3px}
+ #mobileMenu{padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom))}
+ #roleView{overflow-y:auto}
+ #roleView #rvStage{flex:none;min-height:72dvh}
+}
+/* A lane can be narrower on desktop than the same card on a phone. */
+#planningApp .pl-card{container-type:inline-size}
+#planningApp .pl-card .pc-card{overflow-wrap:anywhere}
+#planningApp .pl-date-tag{line-height:1.35}
+@container (max-width:190px){
+ #planningApp .pl-card-head,#planningApp .pl-card-subhead{grid-template-columns:minmax(0,1fr)}
+ #planningApp .pl-card-part,#planningApp .pl-card-process-name{
+  padding:1px 5px 4px;border:0;text-align:left;max-width:100%;white-space:normal;overflow-wrap:anywhere
+ }
+ #planningApp .pl-card-title,#planningApp .pl-card-order{padding-bottom:1px}
+ #planningApp .pl-card-order{white-space:normal;overflow-wrap:anywhere}
+ #planningApp .pl-card-photo .pl-card-overlays{
+  grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:auto auto 1fr auto;align-content:stretch
+ }
+ #planningApp .pl-date-tag{grid-column:1/-1;padding:3px 4px}
+ #planningApp .pl-card-count{
+  grid-column:1;grid-row:4;justify-self:start;align-self:center;
+  font-size:clamp(15px,14cqw,23px);margin:0;min-width:0;padding:1px 2px;overflow-wrap:anywhere
+ }
+ #planningApp .pl-handle{position:static;grid-column:2;grid-row:4}
+}
+@media(min-width:621px){
+ #planningApp .pl-calendar{min-width:750px}
+ #planningApp .pl-calendar-scroll{overscroll-behavior-x:contain}
+}
+@media(max-width:760px){
+ #login .cover .art{width:min(29%,94px);top:50%;right:6%;transform:translateY(-50%) rotate(-8deg)}
+ #content .sf5 .slots5 li{column-gap:5px;padding-inline:7px}
+ #content .sf5 .slots5 output{line-height:1.45}
+ #content .sf5 .foot5 .btn{flex:1 1 110px}
+}
+@media(max-width:480px){
+ .trial-header #roleOpen{white-space:nowrap}
+ #content .sf-pixel .sf-totals{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 9px}
+ #content .sf-pixel .sf-totals>span{display:flex;align-items:center;justify-content:space-between;white-space:normal;gap:4px;padding:3px 6px;font-size:12px}
+ #content .sf-pixel .sf-totals b{font-size:14px}
+}
+@media(max-width:360px){
+ #content .sf5 .facts5{grid-template-columns:minmax(0,1fr)}
+ #content .sf5 .slots5 li.checked5 output{grid-row:2;grid-column:2/4;text-align:left}
+ #planningApp .pl-backlog-items{scrollbar-width:thin}
+}
+.sf-pixel:fullscreen .sf-map{width:min(100%,max(290px,calc((100dvh - 160px)*941/1672)))}

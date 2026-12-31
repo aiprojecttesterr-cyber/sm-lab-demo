@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><link rel="canonical" href="https://aiprojecttesterr-cyber.github.io/sm-lab-demo/#dashboard"><title>SM LAB · ระบบงานผลิต</title>
+<style>{{css/base.css}}</style><style>{{css/extras.css}}</style>
+<style media="screen">{{css/shell.css}}</style><style>{{css/flow.css}}</style><style>{{css/queue.css}}</style><style>{{css/factory.css}}</style><style>{{css/motion.css}}</style><style>{{css/departments.css}}</style><style>{{css/preview.css}}</style>
+<style>{{css/scan.css}}</style><style media="screen">{{css/mobile.css}}</style>
+<style media="screen">{{css/responsive.css}}</style>
+<script src="./qr-local.js"></script>
+</head>
+<body>
+<div id="login" class="login-wrap">
+ <div class="cover">
+  <div class="wordmark"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><path d="m2 11 17-9 17 9-17 9z" fill="#4bd7fa"/><path d="m2 16 17 9 17-9v7l-17 9-17-9z" fill="#629dff"/><path d="m2 25 17 9 17-9v4l-17 9-17-9z" fill="white"/></svg> SM LAB</div>
+  <div class="art" aria-hidden="true">
+   <svg viewBox="0 0 540 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+     <linearGradient id="face" x1="0" x2="1" y1="0" y2=".7"><stop stop-color="#d9efff"/><stop offset=".52" stop-color="#9fcbf3"/><stop offset="1" stop-color="#eff9ff"/></linearGradient>
+     <linearGradient id="steel"><stop stop-color="#2766ba"/><stop offset=".18" stop-color="#89bfe8"/><stop offset=".47" stop-color="#4488d3"/><stop offset=".52" stop-color="#2452a2"/><stop offset="1" stop-color="#113877"/></linearGradient>
+     <linearGradient id="ring"><stop stop-color="#0083c4"/><stop offset=".23" stop-color="#5ee9ff"/><stop offset=".57" stop-color="#1caee8"/><stop offset="1" stop-color="#0960a9"/></linearGradient>
+     <g id="bore"><ellipse rx="14" ry="8" fill="#1a4786" stroke="#fff" stroke-width="2"/><path d="M-13 1Q0-8 13 1" stroke="#0c3169" stroke-width="3"/></g>
+     <g id="plate" stroke="#caebff" stroke-width="1.2" stroke-linejoin="round">
+      <path d="M-176 0v30l10 7L-14 119h28l152-82 10-7V0" fill="url(#steel)"/>
+      <path d="M14 88v31M-14 88v31M166 7v30M-166 7v30" opacity=".65"/>
+      <path d="M-176 -5 -14 -90H14L176 -5V5L14 90H-14L-176 5Z" fill="url(#face)" stroke="white" stroke-width="2"/>
+      <use href="#bore" x="-134"/><use href="#bore" x="134"/><use href="#bore" y="-66"/><use href="#bore" y="66"/>
+      <ellipse rx="81" ry="44" fill="#174789" stroke="white" stroke-width="2"/>
+      <ellipse rx="74" ry="37" cy="3" stroke="#6dafea" stroke-width="2" fill="#0e2c5c"/>
+      <path d="M-163 23 -13 104h26l150-81" opacity=".35"/>
+     </g>
+     <g id="pin"><path d="M-8 0v42q8 8 16 0V0" fill="url(#steel)" stroke="#9bcbff"/><path d="M-8 24q8 6 16 0m-16 5q8 6 16 0m-16 5q8 6 16 0m-16 5q8 6 16 0" stroke="#123b85"/><path d="M-16-6v12l9 6H7l9-6V-6" fill="url(#steel)" stroke="#b2d8ff"/><path d="M-16-6l9-7H7l9 7-9 6H-7Z" fill="url(#face)" stroke="white"/><ellipse cy="-6" rx="7" ry="3.5" fill="#275491"/></g>
+    </defs>
+    <g stroke="#6da9f6" opacity=".6"><path d="M32 322l380-203M122 400 510 196M24 192l398 214M144 125l371 198" stroke-dasharray="6 5"/><path d="M65 318l191 103m-191-110v15m191 87v15M471 132v188m-8 0h16m-16-188h16"/></g>
+    <g transform="translate(265 0)">
+     <use href="#plate" y="277"/>
+     <g stroke="#5fddff" stroke-dasharray="5 4" stroke-width="1.6"><path d="M-134 100v177M134 100v177M0 157v186M0 39v172"/></g>
+     <path d="M-87 220v20a87 44 0 0 0 174 0v-20" fill="url(#ring)" stroke="#79f4ff"/>
+     <ellipse cy="220" rx="87" ry="44" fill="#59e7fe" stroke="#bdffff" stroke-width="2"/>
+     <ellipse cy="220" rx="55" ry="27" fill="#116aaa" stroke="white"/>
+     <ellipse cy="225" rx="49" ry="21" fill="#11345d"/>
+     <use href="#plate" y="158"/>
+     <use href="#pin" x="-134" y="83"/><use href="#pin" x="134" y="83"/><use href="#pin" y="20"/><use href="#pin" y="148"/>
+    </g>
+    <g stroke="#72dcff" stroke-width="1.6"><path d="M376 120l54-48h53M166 240H92l-55-45H8M410 307l29 39h72"/><circle cx="376" cy="120" r="4" fill="#1961a7"/><circle cx="166" cy="240" r="4"/><circle cx="410" cy="307" r="4"/></g>
+   </svg>
+  </div>
+  <div class="tagline"><h2>ศูนย์ควบคุมงานผลิต</h2><p>วางแผนงาน &nbsp; / &nbsp; ติดตามใบงาน &nbsp; / &nbsp; ตรวจคุณภาพ</p></div>
+ </div>
+ <form id="loginForm" class="login-card">
+  <div><span class="trialLabel">SM LAB · P23</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
+  <label>อีเมล<input id="email" type="email" autocomplete="username" required placeholder="name@example.com"></label>
+  <div><label for="password">รหัสผ่าน</label><div class="passwordLine"><input id="password" type="password" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน"><button type="button" id="passwordToggle" aria-pressed="false">แสดง</button></div></div>
+  <button class="btn" type="submit">เข้าสู่ระบบ <span aria-hidden="true">→</span></button><div id="loginMessage" role="status"></div>
+  <a id="visionLink" href="./vision/" hidden><svg class="uiIcon" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 0-8 0 4 4 0 1 0 8 0"/></svg><span>ทดลองนับรูกลม<small>ใช้กล้องหรือรูปภาพได้โดยไม่ต้องเข้าสู่ระบบ</small></span><b aria-hidden="true">›</b></a>
+ </form>
+</div>
+<div id="workspace" class="shell" hidden>
+ <aside id="rail" class="sidebar"><div id="navBody">
+  <div class="wordmark"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><path d="m2 11 17-9 17 9-17 9z" fill="#4bd7fa"/><path d="m2 16 17 9 17-9v7l-17 9-17-9z" fill="#629dff"/><path d="m2 25 17 9 17-9v4l-17 9-17-9z" fill="white"/></svg> SM LAB</div>
+  <button type="button" id="roleMenu" hidden aria-haspopup="dialog">ผู้สร้าง / ทดลองระบบ</button>
+  <input type="search" id="menuSearch" aria-label="ค้นหาเมนู" placeholder="ค้นหาเมนู">
+  <nav id="menu" aria-label="เมนูหลัก"></nav><p id="menuEmpty" hidden>ไม่พบเมนู</p>
+  <button id="logout" type="button" class="nav-item">ออกจากระบบ</button>
+ </div></aside>
+ <main class="trial-main">
+  <header class="trial-header">
+   <button id="sideToggle" type="button" class="square" aria-label="เปิดหรือซ่อนเมนู" title="เปิดหรือซ่อนเมนู"><svg class="uiIcon" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+   <button id="backPage" type="button" class="square" aria-label="ย้อนกลับ" title="ย้อนกลับ" hidden>←</button>
+   <div class="pageName"><small id="sectionName"></small><h1 id="screenTitle" tabindex="-1"></h1></div>
+   <div class="toptools"><span id="sourceStatus" class="pill" role="status"></span>
+    <button id="roleOpen" class="btn secondary" type="button" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>มุมมอง</button>
+    <button class="btn secondary" id="refresh" type="button" aria-label="โหลดข้อมูลล่าสุด" title="โหลดข้อมูลล่าสุด"><svg class="uiIcon" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-1 6M20 4v7h-7"/></svg><span>อัปเดต</span></button></div>
+  </header>
+  <nav id="mobileMenu" class="mobile-links" aria-label="ทางลัด"></nav>
+  <section id="content" class="content"></section>
+ </main>
+</div>
+<dialog id="navSheet" aria-label="เมนูทั้งหมด"><button type="button" id="drawerClose" aria-label="ปิดเมนู">×</button><div id="drawerBody"></div></dialog>
+
+<dialog id="detail"><header><h2 id="detailTitle"></h2><button class="btn secondary tiny" id="closeDetail">ปิด</button></header><div id="detailBody"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div><div id="printList" class="pmix-print-root" aria-hidden="true"></div>
+<div id="planPrint"></div>
+<div id="smProductionPrint" class="sm-prod-print"></div>
+<dialog id="roleView" aria-labelledby="rvTitle">
+ <div class="rvBar"><div><strong id="rvTitle">ผู้สร้าง / ทดลองระบบ</strong><small>จำลองสิทธิ์ · ดูได้อย่างเดียว</small></div>
+ <button id="roleDone" type="button" class="btn">กลับมุมมองผู้สร้าง</button></div>
+ <div id="rvControls">
+  <label>ระดับ<select id="rvLevel"><option value="staff">พนักงาน</option><option value="lead">หัวหน้างาน</option></select></label>
+  <label>แผนก<select id="rvDept"></select></label>
+  <div class="rvSizes" role="group" aria-label="ขนาดหน้าจอตัวอย่าง">
+   <button type="button" data-size="phone" aria-pressed="true">มือถือ</button>
+   <button type="button" data-size="tablet" aria-pressed="false">แท็บเล็ต</button>
+   <button type="button" data-size="full" aria-pressed="false">เต็มจอ</button>
+  </div>
+  <span id="rvScope" role="status"></span>
+ </div>
+ <div id="rvStage" data-size="phone"></div>
+</dialog>
+<script>{{js/media.js}}{{js/pmix-print.js}}{{js/planning.js}}{{js/orders.js}}{{js/core.js}}{{js/queue.js}}{{js/factory.js}}{{js/progress.js}}{{js/pmix.js}}{{js/scan.js}}{{js/capacity.js}}{{js/floor.js}}{{js/preview.js}}{{js/startup.js}}</script></body></html>

@@ -1,0 +1,9 @@
+
+#visionLink{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px}
+#holeTrial{width:min(1180px,100vw);height:96vh;height:96dvh;max-width:100vw;max-height:100dvh;padding:0;border:none;border-radius:15px;background:#f1f5f5}
+#holeTrial[open]{display:flex;flex-direction:column}
+#holeTrial::backdrop{background:#102435bb}
+#holeTrial .holeTop{display:flex;align-items:center;justify-content:space-between;padding:5px 12px;background:white;border-bottom:1px solid #dbe6e5}
+#holeTrial iframe{width:100%;min-height:0;flex:1;border:0}
+.holeButtons{display:grid;gap:6px}
+@media(max-width:650px){.holeButtons{grid-column:1/-1}#holeTrial{height:100dvh;border-radius:0}}

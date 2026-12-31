@@ -1,0 +1,44 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync(require('path').join(__dirname,'../../index.html'),'utf8');let src=html.split('<script>')[1].split('</script>')[0];new vm.Script(src);
+const noop=()=>{},els={},stored={smFloorView:'{"limit":24,"sort":"qty"}'};const elm=id=>els[id]??={closest:()=>null,removeAttribute:noop,getBoundingClientRect:()=>({top:100}),parentElement:{querySelectorAll:()=>[]},insertAdjacentHTML:noop,querySelectorAll:()=>[],innerHTML:'',dataset:{},textContent:'',setAttribute:noop,addEventListener:noop,append:noop,replaceChildren:noop,close:noop,querySelector:()=>null,scrollIntoView:noop,reportValidity:()=>true,style:{},classList:{add:noop,remove:noop},elements:{}};
+const document={documentElement:{outerHTML:""},addEventListener:noop,body:elm('body'),getElementById:elm,createElement:elm,querySelectorAll:()=>[]};const ctx={history:{},document,window:{scrollTo:noop,addEventListener:noop},location:{hash:'#planning'},localStorage:{getItem:k=>stored[k]??null,setItem:(k,v)=>stored[k]=v},sessionStorage:{getItem:()=>null},console,Intl,URL,URLSearchParams,TextEncoder,setInterval:noop,setTimeout:noop,clearTimeout:noop,structuredClone,assert,stored,elm};
+Object.assign(ctx,{clearInterval:noop,matchMedia:()=>({matches:false}),crypto:require('node:crypto'),requestAnimationFrame:noop});
+Object.assign(elm("scanInput"),{focus:noop});Object.assign(elm("video"),{play:async()=>{},replaceWith:noop});
+src=src.replace('return {titles,init,reset,close,render,prepare,dismiss,job,', 'return {titles,init,reset,close,render,prepare,dismiss,job,debug:()=>({limit,sortBy}),peek:matches,testEvent:e=>byJob.set(e.job,[e]),');
+const test=(name,v)=>{assert.ok(v,name);console.log('pass',name)};
+ctx.test=test;
+const exec=(code,c=ctx)=>vm.runInNewContext(src+'\n(async()=>{'+code.toString().slice(10,-1)+'})()',c);
+exec(async()=>{
+ session={user:{id:'test'}};view='flow';route='R1';
+ const row={name:'งานตัวอย่าง',order_no:'ABC101',remaining:4,source_status:'REMAIN',last_process:30,po:'A1',drawing:'D1',due:'2026-12-30'};
+ snapshot={source:{completed_at:'2026-12-29T03:00:00Z'},jobs:[row,{...row,order_no:'XYZ102',name:'B2',last_process:40}]};
+ const root=elm('content'), input=elm('sfSearch'), clear=elm('clear'),grid=elm('sfMatches'),badge=elm('total');
+ const stage={dataset:{sfDept:'all'},querySelector:()=>badge};
+ input.id='sfSearch';input.value='';input.focus=()=>document.activeElement=input;
+ input.blur=()=>document.activeElement=null;
+ let refreshed=0;let markup='';
+ Object.defineProperty(root,'innerHTML',{get:()=>markup,set:h=>{refreshed++;markup=h}});
+ root.querySelectorAll=sel=>sel==='[data-sf-clear]'?[clear]:sel==='[data-sf-dept]'?[stage]:[];
+ root.querySelector=sel=>sel==='#sfSearch'&&refreshed?input:sel==='[data-sf-clear]'?clear:null;
+ renderShop();
+ test('full queue renders both',refreshed===1&&markup.includes('ABC101')&&markup.includes('XYZ102'));
+ input.focus();input.value='งาน';input.oninput({isComposing:true});
+ test('ignore composing input',sfSearch===''&&refreshed===1);
+ input.oncompositionend();test('Thai matching',badge.textContent==='1'&&grid.innerHTML.includes('ABC101')&&!grid.innerHTML.includes('XYZ102'));
+ for(const value of ['A','AB','ABC1','ABC101']){input.value=value;input.oninput({})}
+ renderShop();
+ test('typing and background updates keep field',refreshed===1&&document.activeElement===input&&sfSearch==='ABC101'&&!clear.hidden);
+ input.value='NOT_FOUND';input.oninput({});
+ test('empty search display',grid.innerHTML.includes('ไม่พบงาน')&&badge.textContent==='0');
+ clear.onclick();
+ test('clear, original focus and jobs',sfSearch===''&&input.value===''&&refreshed===1&&badge.textContent==='2'&&clear.hidden&&document.activeElement===input);
+ input.onkeydown({key:'Enter',preventDefault:()=>{}});
+ test('Enter dismisses keyboard',!document.activeElement);
+ sfDept='bend';sfScope='day';sfDay='2026-12-30';sfSearch='XYZ';sfPage=3;sfFilter='active';remember();
+ sfScope='all';sfDay='';sfDept='cut';sfSearch='';sfPage=0;sfFilter='review';
+ restore(routes.get('R1'));
+ test('back restores all queue choices',sfDept==='bend'&&sfScope==='day'&&sfDay==='2026-12-30'&&sfSearch==='XYZ'&&sfPage===3&&sfFilter==='active');
+ view='pmix';const stamp=elm('mobileSource');root.querySelector=sel=>sel==='.mobileSource'?stamp:null;stamp.classList.toggle=(k,v)=>stamp.alert=v;
+ rpc=async()=>{throw Error('offline')};await loadSnapshot();test('read failure stays visible',stamp.alert&&stamp.textContent.includes('อัปเดตไม่สำเร็จ')&&elm('sourceStatus').textContent.includes('อัปเดตไม่สำเร็จ'));
+ sfReadFailed=false;test('next fresh render clears warning',!mobileSource().includes('อัปเดตไม่สำเร็จ'));
+}).catch(err=>{console.error(err.stack.slice(-680));process.exitCode=1})

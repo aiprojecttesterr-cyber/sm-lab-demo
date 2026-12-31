@@ -1,0 +1,7 @@
+
+.sm-job-signal.sm-signal-good{--sm-signal:#26986a}
+.sm-job-signal.sm-signal-warn{--sm-signal:#c39524}
+.sm-job-signal.sm-signal-danger{--sm-signal:#cf4651}
+.pl-card.sm-job-signal,.fh .job.sm-job-signal{border:2px solid var(--sm-signal);border-radius:8px}
+.pl-card.is-picked.sm-job-signal{outline-offset:2px}
+@media print{.pl-card.sm-job-signal,.fh .job.sm-job-signal{border-color:#aaa}}

@@ -1,0 +1,39 @@
+/* P19 • Account preview */
+#roleOpen{min-height:42px;gap:7px;background:#eef5ff;color:#184da6;border-color:#bdd2f5}
+#roleOpen svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+#roleOpen[hidden],.asEmployee #roleOpen,.asEmployee #logout,.asEmployee #refresh,.asEmployee #sourceStatus,.asEmployee [data-sf-structure],.asEmployee [data-sf-queue],.asEmployee [data-fh=csv],.asEmployee [data-fh=history],.asEmployee .syncFooter,.asEmployee #smMonthlySettings,.asEmployee [data-pl-action=save],.asEmployee [data-hole-order],.asEmployee .scan-tools .help,.asEmployee .pl-image-audit,.asEmployee [data-preview-hide]{display:none!important}
+#roleView{margin:0;width:100%;height:100%;height:100dvh;max-height:none;max-width:none;border:none;padding:0;background:#e7edf5;color:#122642;border-radius:0}
+#roleView[open]{display:flex;flex-direction:column}
+body:has(#roleView[open]){overflow:hidden}
+#roleView .rvBar{background:#102846;color:white;display:flex;align-items:center;justify-content:space-between;padding:12px 20px;gap:12px}
+.rvBar strong{font-size:18px;display:block}.rvBar small{color:#c1d9f6;font-size:13px}
+#roleDone{background:white;border:none;color:#173753;min-height:42px}
+#rvControls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 20px;border-bottom:1px solid #c8d5e4;background:white}
+#rvControls label{min-width:0;display:flex;gap:8px;align-items:center;color:#38516f;font-size:14px}
+#rvControls select{width:auto;max-width:100%;height:44px;padding:0 12px;background:#fff;color:#132d4a;border:1px solid #bccce1;border-radius:8px;font-size:16px;font-weight:600;min-width:0}
+.rvSizes{display:flex;border-radius:9px;background:#edf2f8;padding:3px;gap:3px}
+.rvSizes button{min-height:38px;padding:6px 13px;color:#34516e;border:1px solid transparent;background:none;border-radius:7px;font-weight:600}
+.rvSizes [aria-pressed=true]{background:#195acc;color:#fff}
+#rvScope{font-size:13px;color:#355273;margin-left:auto;max-width:380px;line-height:1.45}
+#rvStage{display:flex;justify-content:center;min-height:0;flex:1;overflow:hidden;padding:12px}
+#rvStage iframe{width:100%;height:100%;border:0;border-radius:10px;background:white;box-shadow:0 3px 20px #132b4c20}
+#rvStage[data-size=phone] iframe{max-width:390px}
+#rvStage[data-size=tablet] iframe{max-width:820px}
+#rvStage[data-size=full]{padding:0}#rvStage[data-size=full] iframe{border-radius:0}
+.asEmployee .firstLinks{padding-bottom:8px}
+.asEmployee .pageName h1{line-height:1.35}
+.asEmployee #content .fh .job{overflow-wrap:anywhere}
+@media(max-width:760px){
+ #roleOpen{font-size:13px;padding:7px 9px}#roleOpen svg{display:none}
+ #roleView .rvBar{padding:7px 10px;gap:6px}.rvBar strong{font-size:15px}.rvBar small{font-size:11px}
+ #roleDone{font-size:13px;padding:8px}#rvControls{padding:7px 9px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #rvControls label{display:block;font-size:12px}#rvControls select{width:100%;display:block;padding:0 3px;height:41px;font-size:15px}
+ #rvControls .rvSizes{display:none}#rvScope{grid-column:1/-1;font-size:12px;margin:0}#rvStage{padding:0}
+ #rvStage iframe{border-radius:0}
+}
+@media(max-width:480px){
+ #roleOpen{font-size:12px;min-height:42px;padding-inline:6px}
+ .trial-main .trial-header .toptools{gap:4px;flex-wrap:nowrap}
+ .trial-main .trial-header .pageName h1{font-size:16px}
+ .trial-main .trial-header .pageName small{font-size:11px}
+}

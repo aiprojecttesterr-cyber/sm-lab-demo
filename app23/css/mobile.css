@@ -1,0 +1,82 @@
+
+.smMobileSort,.smSwipe,.mobileSource{display:none}
+@media(max-width:1170px){
+ .mobileSource{display:block;font-size:12px;color:#587088;margin:0 0 8px;overflow-wrap:anywhere}
+ .mobileSource:empty{display:none}
+}
+@media(max-width:980px){
+ .smSwipe{font-size:13px;font-weight:600;display:block;color:#27568d;margin:4px 0 8px}
+ .sm-monitor-table .sm-monitor-month th>div{position:sticky;left:8px;width:fit-content}
+ .sm-monitor-table .sm-monitor-current th small{display:block;margin:2px 0}
+ .sm-month-grid{scroll-snap-type:x proximity;overscroll-behavior-x:contain;scrollbar-width:thin}
+ .sm-month-card{scroll-snap-align:start}
+ .sm-month-card header,.sm-month-card footer,.sm-month-numbers{flex-wrap:wrap}
+ .sm-month-plan .sm-month-grid{grid-template-columns:repeat(7,minmax(215px,1fr))}
+ .sm-monitor-table th button{min-height:38px}
+}
+@media(max-width:760px){
+ #content .sm-detail-table td.sm-last{display:block;flex-basis:100%;font-size:13px;color:#52657d;white-space:normal}
+ #content .sm-detail-table .sm-last small{font-size:13px}
+ #content .sm-detail-table .sm-last small:before{content:"สแกนล่าสุด · "}
+ #content .sm-pmix-table td:nth-child(2):before{content:"Sodick "}
+ .smMobileSort{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;flex-wrap:wrap;margin:0 0 8px;font-size:14px}
+ #pmixPhoneSort{min-height:44px}
+ .sm-monitor-table tbody tr:not(.sm-monitor-month)>th,.sm-monitor-table thead th:first-child{min-width:100px;padding-inline:6px}
+ .sm-monitor-table .sm-monitor-current th small{margin-left:0}
+ #content .sm-monitor-table thead th:first-child button{white-space:normal}
+
+}
+#planningApp .pl-handle{width:44px;height:44px;touch-action:none}
+#planningApp .pl-card-photo .pl-card-overlays{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px;align-items:start}
+#planningApp .pl-date-tag{grid-column:1;justify-self:start;max-width:100%;font-size:11px;white-space:normal;overflow-wrap:anywhere}
+#planningApp .pl-card-count{grid-column:2;grid-row:1/3;max-width:100%}
+#planningApp .pl-handle{position:absolute;inset:auto 0 0 auto;border:1px solid #97abc4}
+#planningApp .pl-card-photo .pl-card-overlays{bottom:4px;align-content:start}
+#planningApp .pl-card .setDay{min-height:44px}
+#planningApp .pl-status{flex-wrap:wrap;overflow-wrap:anywhere}
+@media(max-width:620px){
+ #planningApp .pl-queue-tools>*{min-height:44px;font-size:16px;min-width:0}
+ #planningApp .pl-card-count{font-size:22px}
+ #planningApp .pl-card .setDay{padding-inline:3px}
+ #planningApp .pl-daystrip b{white-space:normal;line-height:1.35}
+ #planningApp .pl-lane-date{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+ #planningApp .pl-backlog header{flex-wrap:wrap}
+ #planningApp .pl-week-actions{justify-content:space-between;width:100%}
+ #planningApp .pl-week-actions>b{order:-1;width:100%;text-align:center}
+ #planningApp .pl-card-part{max-width:44px}
+ #planningApp .pl-card-process-name{max-width:55px}
+}
+#roleMenu:not([hidden]){display:block;color:#e2eeff;background:#213f66;font-weight:600;font-size:15px;border:1px solid #587497;padding:10px 8px;border-radius:8px;min-height:44px;margin-bottom:10px;width:100%}
+#rvStage{align-items:flex-start}
+#rvStage iframe{flex:none;transform-origin:center top}
+#rvControls .rvSizes{display:flex;grid-column:1/-1;min-width:0}
+#rvControls .rvSizes button{flex:1;min-height:40px;padding:4px 8px}
+@media(max-width:480px){
+ #rvControls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #rvControls select{min-width:0;font-size:16px}
+ #roleView #roleDone{min-height:44px;white-space:normal}
+ .trial-main .trial-header .pageName{min-width:0}
+ .trial-main .trial-header .pageName h1{overflow-wrap:anywhere}
+}
+.sf5 .slots5 li{grid-template-columns:24px auto minmax(0,1fr) auto}
+.sf5 .slots5 output{min-width:0}
+.sf5 #scanMessage[aria-busy=true]:before{content:"";display:inline-block;vertical-align:-2px;border:2px solid #bdd5e5;border-top-color:#176ca9;width:14px;height:14px;margin-right:7px;border-radius:50%;animation:read5 .8s linear infinite}
+.sf5 #scanMessage.good:not(:empty){animation:ok5 1.4s ease-out}
+.sf5 #scanMessage.bad:not(:empty):before{content:"✕  ";font-weight:bold}
+@keyframes read5{to{transform:rotate(360deg)}}
+@keyframes ok5{from{background:#acedd6}to{background:#e5f8f0}}
+@media(prefers-reduced-motion:reduce){.sf5 #scanMessage[aria-busy=true]:before,.sf5 #scanMessage.good:not(:empty){animation:none}}
+@media(max-width:760px){#content .sm-detail-table td.sm-last{width:100%;min-width:0;max-width:100%}}
+
+
+/* The keyboard owns this field until the operator leaves it. */
+#sfResults .sf-searchbox{min-width:0}
+#sfSearch{font-size:16px;padding-right:46px;min-width:0}
+#sfSearch::-webkit-search-cancel-button{-webkit-appearance:none}
+#sfResults [data-sf-clear]{right:0;width:44px;height:44px;touch-action:manipulation}
+#sfResults [data-sf-clear][hidden]{display:none}
+#sfMatches,#sfWarnings{display:contents}
+#sfResults{scroll-margin-top:90px}
+#sfResults .sf-pager button{min-height:44px}
+#sfResults .sf-filterbar button{min-height:42px;font-size:13px}
+.mobileSource.is-stale{color:#983123;font-weight:600}

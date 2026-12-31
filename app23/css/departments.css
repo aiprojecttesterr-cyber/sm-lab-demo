@@ -1,0 +1,8 @@
+
+.fh .deptLink{display:block;width:100%;min-height:58px;text-align:left;color:var(--ink);background:#fff;border:0;border-top:1px solid var(--line);padding:10px 0}
+.fh .dept-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:24px;line-height:1.45}
+.fh .dept-head b{font-size:14px;white-space:normal;overflow-wrap:anywhere}
+.fh .dept-count{color:var(--muted);font-size:12px;white-space:nowrap;text-align:right}
+.fh .dept-meter{display:block;width:100%;height:7px;margin-top:7px;border-radius:5px;background:#e5eef2;overflow:hidden}
+.fh .dept-meter i{display:block;height:100%;background:#347de7;border-radius:5px}
+@media(max-width:560px){.fh .dept-head{align-items:flex-start;flex-direction:column;gap:2px}.fh .dept-count{text-align:left;white-space:normal}}

@@ -1,0 +1,100 @@
+const PMIX_SLOTS=2;
+const PMIX_MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let pmixPrinting=false;
+
+function pmixPrintDate(value,numeric=false){
+  const parts=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value??''));
+  if(!parts||!PMIX_MONTHS[Number(parts[2])-1])return '—';
+  const [,year,month,day]=parts;
+  return day+'-'+(numeric?month:PMIX_MONTHS[Number(month)-1])+'-'+year.slice(-2);
+}
+function pmixPrintField(label,value,extra=''){
+  return '<div class="pmix-form-row two-col '+extra+'"><div class="pmix-form-label">'+esc(label)+'</div><div class="pmix-form-value wrap">'+esc(value??'')+'</div></div>';
+}
+function pmixPrintDelivery(row,extra=''){
+  return '<div class="pmix-delivery-row '+extra+'"><div class="pmix-form-label">วันที่ส่งมอบ</div><div class="pmix-delivery-value">'+pmixPrintDate(row.due,true)+'</div></div>';
+}
+function pmixPrintPhoto(row,extra){
+  const name=imageNameFor(row);
+  return '<div class="pmix-job-image '+extra+'">'+(name?'<img data-job-image="'+esc(name)+'" alt="รูป '+esc(row.material)+'" hidden>':'')
+    +'<span class="pmix-photo-empty"'+(name?' hidden':'')+'>ไม่พบรูปภาพงาน</span></div>';
+}
+function pmixPrintProcess(names){
+  return '<div class="pmix-process-grid"><div class="left">กระบวนการ</div>'+names.map(name=>'<div><b>'+name+'</b></div>').join('')+'</div>'
+    +'<div class="pmix-process-grid"><div>วันที่เสร็จ</div><div></div><div></div><div></div></div>';
+}
+function pmixPrintHalf(row,date){
+  const order=row.order_no;
+  const pieces=num(Number(row.open_qty)>0?row.open_qty:row.remaining)+' PC';
+  const note='PMIX date : '+pmixPrintDate(row.pmix_date)+' ('+num(row.pmix_qty)+' PC)';
+  const identity=pmixPrintField('ใบออเดอร์',order)+pmixPrintField('รหัสชิ้นงาน',row.material)+pmixPrintField('ชื่องาน',row.name);
+  const barcode=order?Code128.toSVG(order):'',qr=dwgQR(row);
+  return '<section class="pmix-print-half"><article class="pmix-form pmix-production-form">'
+    +'<div class="pmix-form-title"><span>ใบสั่งผลิต</span><div class="pmix-barcode-wrap">'+barcode+'</div></div>'+identity
+    +'<div class="pmix-production-detail"><div class="pmix-production-info">'
+    +pmixPrintField('แบบเลขที่',row.drawing,'pmix-production-drawing')
+    +'<div class="pmix-form-row two-col pmix-production-qty'+(qr?' withDwg':'')+'"><div class="pmix-form-label">จำนวน</div><div class="pmix-form-value pmix-qty-box">'+esc(pieces)+'</div>'+(qr?'<div class="dwgPaper">'+qr+'</div>':'')+'</div>'
+    +pmixPrintField('หมายเหตุ',note,'pmix-production-note')+pmixPrintDelivery(row,'pmix-production-delivery')
+    +'</div>'+pmixPrintPhoto(row,'pmix-job-image-large')+'</div>'
+    +pmixPrintProcess(['ตัด','พับ','เชื่อม'])+pmixPrintProcess(['เจียร์','ตรวจ','บรรจุ'])
+    +'<div class="pmix-print-footer"><span>FM-SM-002</span><span>Print date : '+date+'</span></div></article>'
+    +'<article class="pmix-form pmix-material-form"><div class="pmix-form-title">ใบตัดวัตถุดิบ</div>'+identity
+    +pmixPrintPhoto(row,'pmix-material-image-large')+pmixPrintField('หมายเหตุ',note,'pmix-material-note')
+    +pmixPrintDelivery(row)+pmixPrintField('วันที่เสร็จ','')
+    +'<div class="pmix-material-bottom"><strong>'+esc(pieces)+'</strong><span>Print date : '+date+'</span></div></article></section>';
+}
+function pmixPrintPages(rows){
+  const date=pmixPrintDate(today());
+  const pages=[];
+  for(let i=0;i<rows.length;i+=PMIX_SLOTS){
+    const second=rows[i+1];
+    pages.push('<div class="pmix-print-page">'+pmixPrintHalf(rows[i],date)+(second?pmixPrintHalf(second,date):'<div aria-hidden="true"></div>')+'</div>');
+  }
+  return pages.join('');
+}
+async function loadPMIXPrintImages(root){
+  const pictures=[...root.querySelectorAll('[data-job-image]')];
+  if(!pictures.length)return;
+  let timeout;
+  try{
+    const finishes=pictures.map(async image=>{
+      await showThumb(image);
+      if(image.src)await image.decode().catch(()=>{});
+    });
+    await Promise.race([Promise.allSettled(finishes),new Promise(resolve=>{timeout=setTimeout(resolve,15000);})]);
+  }finally{clearTimeout(timeout);}
+  for(const image of pictures){
+    if(!image.complete||image.naturalWidth===0){
+      image.parentElement?.querySelector('.pmix-photo-empty')?.removeAttribute('hidden');
+      image.remove();
+    }else image.hidden=false;
+  }
+}
+function cleanupPMIXPrint(){
+  document.body.classList.remove('pmix-print-mode');
+  $('printList').replaceChildren();
+  $('printList').setAttribute('aria-hidden','true');
+}
+async function printPMIX(){
+  if(pmixPrinting)return;
+  const rows=jobs().filter(row=>printSelection.has(row.order_no));
+  if(!rows.length)return;
+  pmixPrinting=true;updatePrintSelection();
+  const root=$('printList');
+  try{
+    root.innerHTML=pmixPrintPages(rows);
+    await loadPMIXPrintImages(root);
+    if(view!=='pmix'||!session){cleanupPMIXPrint();return;}
+    document.body.classList.add('pmix-print-mode');
+    root.setAttribute('aria-hidden','false');
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    window.print();
+  }catch{
+    cleanupPMIXPrint();showToast('ไม่สามารถเตรียมใบ PMIX ได้ กรุณาลองใหม่',true);
+  }finally{
+    pmixPrinting=false;updatePrintSelection();
+  }
+}
+window.addEventListener('afterprint',cleanupPMIXPrint);
+
+'use strict';
