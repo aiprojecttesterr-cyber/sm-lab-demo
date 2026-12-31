@@ -6,6 +6,7 @@ function deliveryLabel(a,b=a){
 }
 function deliveryWindow(mode,ref=today(),f=productionFilter){
  if(mode==='today')return [ref,ref];
+ if(mode==='rolling7')return [ref,planAddDays(ref,6)];
  if(mode==='week'){const mon=planMonday(ref);return [mon,planAddDays(mon,6)]}
  if(mode==='custom')return [f.fromDue,f.toDue];
  if(mode==='month'||mode==='next'){
@@ -33,7 +34,7 @@ function deliveryInfo(rows,label='กำหนดส่งลูกค้า',ex
 }
 function duePicker(){
  const f=productionFilter,range=deliveryWindow(f.dueMode);
- return '<div class="duePick"><label>วันส่งลูกค้า <select id="dueMode">'+options([['all','ทุกช่วง'],['today','วันนี้'],['week','สัปดาห์นี้ (จ.–อา.)'],['month','เดือนนี้'],['next','เดือนหน้า'],['custom','เลือกช่วงเอง']],f.dueMode||'all')+'</select></label>'+
+ return '<div class="duePick"><label>วันส่งลูกค้า <select id="dueMode">'+options([['all','ทุกช่วง'],['today','วันนี้'],['rolling7','7 วันรวมวันนี้'],['week','สัปดาห์นี้ (จ.–อา.)'],['month','เดือนนี้'],['next','เดือนหน้า'],['custom','เลือกช่วงเอง']],f.dueMode||'all')+'</select></label>'+
  (f.dueMode==='custom'?'<form id="dueDates"><label>จาก<input type="date" name="start" required value="'+esc(f.fromDue)+'"></label><label>ถึง<input type="date" name="end" required value="'+esc(f.toDue)+'"></label><button class="btn" type="submit">ใช้ช่วงนี้</button></form>':'')+
  (range?'<span>ช่วงที่ใช้ '+esc(deliveryLabel(...range))+'</span>':'')+'</div>';
 }

@@ -10,6 +10,15 @@ ctx.test=test;
 const exec=(code,c=ctx)=>vm.runInNewContext(src+'\n(async()=>{'+code.toString().slice(10,-1)+'})()',c);
 exec(async()=>{
  const ref='2026-12-31';
+ assert.equal(deliveryWindow('rolling7',ref).join(),'2026-12-31,2027-01-06');
+ assert.equal(deliveryWindow('rolling7','2028-02-26').join(),'2028-02-26,2028-03-03');
+ const start=today();
+ snapshot={jobs:[-1,0,1,2,3,4,5,6,7,null].map((n,i)=>({due:n===null?null:planAddDays(start,n),remaining:1,order_no:'T'+i}))};
+ productionFilter.dueMode='rolling7';
+ assert(duePicker().includes('7 วันรวมวันนี้'));
+ assert.equal(smWorkItems().length,7);
+ assert.equal(smMonitorItems(smWorkMatrixRows()).length,7);
+ smWorkClear();assert.equal(smWorkItems().length,10);
  assert.equal(deliveryWindow('week',ref).join(),'2026-12-28,2027-01-03');
  assert.equal(deliveryWindow('next',ref).join(),'2027-01-01,2027-01-31');
  assert.equal(deliveryWindow('month','2028-02-01').join(),'2028-02-01,2028-02-29');
