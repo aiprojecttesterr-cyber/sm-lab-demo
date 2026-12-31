@@ -46,6 +46,7 @@ const SF_ACTIVE=new Set(['PMIXS','CUS','BNS','WES','GRS','QCS','PKS']);
 function sfRows(){return planEnsure().jobs}
 function sfDocs(){return '<div class="sf-docgrid">'+SF_DOCS.map(([title,items])=>'<section><h2>'+esc(title)+'</h2><ul>'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></section>').join('')+'</div>'}
 function sfFreshness(){
+ if(view!=='dashboard'&&view!=='factory3d')document.querySelectorAll?.('.dueSource').forEach(el=>el.textContent=(sfReadFailed?'โหลดไม่ได้ · ใช้ข้อมูลเดิม ':'นำเข้า PO ')+sourceTime());
  if(view==='production'||view==='pmix'){
   const stamp=$('content').querySelector('.mobileSource');
   if(stamp){stamp.textContent=mobileSourceText();stamp.classList.toggle('is-stale',sfReadFailed)}
@@ -128,7 +129,7 @@ function sfRefreshCards(typing=false){
  const empty='<div class="sf-empty-card"><b>'+(!scheduled&&sfScope==='day'?'ยังไม่มีข้อมูลคิวแผน':'ไม่พบงานในรายการนี้')+'</b><span>'+((sfSearch||sfFilter!=='all')?'ลองล้างตัวกรองหรือเปลี่ยนคำค้น':'เลือกแผนกอื่น หรือดูคิวปัจจุบัน')+'</span><button type="button" class="btn secondary" data-sf-reset>ดูทั้งหมด</button></div>';
  const warnings=(floor.hasProblem()?'<div class="sf-warn">โหลดบันทึกหน้างานไม่ได้ · กรุณาอัปเดตก่อนใช้คิว</div>':'')+notice;
  const heading='<h2>'+esc(sfDept==='all'?'ทุกแผนก':SF_STATIONS.find(([k])=>k===sfDept)?.[1]||'ทุกแผนก')+'</h2><span>'+num(filtered.length)+' ใบ · '+num(filtered.reduce((a,r)=>a+r.j.qty,0))+' ชิ้นคงเหลือ</span>';
- const matches=filters+
+ const matches=deliveryInfo(filtered.map(r=>r.j),'วันส่งในคิว',sfScope==='day'?'แผนผลิตถึง '+deliveryLabel(date):'',false)+filters+
  '<div class="sf-result-head"><small>'+(filtered.length?num(start+1)+'–'+num(start+shown.length)+' จาก '+num(filtered.length)+' ใบ · เรียงวันส่งลูกค้า':'')+'</small>'+pager+'</div>'+
  (shown.length?'<div class="sf-cardgrid">'+shown.map(sfCard).join('')+'</div>':empty)+pager;
 

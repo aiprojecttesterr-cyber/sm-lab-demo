@@ -1292,6 +1292,23 @@ body:has(#roleView[open]){overflow:hidden}
  #planningApp .pl-backlog-items{scrollbar-width:thin}
 }
 .sf-pixel:fullscreen .sf-map{width:min(100%,max(290px,calc((100dvh - 160px)*941/1672)))}
+
+@media print{.deliveryInfo,.duePick{display:none!important}}
+.deliveryInfo,.duePick,.duePick form{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;min-width:0}
+.deliveryInfo{padding:9px 12px;margin:6px 0 10px;background:#edf5fc;color:#385576;border-left:3px solid #4885bf;border-radius:5px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.deliveryInfo b,.deliveryInfo strong{color:#173b62}
+.deliveryInfo small{font-size:13px;margin-inline-start:auto;color:#425d75}
+.duePick{margin:8px 0;color:#284a6b;font-size:14px}
+.duePick label{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.duePick select,.duePick input{min-width:0;max-width:100%;border:1px solid #bfd0dd;border-radius:7px;background:white;font-size:16px;min-height:44px;padding:6px;color:#153659}
+@media(max-width:600px){
+ .deliveryInfo small{margin:0;width:100%}
+ .duePick form{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .duePick input{width:100%}
+ .duePick form button{grid-column:1/-1}
+ .duePick>label{width:100%}.duePick select{flex:1}
+}
+#cpSummary>.deliveryInfo{grid-column:1/-1}
 </style>
 <script src="./qr-local.js"></script>
 </head>
@@ -1334,7 +1351,7 @@ body:has(#roleView[open]){overflow:hidden}
   <div class="tagline"><h2>ศูนย์ควบคุมงานผลิต</h2><p>วางแผนงาน &nbsp; / &nbsp; ติดตามใบงาน &nbsp; / &nbsp; ตรวจคุณภาพ</p></div>
  </div>
  <form id="loginForm" class="login-card">
-  <div><span class="trialLabel">SM LAB · P23</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
+  <div><span class="trialLabel">SM LAB · P24</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
   <label>อีเมล<input id="email" type="email" autocomplete="username" required placeholder="name@example.com"></label>
   <div><label for="password">รหัสผ่าน</label><div class="passwordLine"><input id="password" type="password" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน"><button type="button" id="passwordToggle" aria-pressed="false">แสดง</button></div></div>
   <button class="btn" type="submit">เข้าสู่ระบบ <span aria-hidden="true">→</span></button><div id="loginMessage" role="status"></div>
@@ -1839,6 +1856,7 @@ function renderPlanningBoard(){
   const selected=b.jobs.find(job=>job.id===b.selected);
   $('content').innerHTML='<div class="planning-app" id="planningApp">'
     +'<div class="sf-bar"><button class="btn secondary" data-nav="flow">คิวงานผลิต</button><button class="btn secondary" data-nav="factory3d">Factory Live</button></div>'
+    +deliveryInfo(b.jobs,'วันส่งลูกค้า · ทุกใบในกระดาน','แผนส่ง SMT '+deliveryLabel(days[0],days[5]))
     +pcTry(b)
     +'<section class="pl-top"><div class="pl-context"><span class="pl-demo">PO จริงจาก Supabase</span><span>'+(b.original?'ทดลองเท่านั้น':'แผนบันทึกเฉพาะเบราว์เซอร์นี้')+'</span></div><div class="pl-top-actions">'
     +'<button class="pl-btn" type="button" data-pl-action="undo" '+(b.undo.length?'':'disabled')+'>ย้อนการจัดแผน</button>'
@@ -1959,6 +1977,67 @@ function planPrint(){
 window.addEventListener('afterprint',()=>{document.body.classList.remove('plan-printing');$('planPrint')?.replaceChildren();});
 window.addEventListener('beforeunload',event=>{if(!previewMode&&session&&(planBoard?.original||planBoard)?.dirty){event.preventDefault();event.returnValue='';}});
 
+// Delivery dates are Bangkok calendar days. Never use them as scan or import times.
+function deliveryLabel(a,b=a){
+ if(!planValidDate(a)||!planValidDate(b))return 'ไม่ระบุ';
+ if(a===b)return planLabel(a)+' '+a.slice(0,4);
+ return planLabel(a)+(a.slice(0,4)===b.slice(0,4)?'':' '+a.slice(0,4))+' – '+planLabel(b)+' '+b.slice(0,4);
+}
+function deliveryWindow(mode,ref=today(),f=productionFilter){
+ if(mode==='today')return [ref,ref];
+ if(mode==='week'){const mon=planMonday(ref);return [mon,planAddDays(mon,6)]}
+ if(mode==='custom')return [f.fromDue,f.toDue];
+ if(mode==='month'||mode==='next'){
+  const d=planAt(ref);d.setUTCDate(1);if(mode==='next')d.setUTCMonth(d.getUTCMonth()+1);
+  const start=d.toISOString().slice(0,10);d.setUTCMonth(d.getUTCMonth()+1,0);
+  return [start,d.toISOString().slice(0,10)];
+ }
+ return null;
+}
+function sourceTime(){
+ const t=snapshot?.source?.completed_at;
+ return t&&Number.isFinite(Date.parse(t))?new Date(t).toLocaleString('th-TH-u-ca-gregory',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Bangkok'}):'ไม่ทราบเวลา';
+}
+function deliveryInfo(rows,label='กำหนดส่งลูกค้า',extra='',stamp=true){
+ let a='',b='',unknown=0;
+ for(const row of rows){
+  const d=row.due;
+  if(!planValidDate(d)){unknown++;continue}
+  if(!a||d<a)a=d;if(d>b)b=d;
+ }
+ const dates=a?deliveryLabel(a,b):rows.length?'ไม่มีวันส่ง':'ไม่พบงาน';
+ return '<div class="deliveryInfo"><div><span>'+esc(label)+'</span> <b>'+esc(dates)+'</b>'+
+ (unknown&&a?' · ไม่ระบุ '+num(unknown)+' ใบ':'')+'</div>'+
+ (extra?'<strong>'+esc(extra)+'</strong>':'')+(stamp?'<small class="dueSource">'+(sfReadFailed?'โหลดไม่ได้ · ใช้ข้อมูลเดิม ':'นำเข้า PO ')+esc(sourceTime())+'</small>':'')+'</div>';
+}
+function duePicker(){
+ const f=productionFilter,range=deliveryWindow(f.dueMode);
+ return '<div class="duePick"><label>วันส่งลูกค้า <select id="dueMode">'+options([['all','ทุกช่วง'],['today','วันนี้'],['week','สัปดาห์นี้ (จ.–อา.)'],['month','เดือนนี้'],['next','เดือนหน้า'],['custom','เลือกช่วงเอง']],f.dueMode||'all')+'</select></label>'+
+ (f.dueMode==='custom'?'<form id="dueDates"><label>จาก<input type="date" name="start" required value="'+esc(f.fromDue)+'"></label><label>ถึง<input type="date" name="end" required value="'+esc(f.toDue)+'"></label><button class="btn" type="submit">ใช้ช่วงนี้</button></form>':'')+
+ (range?'<span>ช่วงที่ใช้ '+esc(deliveryLabel(...range))+'</span>':'')+'</div>';
+}
+function bindDuePicker(){
+ const f=productionFilter;
+ function apply(mode,dates){
+  f.dueMode=mode;if(dates)[f.fromDue,f.toDue]=dates;
+  f.page=0;smMonthlySelection=null;smMonitorSelection=null;renderProduction();
+ }
+ $('dueMode').onchange=e=>{
+  const mode=e.target.value;
+  apply(mode,mode==='custom'?(deliveryWindow(f.dueMode)||deliveryWindow('month')):null);
+ };
+ if(f.dueMode==='custom'){
+  const form=$('dueDates');
+  form.oninput=()=>form.elements.end.setCustomValidity('');
+  form.onsubmit=e=>{
+   e.preventDefault();const {start,end}=form.elements;
+   if(!planValidDate(start.value)||!planValidDate(end.value)||end.value<start.value){
+    end.setCustomValidity('ตรวจสอบวันเริ่มและวันสิ้นสุด');end.reportValidity();return
+   }
+   apply('custom',[start.value,end.value]);
+  };
+ }
+}
 const SM_WORK_METRICS=[
   ['open','งานค้างทั้งหมด',''],['movedToday','สแกนวันนี้','is-good'],
   ['stalled','เกิน 2 วัน / ไม่เคยสแกน','is-warn'],['conflict','สแกนขัดกัน','is-danger'],
@@ -1990,7 +2069,8 @@ function smWorkSearch(row){
     && (f.dept==='ทั้งหมด'||status(row)[2]===f.dept);
 }
 function smWorkMatrixRows(){
-  return jobs().filter(smWorkSearch);
+  const span=deliveryWindow(productionFilter.dueMode);
+  return jobs().filter(r=>smWorkSearch(r)&&(!span||(planValidDate(r.due)&&r.due>=span[0]&&r.due<=span[1])));
 }
 function smWorkSummary(){
   const items=smMonitorItems(smWorkMatrixRows());
@@ -2010,11 +2090,11 @@ function renderProduction(){
  const search='<label class="sm-production-search" for="search"><input id="search" type="search" aria-label="ค้นหาใบงาน" autocomplete="off" placeholder="ใบงาน / PO / ขั้นตอน / รหัสผู้สแกน" value="'+esc(f.search)+'"></label>';
  const filters=[f.dept!=='ทั้งหมด'?f.dept:'',smWorkName,smWorkPO].filter(Boolean).join(' · ');
  const filterNote=filters?'<div class="inlineNote">กรองตาม '+esc(filters)+' '+btn('ล้างตัวกรอง','data-clear-work')+'</div>':'';
- $('content').innerHTML='<div class="sm-production">'+mobileSource()+'<div class="workBar">'+bar+(workTab==='month'?'':search)+'</div>'+
-  (workTab==='month'?smMonthlyRender(jobs()):filterNote+(workTab==='week'?smMonitorRender(smWorkMatrixRows()):
+ $('content').innerHTML='<div class="sm-production">'+'<div class="workBar">'+bar+(workTab==='month'?'':search)+'</div>'+
+  (workTab==='month'?smMonthlyRender(jobs()):duePicker()+filterNote+(workTab==='week'?smMonitorRender(smWorkMatrixRows()):
   '<section id="smWorkSummary" class="sm-summary" aria-label="กรองงานค้าง">'+smWorkSummary()+'</section>'+smMonthlySelectionMarkup()+smMonitorSelectionMarkup()+'<div id="results"></div>'))+'</div>';
  if(workTab==='month'){smMonthlyBind();return}
- if(workTab==='week')smMonitorBind();
+ bindDuePicker();if(workTab==='week')smMonitorBind();
  $('search').oninput=e=>{
   f.search=e.target.value;f.page=0;
   if(workTab==='week'){
@@ -2136,7 +2216,7 @@ function productionResults(){
   f.page=Math.min(f.page,max-1);
   const visible=items.slice(f.page*SM_WORK_PAGE,(f.page+1)*SM_WORK_PAGE);
   const filterLabel=[smWorkPO?'PO: '+smWorkPO:'',smWorkName?'ชื่องาน: '+smWorkName:'',SM_WORK_METRICS.find(metric=>metric[0]===smWorkMetric&&smWorkMetric!=='open')?.[1]].filter(Boolean).join(' · ');
-  $('results').innerHTML='<section class="trial-card sm-detail"><header class="sm-detail-header"><div><h2>รายการใบงาน</h2>'
+  $('results').innerHTML=deliveryInfo(items.map(i=>i.row),'วันส่งในผลลัพธ์',num(items.length)+' ใบงาน')+'<section class="trial-card sm-detail"><header class="sm-detail-header"><div><h2>รายการใบงาน</h2>'
     +'<p>แสดง '+num(visible.length)+' / '+num(items.length)+' PO'+(filterLabel?' · '+esc(filterLabel):'')+'</p></div>'
     +'<div class="lineTools">'+btn('กรองและพิมพ์','id="workToggle" data-more-work aria-expanded="'+extraWork+'" aria-controls="workTools"')+'<button type="button" class="btn secondary tiny" id="smWorkReset" '+(filterLabel||f.search||f.dept!=='ทั้งหมด'||smMonitorSelection||smMonthlySelection||f.sort!=='due'||smWorkDirection!==1?'':'hidden')+'>ล้างตัวกรอง</button></div></header>'
     +'<div class="sm-detail-tools" id="workTools" '+(extraWork?'':'hidden')+'><label>แผนก<select id="department">'+options(DEPTS.map(d=>[d,d]),f.dept)+'</select></label>'
@@ -2159,7 +2239,7 @@ function productionResults(){
   $('results').querySelectorAll('[data-sm-work-filter]').forEach(b=>{b.onclick=()=>smWorkFilter(b.dataset.smWorkFilter);});
 }
 function smWorkClear(){
-  Object.assign(productionFilter,{dept:'ทั้งหมด',search:'',sort:'due',page:0});
+  Object.assign(productionFilter,{dueMode:'all',fromDue:'',toDue:'',dept:'ทั้งหมด',search:'',sort:'due',page:0});
   smWorkPO='';smWorkName='';smWorkDirection=1;smWorkMetric='open';smMonthlySelection=null;smMonitorSelection=null;
 }
 function smWorkFilter(key){
@@ -2227,7 +2307,7 @@ const DEPTS=['ทั้งหมด','รอผลิต','PMIX','ตัด','�
 const PMIX_FILTERS={'all':'ทั้งหมด','waiting':'รอเตรียม','working':'กำลังเตรียม','history':'มีประวัติ PMIX','review':'ตรวจสอบสถานะ'};
 let snapshotReadAt=null;
 let session=null, refreshPromise, view='production', snapshot=null, fetching=false, toastTimer;
-let productionFilter={search:'',dept:'ทั้งหมด',sort:'due',page:0};
+let productionFilter={dueMode:'all',fromDue:'',toDue:'',search:'',dept:'ทั้งหมด',sort:'due',page:0};
 let pmixFilter={search:'',group:'waiting',window:'all',page:0,smtSort:0};
 const printSelection=new Set();
 let scanValues=[], scanError='', scanReceipt='', scanEvent='', saving=false;
@@ -2551,6 +2631,7 @@ const SF_ACTIVE=new Set(['PMIXS','CUS','BNS','WES','GRS','QCS','PKS']);
 function sfRows(){return planEnsure().jobs}
 function sfDocs(){return '<div class="sf-docgrid">'+SF_DOCS.map(([title,items])=>'<section><h2>'+esc(title)+'</h2><ul>'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></section>').join('')+'</div>'}
 function sfFreshness(){
+ if(view!=='dashboard'&&view!=='factory3d')document.querySelectorAll?.('.dueSource').forEach(el=>el.textContent=(sfReadFailed?'โหลดไม่ได้ · ใช้ข้อมูลเดิม ':'นำเข้า PO ')+sourceTime());
  if(view==='production'||view==='pmix'){
   const stamp=$('content').querySelector('.mobileSource');
   if(stamp){stamp.textContent=mobileSourceText();stamp.classList.toggle('is-stale',sfReadFailed)}
@@ -2633,7 +2714,7 @@ function sfRefreshCards(typing=false){
  const empty='<div class="sf-empty-card"><b>'+(!scheduled&&sfScope==='day'?'ยังไม่มีข้อมูลคิวแผน':'ไม่พบงานในรายการนี้')+'</b><span>'+((sfSearch||sfFilter!=='all')?'ลองล้างตัวกรองหรือเปลี่ยนคำค้น':'เลือกแผนกอื่น หรือดูคิวปัจจุบัน')+'</span><button type="button" class="btn secondary" data-sf-reset>ดูทั้งหมด</button></div>';
  const warnings=(floor.hasProblem()?'<div class="sf-warn">โหลดบันทึกหน้างานไม่ได้ · กรุณาอัปเดตก่อนใช้คิว</div>':'')+notice;
  const heading='<h2>'+esc(sfDept==='all'?'ทุกแผนก':SF_STATIONS.find(([k])=>k===sfDept)?.[1]||'ทุกแผนก')+'</h2><span>'+num(filtered.length)+' ใบ · '+num(filtered.reduce((a,r)=>a+r.j.qty,0))+' ชิ้นคงเหลือ</span>';
- const matches=filters+
+ const matches=deliveryInfo(filtered.map(r=>r.j),'วันส่งในคิว',sfScope==='day'?'แผนผลิตถึง '+deliveryLabel(date):'',false)+filters+
  '<div class="sf-result-head"><small>'+(filtered.length?num(start+1)+'–'+num(start+shown.length)+' จาก '+num(filtered.length)+' ใบ · เรียงวันส่งลูกค้า':'')+'</small>'+pager+'</div>'+
  (shown.length?'<div class="sf-cardgrid">'+shown.map(sfCard).join('')+'</div>':empty)+pager;
 
@@ -3030,6 +3111,7 @@ function smMonitorRender(rows){
   }).join('');
   return '<section id="smMonitorMatrix" class="trial-card sm-monitor-matrix" aria-labelledby="smMonitorTitle">'
     +'<div class="sm-monitor-head"><div><p class="sm-monitor-kicker">งานอยู่ขั้นไหน</p><h2 id="smMonitorTitle">จำนวน PO ตามเดือนส่ง / สัปดาห์ / ขั้นตอนล่าสุด</h2></div><span class="sm-monitor-count">'+num(items.length)+' PO</span></div>'
+    +deliveryInfo(items.map(i=>i.row),'วันส่งในตาราง')
     +'<div class="sm-monitor-legend" aria-label="ความหมายของสี"><span><i class="sm-monitor-key good"></i>สแกนวันนี้</span><span><i class="sm-monitor-key warn"></i>ไม่เคลื่อนไหวเกิน 2 วัน / ไม่พบสแกน</span><span><i class="sm-monitor-key danger"></i>เกินวันส่ง / ขั้นตอนขัดกัน</span><span><i class="sm-monitor-key prep"></i>อยู่ช่วง POS / PMIX</span></div>'
     +'<span class="smSwipe">ปัดซ้าย–ขวาเพื่อดูขั้นตอน · แตะยอดเพื่อดูงาน</span><div class="sm-monitor-scroll" tabindex="0" aria-label="ตารางจำนวนใบสั่งผลิต เลื่อนซ้ายขวาได้"><table class="sm-monitor-table"><thead><tr>'+header('week','เดือนส่ง / สัปดาห์')+columns.map(c=>header(c,c)).join('')+header('total','รวม PO')+'</tr></thead><tbody>'+ (body||'<tr><td colspan="'+(columns.length+2)+'">ไม่พบใบสั่งผลิตค้าง</td></tr>')+'</tbody><tfoot><tr><th scope="row">รวม PO</th>'+columns.map(c=>'<td>'+num(totals.get(c))+'</td>').join('')+'<td>'+num(items.length)+'</td></tr></tfoot></table></div>'
     +'<p class="sm-monitor-help">* นับใบสั่งผลิตค้าง ไม่ใช่จำนวนชิ้น · คลิกตัวเลขเพื่อดูรายการ PO ในช่องนั้น · สีเป็นสัญญาณให้ตรวจสอบ ไม่ได้แก้ไขข้อมูลต้นทาง · ยังไม่มีประวัติสแกนทั้งหมดสำหรับตรวจ Process ถอยหลัง</p></section>';
@@ -3126,6 +3208,7 @@ function smMonthlyRender(rows){
   const late=data.stages.filter(s=>s.state==='late').length,risk=data.stages.filter(s=>s.state==='risk').length;
   return '<section class="trial-card sm-month-plan" id="smMonthlyPlan" aria-labelledby="smMonthlyTitle"><div class="sm-month-head"><div><p class="sm-month-kicker">แผนรายเดือน</p><h2 id="smMonthlyTitle">แผนทั้งเดือนตามขั้น · เฉพาะ PO ค้าง</h2><p class="sm-month-scope">ข้อมูล Supabase ปัจจุบันมีเฉพาะใบสั่งผลิตที่ยังค้าง ไม่รวมงานที่ส่งครบแล้ว</p></div>'
     +'<div class="sm-month-tools"><label>เดือนแผน<input type="month" id="smMonthlyMonth" value="'+esc(month)+'"></label><button type="button" class="btn secondary" id="smMonthlySettings">ตั้งค่าปฏิทิน</button></div></div>'
+    +deliveryInfo(data.cohort,'วันส่งในเดือนที่เลือก',num(total)+' ใบงาน')
     +'<span class="smSwipe">ปัดซ้าย–ขวาเพื่อดูครบ 7 ขั้นตอน</span><div class="sm-month-grid" tabindex="0" aria-label="แผนรายเดือน 7 ขั้นตอน เลื่อนซ้ายขวาได้">'+cards+'</div>'
     +'<p class="sm-month-summary">'+esc(smMonitorMonth(month))+' · '+num(total)+' PO ค้าง · ขั้นที่เลยวันแผน '+num(late)+' · ใกล้วันแผน '+num(risk)+' · วันที่ตั้งแผนนี้ไม่เปลี่ยนวันส่งราย PO</p>'
     +'<p class="sm-month-note">“รอรับอีก” เป็นจำนวน PO ค้างที่ยังไม่พบสถานะผ่านขั้นนั้น ไม่ใช่จำนวน PO ที่กำลังอยู่ในแผนกนั้น</p>'
@@ -3157,7 +3240,7 @@ function smMonthlyBind(){
 }
 function renderPMIX(){
   const f=pmixFilter, rows=jobs();
-  $('content').innerHTML=mobileSource()+tiles(Object.entries(PMIX_FILTERS).map(([id,label])=>[id,label,id==='all'?rows.length:rows.filter(r=>pmixState(r)===id).length]),f.group,'data-pmix')
+  $('content').innerHTML=tiles(Object.entries(PMIX_FILTERS).map(([id,label])=>[id,label,id==='all'?rows.length:rows.filter(r=>pmixState(r)===id).length]),f.group,'data-pmix')
     +'<div class="trial-filter pmixFilters"><label class="search-filter">ค้นหาคิว PMIX<input id="search" type="search" placeholder="ใบผลิต / PO / ชื่องาน / Drawing / Material" value="'+esc(f.search)+'"></label>'
     +'<label>วันส่ง<select id="deliveryWindow">'+options([['all','ทุกช่วง'],['late','เลยกำหนด'],['soon','ภายใน 7 วัน']],f.window)+'</select></label></div><div id="results"></div>';
   $('search').oninput=e=>{f.search=e.target.value;f.page=0;pmixResults();};
@@ -3203,7 +3286,7 @@ function showPMIXTable(rows,filter,reference){
       +'<td class="sm-doc-cell">'+docLink(row)+'</td>'
       +'<td>'+btn('ดูงาน','data-open="'+esc(row.order_no)+'"')+'</td></tr>';
   }).join('');
-  $('results').innerHTML='<div class="smMobileSort"><span>เรียงวันส่ง SMT</span><button type="button" class="btn secondary" id="pmixPhoneSort">'+(smtSort===1?'ใกล้ก่อน ↑':smtSort===-1?'ไกลก่อน ↓':'ลำดับเดิม ↕')+'</button></div><div class="trial-card"><div class="table-tools"><b>'+num(rows.length)+' รายการ</b>'
+  $('results').innerHTML=deliveryInfo(rows,'วันส่งในผลลัพธ์')+'<div class="smMobileSort"><span>เรียงวันส่ง SMT</span><button type="button" class="btn secondary" id="pmixPhoneSort">'+(smtSort===1?'ใกล้ก่อน ↑':smtSort===-1?'ไกลก่อน ↓':'ลำดับเดิม ↕')+'</button></div><div class="trial-card"><div class="table-tools"><b>'+num(rows.length)+' รายการ</b>'
     +'<div class="row"><span id="printCount"></span>'+btn('พิมพ์ใบ PMIX ที่เลือก','id="printPMIX"')+btn('ล้างที่เลือก','id="clearPicked"')+'</div></div>'
     +'<div class="trial-table sm-detail-table sm-pmix-table" tabindex="0" aria-label="คิว PMIX เลื่อนซ้ายขวาได้"><table><thead><tr>'+heading+'</tr></thead><tbody>'
     +(cells||'<tr><td colspan="10" class="empty-state">ไม่พบงานตรงกับตัวกรอง</td></tr>')+'</tbody></table></div>'
@@ -3790,7 +3873,7 @@ const smCapacity=(()=>{
     const overloaded=result.machines.filter((m,i)=>{const l=limits(m,i);return l&&m.mins>l.normal+EPS}).length;
     message.textContent=days?days+' วันทำงาน (จ.–ส.) • 08:00–17:00 หักพัก 12:00–13:00 และ 15:00–15:15 • 100% = '+hours(days*REG)+' ชม. ต่อคน/เครื่อง • OT 17:00–20:00 เพิ่มได้ '+fmt(days*3)+' ชม.':'ช่วงนี้ไม่มีวันทำงาน จันทร์–เสาร์ กรุณาเลือกช่วงใหม่';
     $('cpChart').innerHTML=chart(result);
-    sum.innerHTML=tile('ชั่วโมงงานค้าง',hours(result.total),'รวมเวลาทุกเครื่อง')+tile('นำมาคิดภาระ',fmt(result.included.length)+' / '+fmt(cohort.length),'ใบงาน • ผ่าน QC แล้ว '+fmt(result.done.length))+tile('ยังไม่นำมาคิด',fmt(result.issues.length),'ใบงาน • ดูเหตุผล ↗',result.issues.length)+tile('เกินเวลาปกติ',days?fmt(overloaded):'—','เครื่อง / ทีมที่ต้องปรับแผน');
+    sum.innerHTML=deliveryInfo(cohort.map(i=>i.row),'วันส่งของงานที่เลือก','กำลังผลิต '+deliveryLabel(start,end))+tile('ชั่วโมงงานค้าง',hours(result.total),'รวมเวลาทุกเครื่อง')+tile('นำมาคิดภาระ',fmt(result.included.length)+' / '+fmt(cohort.length),'ใบงาน • ผ่าน QC แล้ว '+fmt(result.done.length))+tile('ยังไม่นำมาคิด',fmt(result.issues.length),'ใบงาน • ดูเหตุผล ↗',result.issues.length)+tile('เกินเวลาปกติ',days?fmt(overloaded):'—','เครื่อง / ทีมที่ต้องปรับแผน');
     board.innerHTML='<div class="cp-box"><div class="cp-header"><h3>เครื่องและทีมงาน</h3><small>กดชื่อเพื่อดูใบงาน • แก้จำนวนที่พร้อมเพื่อจำลองแผน</small></div><div class="cp-scroll"><table><thead><tr><th>เครื่อง / ทีม</th><th>ใบงาน</th><th>งานค้าง (ชม.)</th><th>พร้อมใช้</th><th>ปกติ (ชม.)</th><th>รวม OT (ชม.)</th><th>เหลือ / ขาด ปกติ</th><th>เหลือ / ขาด รวม OT</th><th>% ปกติ</th></tr></thead><tbody>'+
     result.machines.map((m,i)=>{
       const lim=limits(m,i),ratio=lim?.ratio;
@@ -4211,7 +4294,7 @@ function list(){
  const host=$('fhList');if(!host)return;
  visible=items.filter(i=>matches(i,mode)&&searchMatch(i.row,query)).sort((x,y)=>sortBy==='qty'?y.row.remaining-x.row.remaining:sortBy==='latest'?text(y.row.last_scan).localeCompare(text(x.row.last_scan)):(x.row.due||'9999').localeCompare(y.row.due||'9999'));
  const pages=Math.max(1,Math.ceil(visible.length/limit));page=Math.min(pages-1,Math.max(0,page));
- host.innerHTML='<div class="bar pad"><b>'+num(visible.length)+' ใบงาน · ค้าง '+num(units(visible))+' ชิ้น</b>'+(visible.length?btnH('ส่งออก CSV','csv'):'')+'</div>'+(visible.length?visible.slice(page*limit,page*limit+limit).map(row).join(''):'<p class="empty">ไม่พบใบงานตามตัวกรองนี้</p>'+(mode!=='all'||query?'<div class="pad">'+btnH('ดูใบงานทั้งหมด','clear')+'</div>':''))+'<div class="bar pad">'+(page?btnH('ก่อนหน้า','prev'):'<span></span>')+'หน้า '+(page+1)+' / '+pages+(page+1<pages?btnH('ถัดไป','next'):'<span></span>')+'</div>';
+ host.innerHTML=deliveryInfo(visible.map(i=>i.row),'วันส่งในรายการ')+'<div class="bar pad"><b>'+num(visible.length)+' ใบงาน · ค้าง '+num(units(visible))+' ชิ้น</b>'+(visible.length?btnH('ส่งออก CSV','csv'):'')+'</div>'+(visible.length?visible.slice(page*limit,page*limit+limit).map(row).join(''):'<p class="empty">ไม่พบใบงานตามตัวกรองนี้</p>'+(mode!=='all'||query?'<div class="pad">'+btnH('ดูใบงานทั้งหมด','clear')+'</div>':''))+'<div class="bar pad">'+(page?btnH('ก่อนหน้า','prev'):'<span></span>')+'หน้า '+(page+1)+' / '+pages+(page+1<pages?btnH('ถัดไป','next'):'<span></span>')+'</div>';
  watchJobThumbs(host,true);
 }
 function entry(x,showJob=false){return '<div class="entry"><div class="bar"><b>'+(showJob?e(x.job)+' · ':'')+e(titles[x.area])+'</b>'+sub(clock(x.recorded_at))+'</div>'+chip(labels[x.action],mood(x.action))+(x.qty?' '+num(x.qty)+' ชิ้น':'')+(x.note?'<p>'+e(x.note)+'</p>':'')+'</div>'}
@@ -4232,7 +4315,7 @@ function calc(){
  const ot=Number(d.ot||0),h=Number(d.hours),days=Number(d.days||1);
  if(!f.checkValidity()||h+ot>24){$('fhResult').textContent='ตรวจค่าที่กรอก ชั่วโมงรวม OT ต้องไม่เกิน 24 ชั่วโมง';return}
  const result=(l,hours)=>{const rate=Math.floor(d.people*hours*60/d.mins);return box(l,cardGrid(tile('กำลังผลิต / วัน',num(rate),'ชิ้น')+tile('จำนวนวันที่ต้องใช้',rate?num(Math.ceil(total/rate)):'—','วันทำงาน')+tile('คาดว่าค้างอีก',num(Math.max(0,total-rate*days)),'ชิ้น หลัง '+days+' วัน')))};
- $('fhResult').innerHTML='<p class="pad"><b>'+e(d.dept)+' · '+num(work.length)+' ใบงาน · '+num(total)+' ชิ้น</b></p>'+result('เวลาปกติ',h)+(d.ot?'<br>'+result('รวม OT',h+ot):'');
+ $('fhResult').innerHTML=deliveryInfo(work.map(i=>i.row))+'<p class="pad"><b>'+e(d.dept)+' · '+num(work.length)+' ใบงาน · '+num(total)+' ชิ้น</b></p>'+result('เวลาปกติ',h)+(d.ot?'<br>'+result('รวม OT',h+ot):'');
 }
 function special(){
  if(view==='dashboard')return '<div class="fast">'+[['scan','สแกนงาน'],['production','ค้นหาใบงาน'],['qc','ตรวจคุณภาพ'],['planning','วางแผน']].map(([id,label],i)=>'<button class="btn '+(i?'secondary':'')+'" type="button" data-nav="'+id+'">'+glyph(id)+label+'</button>').join('')+'</div>'+dashboard();
@@ -4250,6 +4333,7 @@ function paint(){
  const top='<div class="bar"><div class="line">'+chip(problem?'เชื่อมต่อไม่ได้ · งดบันทึก':'บันทึกหน้างาน · '+synced,problem?'risk':'ok')+sub('SM LAB · แยกจาก Workflag')+'</div>'+btnH('ซิงก์บันทึก','sync')+'</div>';
  if(!ready){host.innerHTML=(view==='dashboard'?'<div id="smDashboardFactory"></div>':'')+'<div class="fh">'+top+'<p>โหลดบันทึกหน้างานไม่ได้ กรุณาลองซิงก์อีกครั้ง</p></div>';if(view==='dashboard')sfFactory($('smDashboardFactory'));return}
  let html=special();
+ if(['master','integration'].includes(view))html=deliveryInfo(view==='master'?items.map(i=>i.row):jobs())+html;
  if(!html){
   let summary='';
   if(view==='tasks')summary=cardGrid(tile('ปัญหาที่เปิดอยู่',num(items.filter(i=>matches(i,'attention')).length),'ใบงาน · กดเพื่อกรอง','mode','attention',mode==='attention')+tile('กำลังแก้ไข',num(items.filter(i=>matches(i,'doing')).length),'ใบงาน','mode','doing',mode==='doing'));

@@ -1,6 +1,6 @@
 function renderPMIX(){
   const f=pmixFilter, rows=jobs();
-  $('content').innerHTML=mobileSource()+tiles(Object.entries(PMIX_FILTERS).map(([id,label])=>[id,label,id==='all'?rows.length:rows.filter(r=>pmixState(r)===id).length]),f.group,'data-pmix')
+  $('content').innerHTML=tiles(Object.entries(PMIX_FILTERS).map(([id,label])=>[id,label,id==='all'?rows.length:rows.filter(r=>pmixState(r)===id).length]),f.group,'data-pmix')
     +'<div class="trial-filter pmixFilters"><label class="search-filter">ค้นหาคิว PMIX<input id="search" type="search" placeholder="ใบผลิต / PO / ชื่องาน / Drawing / Material" value="'+esc(f.search)+'"></label>'
     +'<label>วันส่ง<select id="deliveryWindow">'+options([['all','ทุกช่วง'],['late','เลยกำหนด'],['soon','ภายใน 7 วัน']],f.window)+'</select></label></div><div id="results"></div>';
   $('search').oninput=e=>{f.search=e.target.value;f.page=0;pmixResults();};
@@ -46,7 +46,7 @@ function showPMIXTable(rows,filter,reference){
       +'<td class="sm-doc-cell">'+docLink(row)+'</td>'
       +'<td>'+btn('ดูงาน','data-open="'+esc(row.order_no)+'"')+'</td></tr>';
   }).join('');
-  $('results').innerHTML='<div class="smMobileSort"><span>เรียงวันส่ง SMT</span><button type="button" class="btn secondary" id="pmixPhoneSort">'+(smtSort===1?'ใกล้ก่อน ↑':smtSort===-1?'ไกลก่อน ↓':'ลำดับเดิม ↕')+'</button></div><div class="trial-card"><div class="table-tools"><b>'+num(rows.length)+' รายการ</b>'
+  $('results').innerHTML=deliveryInfo(rows,'วันส่งในผลลัพธ์')+'<div class="smMobileSort"><span>เรียงวันส่ง SMT</span><button type="button" class="btn secondary" id="pmixPhoneSort">'+(smtSort===1?'ใกล้ก่อน ↑':smtSort===-1?'ไกลก่อน ↓':'ลำดับเดิม ↕')+'</button></div><div class="trial-card"><div class="table-tools"><b>'+num(rows.length)+' รายการ</b>'
     +'<div class="row"><span id="printCount"></span>'+btn('พิมพ์ใบ PMIX ที่เลือก','id="printPMIX"')+btn('ล้างที่เลือก','id="clearPicked"')+'</div></div>'
     +'<div class="trial-table sm-detail-table sm-pmix-table" tabindex="0" aria-label="คิว PMIX เลื่อนซ้ายขวาได้"><table><thead><tr>'+heading+'</tr></thead><tbody>'
     +(cells||'<tr><td colspan="10" class="empty-state">ไม่พบงานตรงกับตัวกรอง</td></tr>')+'</tbody></table></div>'

@@ -178,7 +178,7 @@ const smCapacity=(()=>{
     const overloaded=result.machines.filter((m,i)=>{const l=limits(m,i);return l&&m.mins>l.normal+EPS}).length;
     message.textContent=days?days+' วันทำงาน (จ.–ส.) • 08:00–17:00 หักพัก 12:00–13:00 และ 15:00–15:15 • 100% = '+hours(days*REG)+' ชม. ต่อคน/เครื่อง • OT 17:00–20:00 เพิ่มได้ '+fmt(days*3)+' ชม.':'ช่วงนี้ไม่มีวันทำงาน จันทร์–เสาร์ กรุณาเลือกช่วงใหม่';
     $('cpChart').innerHTML=chart(result);
-    sum.innerHTML=tile('ชั่วโมงงานค้าง',hours(result.total),'รวมเวลาทุกเครื่อง')+tile('นำมาคิดภาระ',fmt(result.included.length)+' / '+fmt(cohort.length),'ใบงาน • ผ่าน QC แล้ว '+fmt(result.done.length))+tile('ยังไม่นำมาคิด',fmt(result.issues.length),'ใบงาน • ดูเหตุผล ↗',result.issues.length)+tile('เกินเวลาปกติ',days?fmt(overloaded):'—','เครื่อง / ทีมที่ต้องปรับแผน');
+    sum.innerHTML=deliveryInfo(cohort.map(i=>i.row),'วันส่งของงานที่เลือก','กำลังผลิต '+deliveryLabel(start,end))+tile('ชั่วโมงงานค้าง',hours(result.total),'รวมเวลาทุกเครื่อง')+tile('นำมาคิดภาระ',fmt(result.included.length)+' / '+fmt(cohort.length),'ใบงาน • ผ่าน QC แล้ว '+fmt(result.done.length))+tile('ยังไม่นำมาคิด',fmt(result.issues.length),'ใบงาน • ดูเหตุผล ↗',result.issues.length)+tile('เกินเวลาปกติ',days?fmt(overloaded):'—','เครื่อง / ทีมที่ต้องปรับแผน');
     board.innerHTML='<div class="cp-box"><div class="cp-header"><h3>เครื่องและทีมงาน</h3><small>กดชื่อเพื่อดูใบงาน • แก้จำนวนที่พร้อมเพื่อจำลองแผน</small></div><div class="cp-scroll"><table><thead><tr><th>เครื่อง / ทีม</th><th>ใบงาน</th><th>งานค้าง (ชม.)</th><th>พร้อมใช้</th><th>ปกติ (ชม.)</th><th>รวม OT (ชม.)</th><th>เหลือ / ขาด ปกติ</th><th>เหลือ / ขาด รวม OT</th><th>% ปกติ</th></tr></thead><tbody>'+
     result.machines.map((m,i)=>{
       const lim=limits(m,i),ratio=lim?.ratio;

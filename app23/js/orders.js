@@ -29,7 +29,8 @@ function smWorkSearch(row){
     && (f.dept==='ทั้งหมด'||status(row)[2]===f.dept);
 }
 function smWorkMatrixRows(){
-  return jobs().filter(smWorkSearch);
+  const span=deliveryWindow(productionFilter.dueMode);
+  return jobs().filter(r=>smWorkSearch(r)&&(!span||(planValidDate(r.due)&&r.due>=span[0]&&r.due<=span[1])));
 }
 function smWorkSummary(){
   const items=smMonitorItems(smWorkMatrixRows());
@@ -49,11 +50,11 @@ function renderProduction(){
  const search='<label class="sm-production-search" for="search"><input id="search" type="search" aria-label="ค้นหาใบงาน" autocomplete="off" placeholder="ใบงาน / PO / ขั้นตอน / รหัสผู้สแกน" value="'+esc(f.search)+'"></label>';
  const filters=[f.dept!=='ทั้งหมด'?f.dept:'',smWorkName,smWorkPO].filter(Boolean).join(' · ');
  const filterNote=filters?'<div class="inlineNote">กรองตาม '+esc(filters)+' '+btn('ล้างตัวกรอง','data-clear-work')+'</div>':'';
- $('content').innerHTML='<div class="sm-production">'+mobileSource()+'<div class="workBar">'+bar+(workTab==='month'?'':search)+'</div>'+
-  (workTab==='month'?smMonthlyRender(jobs()):filterNote+(workTab==='week'?smMonitorRender(smWorkMatrixRows()):
+ $('content').innerHTML='<div class="sm-production">'+'<div class="workBar">'+bar+(workTab==='month'?'':search)+'</div>'+
+  (workTab==='month'?smMonthlyRender(jobs()):duePicker()+filterNote+(workTab==='week'?smMonitorRender(smWorkMatrixRows()):
   '<section id="smWorkSummary" class="sm-summary" aria-label="กรองงานค้าง">'+smWorkSummary()+'</section>'+smMonthlySelectionMarkup()+smMonitorSelectionMarkup()+'<div id="results"></div>'))+'</div>';
  if(workTab==='month'){smMonthlyBind();return}
- if(workTab==='week')smMonitorBind();
+ bindDuePicker();if(workTab==='week')smMonitorBind();
  $('search').oninput=e=>{
   f.search=e.target.value;f.page=0;
   if(workTab==='week'){
@@ -175,7 +176,7 @@ function productionResults(){
   f.page=Math.min(f.page,max-1);
   const visible=items.slice(f.page*SM_WORK_PAGE,(f.page+1)*SM_WORK_PAGE);
   const filterLabel=[smWorkPO?'PO: '+smWorkPO:'',smWorkName?'ชื่องาน: '+smWorkName:'',SM_WORK_METRICS.find(metric=>metric[0]===smWorkMetric&&smWorkMetric!=='open')?.[1]].filter(Boolean).join(' · ');
-  $('results').innerHTML='<section class="trial-card sm-detail"><header class="sm-detail-header"><div><h2>รายการใบงาน</h2>'
+  $('results').innerHTML=deliveryInfo(items.map(i=>i.row),'วันส่งในผลลัพธ์',num(items.length)+' ใบงาน')+'<section class="trial-card sm-detail"><header class="sm-detail-header"><div><h2>รายการใบงาน</h2>'
     +'<p>แสดง '+num(visible.length)+' / '+num(items.length)+' PO'+(filterLabel?' · '+esc(filterLabel):'')+'</p></div>'
     +'<div class="lineTools">'+btn('กรองและพิมพ์','id="workToggle" data-more-work aria-expanded="'+extraWork+'" aria-controls="workTools"')+'<button type="button" class="btn secondary tiny" id="smWorkReset" '+(filterLabel||f.search||f.dept!=='ทั้งหมด'||smMonitorSelection||smMonthlySelection||f.sort!=='due'||smWorkDirection!==1?'':'hidden')+'>ล้างตัวกรอง</button></div></header>'
     +'<div class="sm-detail-tools" id="workTools" '+(extraWork?'':'hidden')+'><label>แผนก<select id="department">'+options(DEPTS.map(d=>[d,d]),f.dept)+'</select></label>'
@@ -198,7 +199,7 @@ function productionResults(){
   $('results').querySelectorAll('[data-sm-work-filter]').forEach(b=>{b.onclick=()=>smWorkFilter(b.dataset.smWorkFilter);});
 }
 function smWorkClear(){
-  Object.assign(productionFilter,{dept:'ทั้งหมด',search:'',sort:'due',page:0});
+  Object.assign(productionFilter,{dueMode:'all',fromDue:'',toDue:'',dept:'ทั้งหมด',search:'',sort:'due',page:0});
   smWorkPO='';smWorkName='';smWorkDirection=1;smWorkMetric='open';smMonthlySelection=null;smMonitorSelection=null;
 }
 function smWorkFilter(key){

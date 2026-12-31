@@ -1,0 +1,26 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync(process.argv[2]||require('path').join(__dirname,'../../index.html'),'utf8');let src=html.split('<script>')[1].split('</script>')[0];new vm.Script(src);
+const noop=()=>{},els={},stored={smFloorView:'{"limit":24,"sort":"qty"}'};const elm=id=>els[id]??={closest:()=>null,removeAttribute:noop,getBoundingClientRect:()=>({top:100}),parentElement:{querySelectorAll:()=>[]},insertAdjacentHTML:noop,querySelectorAll:()=>[],innerHTML:'',dataset:{},textContent:'',setAttribute:noop,addEventListener:noop,append:noop,replaceChildren:noop,close:noop,querySelector:()=>null,scrollIntoView:noop,reportValidity:()=>true,style:{},classList:{add:noop,remove:noop},elements:{}};
+const document={documentElement:{outerHTML:""},addEventListener:noop,body:elm('body'),getElementById:elm,createElement:elm,querySelectorAll:()=>[]};const ctx={history:{},document,window:{scrollTo:noop,addEventListener:noop},location:{hash:'#planning'},localStorage:{getItem:k=>stored[k]??null,setItem:(k,v)=>stored[k]=v},sessionStorage:{getItem:()=>null},console,Intl,URL,URLSearchParams,TextEncoder,setInterval:noop,setTimeout:noop,clearTimeout:noop,structuredClone,assert,stored,elm};
+Object.assign(ctx,{clearInterval:noop,matchMedia:()=>({matches:false}),crypto:require('node:crypto'),requestAnimationFrame:noop});
+Object.assign(elm("scanInput"),{focus:noop});Object.assign(elm("video"),{play:async()=>{},replaceWith:noop});
+src=src.replace('return {titles,init,reset,close,render,prepare,dismiss,job,', 'return {titles,init,reset,close,render,prepare,dismiss,job,debug:()=>({limit,sortBy}),peek:matches,testEvent:e=>byJob.set(e.job,[e]),');
+const test=(name,v)=>{assert.ok(v,name);console.log('pass',name)};
+ctx.test=test;
+const exec=(code,c=ctx)=>vm.runInNewContext(src+'\n(async()=>{'+code.toString().slice(10,-1)+'})()',c);
+exec(async()=>{
+ const ref='2026-12-31';
+ assert.equal(deliveryWindow('week',ref).join(),'2026-12-28,2027-01-03');
+ assert.equal(deliveryWindow('next',ref).join(),'2027-01-01,2027-01-31');
+ assert.equal(deliveryWindow('month','2028-02-01').join(),'2028-02-01,2028-02-29');
+ assert.equal(deliveryWindow('today',ref).join(),ref+','+ref);
+ snapshot={jobs:['2026-12-30',ref,'2027-01-01','2027-01-02',null].map((due,i)=>({due,remaining:1,order_no:'A'+i}))};
+ Object.assign(productionFilter,{dueMode:'custom',fromDue:ref,toDue:'2027-01-01'});
+ assert.equal(smWorkItems().length,2);
+ assert.equal(smMonitorItems(smWorkMatrixRows()).length,2);
+ assert.equal(smMonthlyCohort(jobs(),'2027-01').length,2);
+ smWorkClear();assert.equal(smWorkItems().length,5);
+ assert(deliveryInfo(jobs()).includes('ไม่ระบุ 1 ใบ'));
+ assert(deliveryInfo([]).includes('ไม่พบงาน'));
+ console.log('Date tests passed');
+}).catch(e=>{console.error(e);process.exitCode=1});

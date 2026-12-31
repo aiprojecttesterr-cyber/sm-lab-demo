@@ -119,6 +119,7 @@ function smMonitorRender(rows){
   }).join('');
   return '<section id="smMonitorMatrix" class="trial-card sm-monitor-matrix" aria-labelledby="smMonitorTitle">'
     +'<div class="sm-monitor-head"><div><p class="sm-monitor-kicker">งานอยู่ขั้นไหน</p><h2 id="smMonitorTitle">จำนวน PO ตามเดือนส่ง / สัปดาห์ / ขั้นตอนล่าสุด</h2></div><span class="sm-monitor-count">'+num(items.length)+' PO</span></div>'
+    +deliveryInfo(items.map(i=>i.row),'วันส่งในตาราง')
     +'<div class="sm-monitor-legend" aria-label="ความหมายของสี"><span><i class="sm-monitor-key good"></i>สแกนวันนี้</span><span><i class="sm-monitor-key warn"></i>ไม่เคลื่อนไหวเกิน 2 วัน / ไม่พบสแกน</span><span><i class="sm-monitor-key danger"></i>เกินวันส่ง / ขั้นตอนขัดกัน</span><span><i class="sm-monitor-key prep"></i>อยู่ช่วง POS / PMIX</span></div>'
     +'<span class="smSwipe">ปัดซ้าย–ขวาเพื่อดูขั้นตอน · แตะยอดเพื่อดูงาน</span><div class="sm-monitor-scroll" tabindex="0" aria-label="ตารางจำนวนใบสั่งผลิต เลื่อนซ้ายขวาได้"><table class="sm-monitor-table"><thead><tr>'+header('week','เดือนส่ง / สัปดาห์')+columns.map(c=>header(c,c)).join('')+header('total','รวม PO')+'</tr></thead><tbody>'+ (body||'<tr><td colspan="'+(columns.length+2)+'">ไม่พบใบสั่งผลิตค้าง</td></tr>')+'</tbody><tfoot><tr><th scope="row">รวม PO</th>'+columns.map(c=>'<td>'+num(totals.get(c))+'</td>').join('')+'<td>'+num(items.length)+'</td></tr></tfoot></table></div>'
     +'<p class="sm-monitor-help">* นับใบสั่งผลิตค้าง ไม่ใช่จำนวนชิ้น · คลิกตัวเลขเพื่อดูรายการ PO ในช่องนั้น · สีเป็นสัญญาณให้ตรวจสอบ ไม่ได้แก้ไขข้อมูลต้นทาง · ยังไม่มีประวัติสแกนทั้งหมดสำหรับตรวจ Process ถอยหลัง</p></section>';
@@ -215,6 +216,7 @@ function smMonthlyRender(rows){
   const late=data.stages.filter(s=>s.state==='late').length,risk=data.stages.filter(s=>s.state==='risk').length;
   return '<section class="trial-card sm-month-plan" id="smMonthlyPlan" aria-labelledby="smMonthlyTitle"><div class="sm-month-head"><div><p class="sm-month-kicker">แผนรายเดือน</p><h2 id="smMonthlyTitle">แผนทั้งเดือนตามขั้น · เฉพาะ PO ค้าง</h2><p class="sm-month-scope">ข้อมูล Supabase ปัจจุบันมีเฉพาะใบสั่งผลิตที่ยังค้าง ไม่รวมงานที่ส่งครบแล้ว</p></div>'
     +'<div class="sm-month-tools"><label>เดือนแผน<input type="month" id="smMonthlyMonth" value="'+esc(month)+'"></label><button type="button" class="btn secondary" id="smMonthlySettings">ตั้งค่าปฏิทิน</button></div></div>'
+    +deliveryInfo(data.cohort,'วันส่งในเดือนที่เลือก',num(total)+' ใบงาน')
     +'<span class="smSwipe">ปัดซ้าย–ขวาเพื่อดูครบ 7 ขั้นตอน</span><div class="sm-month-grid" tabindex="0" aria-label="แผนรายเดือน 7 ขั้นตอน เลื่อนซ้ายขวาได้">'+cards+'</div>'
     +'<p class="sm-month-summary">'+esc(smMonitorMonth(month))+' · '+num(total)+' PO ค้าง · ขั้นที่เลยวันแผน '+num(late)+' · ใกล้วันแผน '+num(risk)+' · วันที่ตั้งแผนนี้ไม่เปลี่ยนวันส่งราย PO</p>'
     +'<p class="sm-month-note">“รอรับอีก” เป็นจำนวน PO ค้างที่ยังไม่พบสถานะผ่านขั้นนั้น ไม่ใช่จำนวน PO ที่กำลังอยู่ในแผนกนั้น</p>'

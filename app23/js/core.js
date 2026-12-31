@@ -23,7 +23,7 @@ const DEPTS=['ทั้งหมด','รอผลิต','PMIX','ตัด','�
 const PMIX_FILTERS={'all':'ทั้งหมด','waiting':'รอเตรียม','working':'กำลังเตรียม','history':'มีประวัติ PMIX','review':'ตรวจสอบสถานะ'};
 let snapshotReadAt=null;
 let session=null, refreshPromise, view='production', snapshot=null, fetching=false, toastTimer;
-let productionFilter={search:'',dept:'ทั้งหมด',sort:'due',page:0};
+let productionFilter={dueMode:'all',fromDue:'',toDue:'',search:'',dept:'ทั้งหมด',sort:'due',page:0};
 let pmixFilter={search:'',group:'waiting',window:'all',page:0,smtSort:0};
 const printSelection=new Set();
 let scanValues=[], scanError='', scanReceipt='', scanEvent='', saving=false;

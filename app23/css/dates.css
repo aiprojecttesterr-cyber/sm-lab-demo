@@ -1,0 +1,16 @@
+@media print{.deliveryInfo,.duePick{display:none!important}}
+.deliveryInfo,.duePick,.duePick form{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;min-width:0}
+.deliveryInfo{padding:9px 12px;margin:6px 0 10px;background:#edf5fc;color:#385576;border-left:3px solid #4885bf;border-radius:5px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.deliveryInfo b,.deliveryInfo strong{color:#173b62}
+.deliveryInfo small{font-size:13px;margin-inline-start:auto;color:#425d75}
+.duePick{margin:8px 0;color:#284a6b;font-size:14px}
+.duePick label{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.duePick select,.duePick input{min-width:0;max-width:100%;border:1px solid #bfd0dd;border-radius:7px;background:white;font-size:16px;min-height:44px;padding:6px;color:#153659}
+@media(max-width:600px){
+ .deliveryInfo small{margin:0;width:100%}
+ .duePick form{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .duePick input{width:100%}
+ .duePick form button{grid-column:1/-1}
+ .duePick>label{width:100%}.duePick select{flex:1}
+}
+#cpSummary>.deliveryInfo{grid-column:1/-1}

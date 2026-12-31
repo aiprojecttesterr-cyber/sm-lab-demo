@@ -32,9 +32,11 @@ for(const id of [...sections.flatMap(g=>g[1]),'month','documents','teams','revie
  elm('content').innerHTML='';elm('content').querySelector=k=>k==='[data-sf-back]'?elm('goBack'):null;
  try{
  nav();if(id==='planning'){let b=planEnsure();b.jobs[0].day=today();b.jobs[0].smtDate=today()}
- if(id==='review'){scanValues=[sample.order_no+'0',sample.drawing,'12345','TEST01','CUS'];scanQty=12345}
+ if(id==='review'){scanValues=[sample.order_no+'0',sample.drawing,'12345','TEST01',processByValue('CUS')];scanQty=12345}
  await render();
  }catch(e){throw e}
+ assert(elm('content').innerHTML.length>200,id);
+ if(id==='review')assert(elm('content').innerHTML.includes('เริ่มตัด'));
  save(id);
 }
 }).then(()=>{

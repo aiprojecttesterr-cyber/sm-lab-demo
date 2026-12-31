@@ -103,7 +103,7 @@ function list(){
  const host=$('fhList');if(!host)return;
  visible=items.filter(i=>matches(i,mode)&&searchMatch(i.row,query)).sort((x,y)=>sortBy==='qty'?y.row.remaining-x.row.remaining:sortBy==='latest'?text(y.row.last_scan).localeCompare(text(x.row.last_scan)):(x.row.due||'9999').localeCompare(y.row.due||'9999'));
  const pages=Math.max(1,Math.ceil(visible.length/limit));page=Math.min(pages-1,Math.max(0,page));
- host.innerHTML='<div class="bar pad"><b>'+num(visible.length)+' ใบงาน · ค้าง '+num(units(visible))+' ชิ้น</b>'+(visible.length?btnH('ส่งออก CSV','csv'):'')+'</div>'+(visible.length?visible.slice(page*limit,page*limit+limit).map(row).join(''):'<p class="empty">ไม่พบใบงานตามตัวกรองนี้</p>'+(mode!=='all'||query?'<div class="pad">'+btnH('ดูใบงานทั้งหมด','clear')+'</div>':''))+'<div class="bar pad">'+(page?btnH('ก่อนหน้า','prev'):'<span></span>')+'หน้า '+(page+1)+' / '+pages+(page+1<pages?btnH('ถัดไป','next'):'<span></span>')+'</div>';
+ host.innerHTML=deliveryInfo(visible.map(i=>i.row),'วันส่งในรายการ')+'<div class="bar pad"><b>'+num(visible.length)+' ใบงาน · ค้าง '+num(units(visible))+' ชิ้น</b>'+(visible.length?btnH('ส่งออก CSV','csv'):'')+'</div>'+(visible.length?visible.slice(page*limit,page*limit+limit).map(row).join(''):'<p class="empty">ไม่พบใบงานตามตัวกรองนี้</p>'+(mode!=='all'||query?'<div class="pad">'+btnH('ดูใบงานทั้งหมด','clear')+'</div>':''))+'<div class="bar pad">'+(page?btnH('ก่อนหน้า','prev'):'<span></span>')+'หน้า '+(page+1)+' / '+pages+(page+1<pages?btnH('ถัดไป','next'):'<span></span>')+'</div>';
  watchJobThumbs(host,true);
 }
 function entry(x,showJob=false){return '<div class="entry"><div class="bar"><b>'+(showJob?e(x.job)+' · ':'')+e(titles[x.area])+'</b>'+sub(clock(x.recorded_at))+'</div>'+chip(labels[x.action],mood(x.action))+(x.qty?' '+num(x.qty)+' ชิ้น':'')+(x.note?'<p>'+e(x.note)+'</p>':'')+'</div>'}
@@ -124,7 +124,7 @@ function calc(){
  const ot=Number(d.ot||0),h=Number(d.hours),days=Number(d.days||1);
  if(!f.checkValidity()||h+ot>24){$('fhResult').textContent='ตรวจค่าที่กรอก ชั่วโมงรวม OT ต้องไม่เกิน 24 ชั่วโมง';return}
  const result=(l,hours)=>{const rate=Math.floor(d.people*hours*60/d.mins);return box(l,cardGrid(tile('กำลังผลิต / วัน',num(rate),'ชิ้น')+tile('จำนวนวันที่ต้องใช้',rate?num(Math.ceil(total/rate)):'—','วันทำงาน')+tile('คาดว่าค้างอีก',num(Math.max(0,total-rate*days)),'ชิ้น หลัง '+days+' วัน')))};
- $('fhResult').innerHTML='<p class="pad"><b>'+e(d.dept)+' · '+num(work.length)+' ใบงาน · '+num(total)+' ชิ้น</b></p>'+result('เวลาปกติ',h)+(d.ot?'<br>'+result('รวม OT',h+ot):'');
+ $('fhResult').innerHTML=deliveryInfo(work.map(i=>i.row))+'<p class="pad"><b>'+e(d.dept)+' · '+num(work.length)+' ใบงาน · '+num(total)+' ชิ้น</b></p>'+result('เวลาปกติ',h)+(d.ot?'<br>'+result('รวม OT',h+ot):'');
 }
 function special(){
  if(view==='dashboard')return '<div class="fast">'+[['scan','สแกนงาน'],['production','ค้นหาใบงาน'],['qc','ตรวจคุณภาพ'],['planning','วางแผน']].map(([id,label],i)=>'<button class="btn '+(i?'secondary':'')+'" type="button" data-nav="'+id+'">'+glyph(id)+label+'</button>').join('')+'</div>'+dashboard();
@@ -142,6 +142,7 @@ function paint(){
  const top='<div class="bar"><div class="line">'+chip(problem?'เชื่อมต่อไม่ได้ · งดบันทึก':'บันทึกหน้างาน · '+synced,problem?'risk':'ok')+sub('SM LAB · แยกจาก Workflag')+'</div>'+btnH('ซิงก์บันทึก','sync')+'</div>';
  if(!ready){host.innerHTML=(view==='dashboard'?'<div id="smDashboardFactory"></div>':'')+'<div class="fh">'+top+'<p>โหลดบันทึกหน้างานไม่ได้ กรุณาลองซิงก์อีกครั้ง</p></div>';if(view==='dashboard')sfFactory($('smDashboardFactory'));return}
  let html=special();
+ if(['master','integration'].includes(view))html=deliveryInfo(view==='master'?items.map(i=>i.row):jobs())+html;
  if(!html){
   let summary='';
   if(view==='tasks')summary=cardGrid(tile('ปัญหาที่เปิดอยู่',num(items.filter(i=>matches(i,'attention')).length),'ใบงาน · กดเพื่อกรอง','mode','attention',mode==='attention')+tile('กำลังแก้ไข',num(items.filter(i=>matches(i,'doing')).length),'ใบงาน','mode','doing',mode==='doing'));
