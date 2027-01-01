@@ -129,6 +129,7 @@ const sections=[
 const uiPath={
  issue:'M12 3L2 21h20L12 3Z M12 9v5 M12 17v1',
  weekly:'M3 5h18v16H3z M3 10h18 M3 15h18 M9 10v11 M15 10v11 M7 3v4 M17 3v4',
+ factory3d:'M3 4h18v13H3z M8 21h8 M12 17v4 M10 7l5 3.5-5 3.5z',
  dashboard:'M3 3h7v7H3z M14 3h7v11h-7z M3 14h7v7H3z M14 18h7v3h-7z',
  production:'M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13z M15 9a3 3 0 1 0-6 0 3 3 0 0 0 6 0',
  scan:'M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M7 8v8m3-8v8m4-8v8m3-8v8',

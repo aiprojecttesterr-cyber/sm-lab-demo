@@ -1369,7 +1369,7 @@ body:has(#roleView[open]){overflow:hidden}
   <div class="tagline"><h2>ศูนย์ควบคุมงานผลิต</h2><p>วางแผนงาน &nbsp; / &nbsp; ติดตามใบงาน &nbsp; / &nbsp; ตรวจคุณภาพ</p></div>
  </div>
  <form id="loginForm" class="login-card">
-  <div><span class="trialLabel">SM LAB · P24.2</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
+  <div><span class="trialLabel">SM LAB · P24.3</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
   <label>อีเมล<input id="email" type="email" autocomplete="username" required placeholder="name@example.com"></label>
   <div><label for="password">รหัสผ่าน</label><div class="passwordLine"><input id="password" type="password" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน"><button type="button" id="passwordToggle" aria-pressed="false">แสดง</button></div></div>
   <button class="btn" type="submit">เข้าสู่ระบบ <span aria-hidden="true">→</span></button><div id="loginMessage" role="status"></div>
@@ -2432,6 +2432,7 @@ const sections=[
 const uiPath={
  issue:'M12 3L2 21h20L12 3Z M12 9v5 M12 17v1',
  weekly:'M3 5h18v16H3z M3 10h18 M3 15h18 M9 10v11 M15 10v11 M7 3v4 M17 3v4',
+ factory3d:'M3 4h18v13H3z M8 21h8 M12 17v4 M10 7l5 3.5-5 3.5z',
  dashboard:'M3 3h7v7H3z M14 3h7v11h-7z M3 14h7v7H3z M14 18h7v3h-7z',
  production:'M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13z M15 9a3 3 0 1 0-6 0 3 3 0 0 0 6 0',
  scan:'M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M7 8v8m3-8v8m4-8v8m3-8v8',
@@ -4506,6 +4507,7 @@ function viewPreset(area,lead){
  if(codes&&area!=='delivery')pages.push('scan','issue');
  if(lead)pages.push('orders','production','tasks');
  if(lead&&planning)pages.push('capacity');
+ if(!lead)pages.push('factory3d');
  const allowed=[...new Set(pages.flatMap(id=>id==='production'?[id,'weekly']:[id]))];
  const label=(lead?'หัวหน้า':'พนักงาน')+' · '+name;
  const events=floor.previewEvents(),byJob=new Map();
@@ -4611,13 +4613,16 @@ function enablePreview(){
  for(const b of document.querySelectorAll('.rvSizes button'))b.onclick=()=>switchWidth(b.dataset.size);
 }
 const previewAllows=id=>!previewMode||previewMode.allowed.includes(id);
+function roleShortcuts(allowed){
+ return allowed.includes('factory3d')?[...allowed.filter(id=>id!=='factory3d').slice(0,3),'factory3d']:allowed.slice(0,4);
+}
 function roleNav(){
  const {allowed,label}=previewMode;
  $('sectionName').textContent=label;
  document.title=uiLabel(activeRoute())+' · '+label;
  $('menu').innerHTML='<div class="firstLinks">'+allowed.map(id=>navButton(id,uiLabel(id))).join('')+'</div>';
- const short={weekly:'สัปดาห์',production:'หางาน',orders:'ใบงาน',planning:'แผน',engineering:'เอกสาร',qc:'ตรวจ QC',scan:'สแกน',issue:'แจ้งปัญหา',rework:'งานแก้',tasks:'ติดตาม',stock:'คลัง',purchasing:'จัดซื้อ',packing:'แพ็ก',delivery:'จัดส่ง',spot:'เชื่อมนอต'};
- const bar=$('mobileMenu'),links=allowed.slice(0,4);
+ const short={factory3d:'โรงงาน',weekly:'สัปดาห์',production:'หางาน',orders:'ใบงาน',planning:'แผน',engineering:'เอกสาร',qc:'ตรวจ QC',scan:'สแกน',issue:'แจ้งปัญหา',rework:'งานแก้',tasks:'ติดตาม',stock:'คลัง',purchasing:'จัดซื้อ',packing:'แพ็ก',delivery:'จัดส่ง',spot:'เชื่อมนอต'};
+ const bar=$('mobileMenu'),links=roleShortcuts(allowed);
  bar.style.gridTemplateColumns='repeat('+(links.length+1)+',minmax(0,1fr))';
  bar.innerHTML=links.map(id=>navButton(id,short[id]||uiLabel(id))).join('')+'<button class="nav-item" type="button" data-menu>'+glyph('menu')+'เมนู</button>';
  $('menuSearch').value='';$('menuEmpty').hidden=true;

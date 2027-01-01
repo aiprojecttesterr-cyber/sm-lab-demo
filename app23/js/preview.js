@@ -15,6 +15,7 @@ function viewPreset(area,lead){
  if(codes&&area!=='delivery')pages.push('scan','issue');
  if(lead)pages.push('orders','production','tasks');
  if(lead&&planning)pages.push('capacity');
+ if(!lead)pages.push('factory3d');
  const allowed=[...new Set(pages.flatMap(id=>id==='production'?[id,'weekly']:[id]))];
  const label=(lead?'หัวหน้า':'พนักงาน')+' · '+name;
  const events=floor.previewEvents(),byJob=new Map();
@@ -120,13 +121,16 @@ function enablePreview(){
  for(const b of document.querySelectorAll('.rvSizes button'))b.onclick=()=>switchWidth(b.dataset.size);
 }
 const previewAllows=id=>!previewMode||previewMode.allowed.includes(id);
+function roleShortcuts(allowed){
+ return allowed.includes('factory3d')?[...allowed.filter(id=>id!=='factory3d').slice(0,3),'factory3d']:allowed.slice(0,4);
+}
 function roleNav(){
  const {allowed,label}=previewMode;
  $('sectionName').textContent=label;
  document.title=uiLabel(activeRoute())+' · '+label;
  $('menu').innerHTML='<div class="firstLinks">'+allowed.map(id=>navButton(id,uiLabel(id))).join('')+'</div>';
- const short={weekly:'สัปดาห์',production:'หางาน',orders:'ใบงาน',planning:'แผน',engineering:'เอกสาร',qc:'ตรวจ QC',scan:'สแกน',issue:'แจ้งปัญหา',rework:'งานแก้',tasks:'ติดตาม',stock:'คลัง',purchasing:'จัดซื้อ',packing:'แพ็ก',delivery:'จัดส่ง',spot:'เชื่อมนอต'};
- const bar=$('mobileMenu'),links=allowed.slice(0,4);
+ const short={factory3d:'โรงงาน',weekly:'สัปดาห์',production:'หางาน',orders:'ใบงาน',planning:'แผน',engineering:'เอกสาร',qc:'ตรวจ QC',scan:'สแกน',issue:'แจ้งปัญหา',rework:'งานแก้',tasks:'ติดตาม',stock:'คลัง',purchasing:'จัดซื้อ',packing:'แพ็ก',delivery:'จัดส่ง',spot:'เชื่อมนอต'};
+ const bar=$('mobileMenu'),links=roleShortcuts(allowed);
  bar.style.gridTemplateColumns='repeat('+(links.length+1)+',minmax(0,1fr))';
  bar.innerHTML=links.map(id=>navButton(id,short[id]||uiLabel(id))).join('')+'<button class="nav-item" type="button" data-menu>'+glyph('menu')+'เมนู</button>';
  $('menuSearch').value='';$('menuEmpty').hidden=true;

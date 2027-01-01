@@ -30,6 +30,8 @@ test('SMT plan priority on card/search/scan',smWorkSmt(sample)==='2026-12-31'&&p
 test('selected trial week retained',pcTry({jobs:[{due:'2027-01-11'}],week:'2026-12-28'}).includes('value="2026-12-28"'));
 test('invoice only 100%', [null,'','  ','-',0,'NULL'].every(invoice_no=>smWorkProgress(smMonitorItem({...sample,last_process:85,invoice_no})).includes('width:89%'))&&[ {invoice_no:'IV-1'},{has_invoice:true} ].every(r=>smWorkProgress(smMonitorItem({...sample,...r})).includes('width:100%')));
 
+test('employee factory shortcut keeps department and scan actions',previewDepartments.every(id=>roleShortcuts(viewPreset(id,false).allowed).join()===[id,'scan','issue','factory3d'].join()));
+test('factory shortcut uses existing route and keeps supervisor navigation',MENU.some(m=>m.id==='factory3d')&&previewDepartments.every(id=>{const a=viewPreset(id,true).allowed;return roleShortcuts(a).join()===a.slice(0,4).join()}));
 test('read-only preview for 4 departments',previewDepartments.join()==='cutting,bending,welding,grinding'&&previewDepartments.every(id=>[false,true].every(lead=>{const p=viewPreset(id,lead);return p.allowed.includes('scan')&&p.allowed.includes('issue')&&p.allowed.includes('tasks')===lead})));
 watchJobThumbs=()=>{};pmixFilter.group='all';elm('pmixPhoneSort').focus=()=>{};renderPMIX();
 test('phone sort visible in PMIX',elm('results').innerHTML.includes('pmixPhoneSort'));
