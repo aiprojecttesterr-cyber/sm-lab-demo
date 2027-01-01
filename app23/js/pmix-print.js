@@ -81,20 +81,32 @@ function canPrintPMIX(){
   if(previewMode)return previewMode.lead===true;
   return user.id===verifiedCreatorId||['leader','supervisor','manager','admin','owner'].includes(user.app_metadata?.sm_lab_role);
 }
+const pmixIssued=new Set();
+function firstPMIX(r){
+ return r&&!r.conflict&&!r.pmix_date&&r.remaining>0&&r.source_status!=='DONE'&&['POS','PMIXS'].includes(status(r)[0]);
+}
+function mayIssuePMIX(r){
+ return canPrintPMIX()||(!previewMode&&session?.user?.app_metadata?.sm_lab_role==='engineer'&&(!r||firstPMIX(r)&&!pmixIssued.has(r.order_no)));
+}
 function pmixShortcut(order){
-  if(!order||!canPrintPMIX())return '';
+  if(!order)return '';
+  if(!canPrintPMIX()){
+    if(session?.user?.app_metadata?.sm_lab_role!=='engineer')return '';
+    const row=jobFor(order);
+    if(!row||!mayIssuePMIX(row))return '';
+  }
   return '<button type="button" class="pmix-one" data-pmix-one="'+esc(order)+'" aria-label="พิมพ์ PMIX ใบงาน '+esc(order)+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></svg>พิมพ์ PMIX</button>';
 }
 async function printPMIX(single){
-  if(!canPrintPMIX()||pmixPrinting||smWorkPrinting)return;
+  if(!mayIssuePMIX()||pmixPrinting||smWorkPrinting)return;
   const origin=view,owner=session?.user?.id;
   const rows=jobs().filter(row=>single===undefined?printSelection.has(row.order_no):text(row.order_no)===text(single));
   if(single!==undefined&&rows.length!==1){
     showToast('ไม่พบใบงานที่ตรงเพียงใบเดียว กรุณาตรวจเลขงาน',true);return;
   }
   if(!session||!owner||(single===undefined&&origin!=='pmix'))return;
-  const valid=()=>canPrintPMIX()&&view===origin&&session?.user?.id===owner&&(!single||jobs().includes(rows[0]));
-  if(!rows.length)return;
+  const valid=()=>rows.every(r=>mayIssuePMIX(r)&&jobs().includes(r))&&view===origin&&session?.user?.id===owner&&(!single||jobs().includes(rows[0]));
+  if(!rows.length||!valid()){showToast('พิมพ์ซ้ำได้เฉพาะหัวหน้าขึ้นไป',true);return;}
   pmixPrinting=true;updatePrintSelection();
   const root=$('printList');
   try{
@@ -105,9 +117,14 @@ async function printPMIX(single){
     root.setAttribute('aria-hidden','false');
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     if(!valid()){cleanupPMIXPrint();return;}
+    const fresh=rows.filter(firstPMIX).map(r=>r.order_no);
+    if(fresh.length&&!previewMode&&session.user.id!==verifiedCreatorId){
+      if(await rpc('sm_lab_issue_pmix',{p_jobs:fresh})!==true||!valid()){cleanupPMIXPrint();return}
+      for(const id of fresh){pmixIssued.add(id);printSelection.delete(id)}
+    }
     window.print();
-  }catch{
-    cleanupPMIXPrint();showToast('ไม่สามารถเตรียมใบ PMIX ได้ กรุณาลองใหม่',true);
+  }catch(error){
+    cleanupPMIXPrint();showToast(error.message==='PMIX_REPRINT'?'ตรวจสถานะ PMIX อีกครั้ง หากออกใบแล้วให้หัวหน้าพิมพ์ซ้ำ':'ไม่สามารถเตรียมใบ PMIX ได้ กรุณาลองใหม่',true);
   }finally{
     pmixPrinting=false;updatePrintSelection();
   }

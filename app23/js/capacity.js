@@ -210,9 +210,10 @@ const smCapacity=(()=>{
  }
  function clearPlanBom(){planIndex=null;planStamp=0;planLoading=null;planFault=false;planSource=''}
  function ensureBom(force=false){
-  if(planLoading||!session||(!force&&((planIndex&&Date.now()-planStamp<300000)||planFault)))return;
+  if(planLoading)return planLoading.done;
+  if(!session||(!force&&((planIndex&&Date.now()-planStamp<300000)||planFault)))return;
   const ticket={};planLoading=ticket;
-  rpc('sm_lab_capacity').then(bom=>{
+  return ticket.done=rpc('sm_lab_capacity').then(bom=>{
    if(planLoading===ticket)rememberBom(bom,index(bom));
   }).catch(()=>{if(planLoading===ticket){planIndex=null;planFault=true}}).finally(()=>{
    if(planLoading!==ticket)return;
@@ -492,7 +493,7 @@ const smCapacity=(()=>{
  let shopCache=null;
  return {render,reset,attachPlan,routeInfo,trackText,
  needsSpot:r=>!!(r&&planIndex&&match(r,planIndex).record?.[11]>0),
- warmRoute:()=>{if(!previewMode)ensureBom()}, refreshBom:()=>{planStamp=0;planFault=false},
+ warmRoute:()=>{if(!previewMode)return ensureBom()}, refreshBom:()=>{planStamp=0;planFault=false},
  shopPlan:(b,date)=>{ensureBom();if(!planIndex)return null;const key=[snapshot,b.jobs,date,b.pcCut,b.pcOT,planIndex,units.join(',')];if(shopCache&&key.every((v,i)=>v===shopCache.key[i]))return shopCache.value;const value=buildWeek({...b,week:planMonday(date),day:date},planIndex);shopCache={key,value};return value},
  shopMachine:i=>columns[i],shopFault:()=>planFault};
 })();

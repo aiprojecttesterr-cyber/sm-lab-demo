@@ -1,7 +1,7 @@
 const floor=(()=>{
 const titles={dashboard:'ภาพรวมโรงงาน',orders:'ใบสั่งผลิต',capacity:'กำลังการผลิต',engineering:'ตรวจเอกสารการผลิต',stock:'รับ–เบิกชิ้นงาน',purchasing:'ติดตามการจัดซื้อ',cutting:'ตัด',bending:'พับ',spot:'เชื่อมนอต · Spot Nut',welding:'เชื่อม',grinding:'เจียร',qc:'ตรวจคุณภาพ',rework:'งานแก้และตรวจซ้ำ',packing:'แพ็กสินค้า',delivery:'เตรียมส่งมอบ',assistant:'งานที่ต้องติดตาม',tasks:'งานปรับปรุง',vision:'Vision · นับรู / เทียบภาพ',simulation:'จำลองแผนผลิต',master:'รหัสกระบวนการ',data:'ตรวจข้อมูลและส่งออก',integration:'สถานะการเชื่อมต่อ',settings:'บัญชีและการแสดงผล'};
 const areaIds=['cutting','bending','spot','welding','grinding','packing'];
-const stages={engineering:['POS','PMIXS'],cutting:['PMIXF','CUS'],bending:['CUF','BNS'],spot:[],welding:['BNF','WES'],grinding:['WEF','GRS'],qc:['GRF','QCS'],packing:['QCF','PKS'],delivery:['PKF']};
+const stages={engineering:['POS','PMIXS'],cutting:['PMIXF','CUS'],bending:['CUF','BNS'],spot:['BNF'],welding:['BNF','WES'],grinding:['WEF','GRS'],qc:['GRF','QCS'],packing:['QCF','PKS'],delivery:['PKF']};
 const labels={ack:'รับทราบ',start:'เริ่มงาน',pause:'พักงาน',finish:'จบขั้นตอน',pass:'ผ่าน QC',fail:'ไม่ผ่าน · NG',hold:'รอตัดสิน',repair:'ส่งแก้แล้ว',recheck:'รอตรวจซ้ำ',receive:'รับเข้า',issue:'เบิกออก',request:'ขอซื้อ',ordered:'สั่งซื้อแล้ว',received:'รับของแล้ว',review:'กำลังตรวจแบบ',approved:'ตรวจแบบผ่าน',revise:'ขอแก้แบบ',prepare:'เตรียมส่ง',ready:'พร้อมส่ง',delay:'เลื่อนส่ง',todo:'เปิดปัญหา',doing:'กำลังแก้ไข',done:'ปิดปัญหา',match:'ภาพตรงกัน',different:'พบจุดต่าง',unsure:'ต้องตรวจเพิ่ม'};
 const flows={engineering:['review','approved','revise'],stock:['receive','issue'],purchasing:['request','ordered','received'],delivery:['prepare','ready','delay'],tasks:['todo','doing','done'],vision:['match','different','unsure']};
 areaIds.forEach(a=>flows[a]=['start','pause','finish']);
@@ -56,7 +56,9 @@ const units=arr=>arr.reduce((sum,i)=>sum+Number(i.row.remaining||0),0);
 const lanes={engineering:[20,25],cutting:[30,35],bending:[40,45],spot:[null,null],welding:[50,55],grinding:[60,65],qc:[70,75],packing:[80,85],delivery:[null,null]};
 function isSpot(r){
  const m=r&&movement(r);
- return m?.area==='spot'?m.action!=='finish':!!(r&&status(r)[0]==='BNF'&&smCapacity.needsSpot(r));
+ if(m?.partial)return m.area==='spot';
+ if(m?.area==='spot')return m.action!=='finish';
+ return !!(r&&status(r)[0]==='BNF'&&(previewMode?r.previewSpot:smCapacity.needsSpot(r)));
 }
 const stepArea=a=>a==='qc'?'qc_step':a;
 const complete=k=>k==='finish'||k==='pass';
@@ -108,6 +110,7 @@ async function handoff(b){
  if(k==='finish'){job(j,false,a,true);return}
  if(!['ack','start'].includes(k))return;
  const id=epoch,rev=log(j)[0]?.seq||0;
+ if(b.isConnected===false)return;
  savingEvent=true;b.disabled=true;
  try{
   const result=await rpc('sm_lab_floor',{p_data:{token:crypto.randomUUID(),job:j,area:stepArea(a),action:k,qty:0,note:'',revision:rev}});
@@ -117,7 +120,8 @@ async function handoff(b){
   repaint();showToast(ok?labels[k]+' · '+j:'บันทึกแล้ว กรุณาซิงก์อีกครั้ง',!ok);
  }catch(err){
   if(id!==epoch)return;
-  await sync();if(id!==epoch)return;
+  const recovered=await sync();if(id!==epoch)return;
+  if(recovered&&phase(r,a)===k){repaint();showToast(labels[k]+' · '+j);return}
   repaint();showToast(err.message==='STALE_JOB'?'มีข้อมูลใหม่ ตรวจสถานะอีกครั้ง':uiError(err),true);
  }finally{if(id===epoch){savingEvent=false;b.disabled=false}}
 }
@@ -128,7 +132,8 @@ function matches(i,m){
  case 'queue':{
   const move=movement(r);
   if(blocked(j)&&view==='packing')return false;
-  if(view==='welding'&&status(r)[0]==='BNF'&&move?.area!=='spot'&&smCapacity.needsSpot(r))return false;
+  if(view==='spot')return isSpot(r);
+  if(view==='welding'&&isSpot(r))return false;
   if(move){
    if(move.partial)return move.area===view;
    if(move.area==='delivery')return view==='delivery'&&move.action!=='finish';
@@ -184,7 +189,9 @@ function filters(){
  if(view==='orders')for(const k of [...new Set(items.map(i=>i.process))])modes.push(['code:'+k,k]);
  if(mode.startsWith('code:')&&!modes.some(o=>o[0]===mode))modes.push([mode,mode.slice(5)]);
  if(!modes.some(o=>o[0]===mode))mode='all';
- return '<div class="filters box"><label>ค้นหาใบงาน<input id="fhSearch" type="search" placeholder="เลขงาน, PO, ชื่อ, Drawing" value="'+e(query)+'"></label><label>แสดง<select id="fhMode">'+options(modes,mode)+'</select></label><label>เรียงตาม<select id="fhSort">'+options([['due','กำหนดส่ง'],['qty','จำนวนค้าง'],['latest','สแกนล่าสุด']],sortBy)+'</select></label>'+btnH('ล้างตัวกรอง','clear')+'</div><section class="sheet" id="fhList"></section>';
+ const compact=lanes[view]&&matchMedia('(max-width:760px)').matches;
+ const controls='<div class="filters box"><label>ค้นหาใบงาน<input id="fhSearch" type="search" placeholder="เลขงาน, PO, ชื่อ, Drawing" value="'+e(query)+'"></label><label>แสดง<select id="fhMode">'+options(modes,mode)+'</select></label><label>เรียงตาม<select id="fhSort">'+options([['due','กำหนดส่ง'],['qty','จำนวนค้าง'],['latest','สแกนล่าสุด']],sortBy)+'</select></label>'+btnH('ล้างตัวกรอง','clear')+'</div>';
+ return (compact?'<details class="queueSearch" '+(query||mode!=='queue'||$('queueSearch')?.open?'open':'')+' id="queueSearch"><summary>ค้นหา / ตัวกรอง</summary>'+controls+'</details>':controls)+'<section class="sheet" id="fhList"></section>';
 }
 function list(){
  const host=$('fhList');if(!host)return;
@@ -298,6 +305,12 @@ async function save(ev){
  const f=ev.currentTarget,x=currentForm,id=epoch,k=f.elements.action.value;
  const qty=needsQty.includes(k)?Number(f.elements.qty.value):0,note=f.elements.note.value.trim();
  const fail=s=>$('fhError').textContent=s;
+ if(areaIds.includes(x.a)&&['start','finish'].includes(k)){
+  const row=jobFor(x.j);
+  if(!row)return fail('ไม่พบใบงาน กรุณาอัปเดตคิว');
+  const now=phase(row,x.a);
+  if(now==='finish'||now===k)return fail('บันทึกแล้ว ปิดเพื่อกลับไปดูคิวงาน');
+ }
  if(requiredNotes.includes(k)&&!note)return fail('กรุณาระบุรายละเอียด');
  if(x.a==='vision'&&(!$('fhPreview').complete||!$('fhPreview').naturalWidth))return fail('กรุณาเลือกภาพที่เปิดได้');
  if(['pass','finish'].includes(k)&&qty>Number(jobFor(x.j)?.remaining))return fail('จำนวนเกินยอดค้าง');
@@ -318,6 +331,11 @@ async function save(ev){
  }catch(err){
   if(epoch!==id)return;
   const msg={STALE_JOB:'ใบงานมีการเปลี่ยนแปลง ปิดหน้าต่างแล้วซิงก์ก่อนบันทึกใหม่',TOKEN_CONFLICT:'ตรวจประวัติก่อนทำรายการใหม่',LOW_STOCK:'ยอดคงคลังไม่พอ',RECHECK_REQUIRED:'กรุณาส่งแก้และตรวจซ้ำก่อน',QC_REQUIRED:'ต้องมีผลผ่าน QC ใน SM LAB ก่อน',ORDER_NOT_FOUND:'ไม่พบใบงานในข้อมูลล่าสุด',TRIAL_ACCESS_REQUIRED:'บัญชีนี้ไม่มีสิทธิ์บันทึก'}[err.message]||'ยังยืนยันผลไม่ได้ ลองบันทึกซ้ำหรือซิงก์เพื่อตรวจประวัติ';
+  if(currentForm===x&&err.message==='STALE_JOB'){
+   const ok=await sync();
+   if(id!==epoch||currentForm!==x)return;
+   if(ok){close();repaint();showToast('ใบงานมีข้อมูลใหม่ ตรวจสถานะอีกครั้งก่อนทำต่อ',true);return}
+  }
   if(currentForm===x){fail(msg);f.querySelectorAll('[data-busy]').forEach(el=>{el.disabled=false;delete el.dataset.busy});$('fhSave').textContent='ลองบันทึกอีกครั้ง'}else showToast(msg,true);
  }finally{if(epoch===id)savingEvent=false}
 }

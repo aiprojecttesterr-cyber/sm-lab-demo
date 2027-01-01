@@ -1383,6 +1383,9 @@ button.pmix-one:disabled{opacity:.65;cursor:wait}
 .sm-pmix-table .fhSteps{min-width:218px;margin-bottom:6px}
 @media(max-width:760px){#content .sm-pmix-table td:has(.fhSteps){width:100%}.sm-pmix-table .fhSteps{min-width:0}}
 
+.fh .queueSearch>summary{min-height:44px;cursor:pointer;color:#234e76;font-weight:700;padding:10px 12px}
+@media(max-width:760px){.fh .help:has(+.queueSearch){margin:0}.fh .help:has(+.queueSearch) summary{min-height:44px;padding:10px 12px}}
+
 @media print{.deliveryInfo,.duePick{display:none!important}}
 .deliveryInfo,.duePick,.duePick form{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;min-width:0}
 .deliveryInfo{padding:9px 12px;margin:6px 0 10px;background:#edf5fc;color:#385576;border-left:3px solid #4885bf;border-radius:5px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
@@ -1441,7 +1444,7 @@ button.pmix-one:disabled{opacity:.65;cursor:wait}
   <div class="tagline"><h2>ศูนย์ควบคุมงานผลิต</h2><p>วางแผนงาน &nbsp; / &nbsp; ติดตามใบงาน &nbsp; / &nbsp; ตรวจคุณภาพ</p></div>
  </div>
  <form id="loginForm" class="login-card">
-  <div><span class="trialLabel">SM LAB · P25</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
+  <div><span class="trialLabel">SM LAB · P26</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
   <label>อีเมล<input id="email" type="email" autocomplete="username" required placeholder="name@example.com"></label>
   <div><label for="password">รหัสผ่าน</label><div class="passwordLine"><input id="password" type="password" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน"><button type="button" id="passwordToggle" aria-pressed="false">แสดง</button></div></div>
   <button class="btn" type="submit">เข้าสู่ระบบ <span aria-hidden="true">→</span></button><div id="loginMessage" role="status"></div>
@@ -1692,20 +1695,32 @@ function canPrintPMIX(){
   if(previewMode)return previewMode.lead===true;
   return user.id===verifiedCreatorId||['leader','supervisor','manager','admin','owner'].includes(user.app_metadata?.sm_lab_role);
 }
+const pmixIssued=new Set();
+function firstPMIX(r){
+ return r&&!r.conflict&&!r.pmix_date&&r.remaining>0&&r.source_status!=='DONE'&&['POS','PMIXS'].includes(status(r)[0]);
+}
+function mayIssuePMIX(r){
+ return canPrintPMIX()||(!previewMode&&session?.user?.app_metadata?.sm_lab_role==='engineer'&&(!r||firstPMIX(r)&&!pmixIssued.has(r.order_no)));
+}
 function pmixShortcut(order){
-  if(!order||!canPrintPMIX())return '';
+  if(!order)return '';
+  if(!canPrintPMIX()){
+    if(session?.user?.app_metadata?.sm_lab_role!=='engineer')return '';
+    const row=jobFor(order);
+    if(!row||!mayIssuePMIX(row))return '';
+  }
   return '<button type="button" class="pmix-one" data-pmix-one="'+esc(order)+'" aria-label="พิมพ์ PMIX ใบงาน '+esc(order)+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></svg>พิมพ์ PMIX</button>';
 }
 async function printPMIX(single){
-  if(!canPrintPMIX()||pmixPrinting||smWorkPrinting)return;
+  if(!mayIssuePMIX()||pmixPrinting||smWorkPrinting)return;
   const origin=view,owner=session?.user?.id;
   const rows=jobs().filter(row=>single===undefined?printSelection.has(row.order_no):text(row.order_no)===text(single));
   if(single!==undefined&&rows.length!==1){
     showToast('ไม่พบใบงานที่ตรงเพียงใบเดียว กรุณาตรวจเลขงาน',true);return;
   }
   if(!session||!owner||(single===undefined&&origin!=='pmix'))return;
-  const valid=()=>canPrintPMIX()&&view===origin&&session?.user?.id===owner&&(!single||jobs().includes(rows[0]));
-  if(!rows.length)return;
+  const valid=()=>rows.every(r=>mayIssuePMIX(r)&&jobs().includes(r))&&view===origin&&session?.user?.id===owner&&(!single||jobs().includes(rows[0]));
+  if(!rows.length||!valid()){showToast('พิมพ์ซ้ำได้เฉพาะหัวหน้าขึ้นไป',true);return;}
   pmixPrinting=true;updatePrintSelection();
   const root=$('printList');
   try{
@@ -1716,9 +1731,14 @@ async function printPMIX(single){
     root.setAttribute('aria-hidden','false');
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     if(!valid()){cleanupPMIXPrint();return;}
+    const fresh=rows.filter(firstPMIX).map(r=>r.order_no);
+    if(fresh.length&&!previewMode&&session.user.id!==verifiedCreatorId){
+      if(await rpc('sm_lab_issue_pmix',{p_jobs:fresh})!==true||!valid()){cleanupPMIXPrint();return}
+      for(const id of fresh){pmixIssued.add(id);printSelection.delete(id)}
+    }
     window.print();
-  }catch{
-    cleanupPMIXPrint();showToast('ไม่สามารถเตรียมใบ PMIX ได้ กรุณาลองใหม่',true);
+  }catch(error){
+    cleanupPMIXPrint();showToast(error.message==='PMIX_REPRINT'?'ตรวจสถานะ PMIX อีกครั้ง หากออกใบแล้วให้หัวหน้าพิมพ์ซ้ำ':'ไม่สามารถเตรียมใบ PMIX ได้ กรุณาลองใหม่',true);
   }finally{
     pmixPrinting=false;updatePrintSelection();
   }
@@ -3396,14 +3416,14 @@ function showPMIXTable(rows,filter,reference){
   filter.page=Math.min(filter.page,max-1);
   const slice=rows.slice(filter.page*pageSize,(filter.page+1)*pageSize);
   const smtSort=filter.smtSort,sortAria=smtSort?(smtSort===1?'ascending':'descending'):'none';
-  const heading='<th scope="col">'+(canPrintPMIX()?'เลือก':'')+'</th><th scope="col">วันส่ง Sodick</th><th scope="col" aria-sort="'+sortAria+'">'
+  const heading='<th scope="col">'+(mayIssuePMIX()?'เลือก':'')+'</th><th scope="col">วันส่ง Sodick</th><th scope="col" aria-sort="'+sortAria+'">'
     +'<button type="button" id="pmixSmtSort">วันส่ง SMT '+(smtSort===1?'↑':smtSort===-1?'↓':'↕')+'</button></th>'
     +'<th scope="col" class="sm-job-heading">ใบสั่งผลิต / ชื่องาน</th><th scope="col">PO</th><th scope="col">เวลาเคลื่อนไหว</th>'
     +'<th scope="col">วันที่ PMIX</th><th scope="col">คงเหลือ</th><th scope="col">หลักฐานเอกสาร</th><th scope="col">รายละเอียด</th>';
   const cells=slice.map(row=>{
     const item=smMonitorItem(row,reference);
     item.overdue=item.overdue&&row.remaining>0;
-    return '<tr><td>'+(canPrintPMIX()?'<input type="checkbox" data-pick="'+esc(row.order_no)+'" aria-label="เลือก '+esc(row.order_no)+'" '+(printSelection.has(row.order_no)?'checked':'')+'>':'')+'</td>'
+    return '<tr><td>'+(mayIssuePMIX(row)?'<input type="checkbox" data-pick="'+esc(row.order_no)+'" aria-label="เลือก '+esc(row.order_no)+'" '+(printSelection.has(row.order_no)?'checked':'')+'>':'')+'</td>'
       +'<td class="nowrap">'+(item.overdue?'<span class="trial-badge warn">'+esc(due(row.due))+'</span>':esc(due(row.due)))+'</td>'
       +smWorkSmtCell(row)
       +'<td class="sm-job-cell"><div class="job-with-thumb">'+jobThumb(row)+'<div class="sm-job-info"><button type="button" data-open="'+esc(row.order_no)+'">'+esc(row.order_no)+'</button>'
@@ -3415,7 +3435,7 @@ function showPMIXTable(rows,filter,reference){
       +'<td>'+floor.buttons(row,'engineering')+pmixShortcut(row.order_no)+btn('ดูงาน','data-open="'+esc(row.order_no)+'"')+'</td></tr>';
   }).join('');
   $('results').innerHTML=deliveryInfo(rows,'วันส่งในผลลัพธ์')+'<div class="smMobileSort"><span>เรียงวันส่ง SMT</span><button type="button" class="btn secondary" id="pmixPhoneSort">'+(smtSort===1?'ใกล้ก่อน ↑':smtSort===-1?'ไกลก่อน ↓':'ลำดับเดิม ↕')+'</button></div><div class="trial-card"><div class="table-tools"><b>'+num(rows.length)+' รายการ</b>'
-    +(canPrintPMIX()?'<div class="row"><span id="printCount"></span>'+btn('พิมพ์ใบ PMIX ที่เลือก','id="printPMIX"')+btn('ล้างที่เลือก','id="clearPicked"')+'</div>':'')+'</div>'
+    +(mayIssuePMIX()?'<div class="row"><span id="printCount"></span>'+btn('พิมพ์ใบ PMIX ที่เลือก','id="printPMIX"')+btn('ล้างที่เลือก','id="clearPicked"')+'</div>':'')+'</div>'
     +'<div class="trial-table sm-detail-table sm-pmix-table" tabindex="0" aria-label="คิว PMIX เลื่อนซ้ายขวาได้"><table><thead><tr>'+heading+'</tr></thead><tbody>'
     +(cells||'<tr><td colspan="10" class="empty-state">ไม่พบงานตรงกับตัวกรอง</td></tr>')+'</tbody></table></div>'
     +(max>1?'<div class="paging">'+btn('ก่อนหน้า','data-page="-1" '+(filter.page===0?'disabled':''))+'<b>หน้า '+(filter.page+1)+' / '+max+'</b>'+btn('ถัดไป','data-page="1" '+(filter.page>=max-1?'disabled':''))+'</div>':'')+'</div>';
@@ -4035,9 +4055,10 @@ const smCapacity=(()=>{
  }
  function clearPlanBom(){planIndex=null;planStamp=0;planLoading=null;planFault=false;planSource=''}
  function ensureBom(force=false){
-  if(planLoading||!session||(!force&&((planIndex&&Date.now()-planStamp<300000)||planFault)))return;
+  if(planLoading)return planLoading.done;
+  if(!session||(!force&&((planIndex&&Date.now()-planStamp<300000)||planFault)))return;
   const ticket={};planLoading=ticket;
-  rpc('sm_lab_capacity').then(bom=>{
+  return ticket.done=rpc('sm_lab_capacity').then(bom=>{
    if(planLoading===ticket)rememberBom(bom,index(bom));
   }).catch(()=>{if(planLoading===ticket){planIndex=null;planFault=true}}).finally(()=>{
    if(planLoading!==ticket)return;
@@ -4317,7 +4338,7 @@ const smCapacity=(()=>{
  let shopCache=null;
  return {render,reset,attachPlan,routeInfo,trackText,
  needsSpot:r=>!!(r&&planIndex&&match(r,planIndex).record?.[11]>0),
- warmRoute:()=>{if(!previewMode)ensureBom()}, refreshBom:()=>{planStamp=0;planFault=false},
+ warmRoute:()=>{if(!previewMode)return ensureBom()}, refreshBom:()=>{planStamp=0;planFault=false},
  shopPlan:(b,date)=>{ensureBom();if(!planIndex)return null;const key=[snapshot,b.jobs,date,b.pcCut,b.pcOT,planIndex,units.join(',')];if(shopCache&&key.every((v,i)=>v===shopCache.key[i]))return shopCache.value;const value=buildWeek({...b,week:planMonday(date),day:date},planIndex);shopCache={key,value};return value},
  shopMachine:i=>columns[i],shopFault:()=>planFault};
 })();
@@ -4325,7 +4346,7 @@ const smCapacity=(()=>{
 const floor=(()=>{
 const titles={dashboard:'ภาพรวมโรงงาน',orders:'ใบสั่งผลิต',capacity:'กำลังการผลิต',engineering:'ตรวจเอกสารการผลิต',stock:'รับ–เบิกชิ้นงาน',purchasing:'ติดตามการจัดซื้อ',cutting:'ตัด',bending:'พับ',spot:'เชื่อมนอต · Spot Nut',welding:'เชื่อม',grinding:'เจียร',qc:'ตรวจคุณภาพ',rework:'งานแก้และตรวจซ้ำ',packing:'แพ็กสินค้า',delivery:'เตรียมส่งมอบ',assistant:'งานที่ต้องติดตาม',tasks:'งานปรับปรุง',vision:'Vision · นับรู / เทียบภาพ',simulation:'จำลองแผนผลิต',master:'รหัสกระบวนการ',data:'ตรวจข้อมูลและส่งออก',integration:'สถานะการเชื่อมต่อ',settings:'บัญชีและการแสดงผล'};
 const areaIds=['cutting','bending','spot','welding','grinding','packing'];
-const stages={engineering:['POS','PMIXS'],cutting:['PMIXF','CUS'],bending:['CUF','BNS'],spot:[],welding:['BNF','WES'],grinding:['WEF','GRS'],qc:['GRF','QCS'],packing:['QCF','PKS'],delivery:['PKF']};
+const stages={engineering:['POS','PMIXS'],cutting:['PMIXF','CUS'],bending:['CUF','BNS'],spot:['BNF'],welding:['BNF','WES'],grinding:['WEF','GRS'],qc:['GRF','QCS'],packing:['QCF','PKS'],delivery:['PKF']};
 const labels={ack:'รับทราบ',start:'เริ่มงาน',pause:'พักงาน',finish:'จบขั้นตอน',pass:'ผ่าน QC',fail:'ไม่ผ่าน · NG',hold:'รอตัดสิน',repair:'ส่งแก้แล้ว',recheck:'รอตรวจซ้ำ',receive:'รับเข้า',issue:'เบิกออก',request:'ขอซื้อ',ordered:'สั่งซื้อแล้ว',received:'รับของแล้ว',review:'กำลังตรวจแบบ',approved:'ตรวจแบบผ่าน',revise:'ขอแก้แบบ',prepare:'เตรียมส่ง',ready:'พร้อมส่ง',delay:'เลื่อนส่ง',todo:'เปิดปัญหา',doing:'กำลังแก้ไข',done:'ปิดปัญหา',match:'ภาพตรงกัน',different:'พบจุดต่าง',unsure:'ต้องตรวจเพิ่ม'};
 const flows={engineering:['review','approved','revise'],stock:['receive','issue'],purchasing:['request','ordered','received'],delivery:['prepare','ready','delay'],tasks:['todo','doing','done'],vision:['match','different','unsure']};
 areaIds.forEach(a=>flows[a]=['start','pause','finish']);
@@ -4380,7 +4401,9 @@ const units=arr=>arr.reduce((sum,i)=>sum+Number(i.row.remaining||0),0);
 const lanes={engineering:[20,25],cutting:[30,35],bending:[40,45],spot:[null,null],welding:[50,55],grinding:[60,65],qc:[70,75],packing:[80,85],delivery:[null,null]};
 function isSpot(r){
  const m=r&&movement(r);
- return m?.area==='spot'?m.action!=='finish':!!(r&&status(r)[0]==='BNF'&&smCapacity.needsSpot(r));
+ if(m?.partial)return m.area==='spot';
+ if(m?.area==='spot')return m.action!=='finish';
+ return !!(r&&status(r)[0]==='BNF'&&(previewMode?r.previewSpot:smCapacity.needsSpot(r)));
 }
 const stepArea=a=>a==='qc'?'qc_step':a;
 const complete=k=>k==='finish'||k==='pass';
@@ -4432,6 +4455,7 @@ async function handoff(b){
  if(k==='finish'){job(j,false,a,true);return}
  if(!['ack','start'].includes(k))return;
  const id=epoch,rev=log(j)[0]?.seq||0;
+ if(b.isConnected===false)return;
  savingEvent=true;b.disabled=true;
  try{
   const result=await rpc('sm_lab_floor',{p_data:{token:crypto.randomUUID(),job:j,area:stepArea(a),action:k,qty:0,note:'',revision:rev}});
@@ -4441,7 +4465,8 @@ async function handoff(b){
   repaint();showToast(ok?labels[k]+' · '+j:'บันทึกแล้ว กรุณาซิงก์อีกครั้ง',!ok);
  }catch(err){
   if(id!==epoch)return;
-  await sync();if(id!==epoch)return;
+  const recovered=await sync();if(id!==epoch)return;
+  if(recovered&&phase(r,a)===k){repaint();showToast(labels[k]+' · '+j);return}
   repaint();showToast(err.message==='STALE_JOB'?'มีข้อมูลใหม่ ตรวจสถานะอีกครั้ง':uiError(err),true);
  }finally{if(id===epoch){savingEvent=false;b.disabled=false}}
 }
@@ -4452,7 +4477,8 @@ function matches(i,m){
  case 'queue':{
   const move=movement(r);
   if(blocked(j)&&view==='packing')return false;
-  if(view==='welding'&&status(r)[0]==='BNF'&&move?.area!=='spot'&&smCapacity.needsSpot(r))return false;
+  if(view==='spot')return isSpot(r);
+  if(view==='welding'&&isSpot(r))return false;
   if(move){
    if(move.partial)return move.area===view;
    if(move.area==='delivery')return view==='delivery'&&move.action!=='finish';
@@ -4508,7 +4534,9 @@ function filters(){
  if(view==='orders')for(const k of [...new Set(items.map(i=>i.process))])modes.push(['code:'+k,k]);
  if(mode.startsWith('code:')&&!modes.some(o=>o[0]===mode))modes.push([mode,mode.slice(5)]);
  if(!modes.some(o=>o[0]===mode))mode='all';
- return '<div class="filters box"><label>ค้นหาใบงาน<input id="fhSearch" type="search" placeholder="เลขงาน, PO, ชื่อ, Drawing" value="'+e(query)+'"></label><label>แสดง<select id="fhMode">'+options(modes,mode)+'</select></label><label>เรียงตาม<select id="fhSort">'+options([['due','กำหนดส่ง'],['qty','จำนวนค้าง'],['latest','สแกนล่าสุด']],sortBy)+'</select></label>'+btnH('ล้างตัวกรอง','clear')+'</div><section class="sheet" id="fhList"></section>';
+ const compact=lanes[view]&&matchMedia('(max-width:760px)').matches;
+ const controls='<div class="filters box"><label>ค้นหาใบงาน<input id="fhSearch" type="search" placeholder="เลขงาน, PO, ชื่อ, Drawing" value="'+e(query)+'"></label><label>แสดง<select id="fhMode">'+options(modes,mode)+'</select></label><label>เรียงตาม<select id="fhSort">'+options([['due','กำหนดส่ง'],['qty','จำนวนค้าง'],['latest','สแกนล่าสุด']],sortBy)+'</select></label>'+btnH('ล้างตัวกรอง','clear')+'</div>';
+ return (compact?'<details class="queueSearch" '+(query||mode!=='queue'||$('queueSearch')?.open?'open':'')+' id="queueSearch"><summary>ค้นหา / ตัวกรอง</summary>'+controls+'</details>':controls)+'<section class="sheet" id="fhList"></section>';
 }
 function list(){
  const host=$('fhList');if(!host)return;
@@ -4622,6 +4650,12 @@ async function save(ev){
  const f=ev.currentTarget,x=currentForm,id=epoch,k=f.elements.action.value;
  const qty=needsQty.includes(k)?Number(f.elements.qty.value):0,note=f.elements.note.value.trim();
  const fail=s=>$('fhError').textContent=s;
+ if(areaIds.includes(x.a)&&['start','finish'].includes(k)){
+  const row=jobFor(x.j);
+  if(!row)return fail('ไม่พบใบงาน กรุณาอัปเดตคิว');
+  const now=phase(row,x.a);
+  if(now==='finish'||now===k)return fail('บันทึกแล้ว ปิดเพื่อกลับไปดูคิวงาน');
+ }
  if(requiredNotes.includes(k)&&!note)return fail('กรุณาระบุรายละเอียด');
  if(x.a==='vision'&&(!$('fhPreview').complete||!$('fhPreview').naturalWidth))return fail('กรุณาเลือกภาพที่เปิดได้');
  if(['pass','finish'].includes(k)&&qty>Number(jobFor(x.j)?.remaining))return fail('จำนวนเกินยอดค้าง');
@@ -4642,6 +4676,11 @@ async function save(ev){
  }catch(err){
   if(epoch!==id)return;
   const msg={STALE_JOB:'ใบงานมีการเปลี่ยนแปลง ปิดหน้าต่างแล้วซิงก์ก่อนบันทึกใหม่',TOKEN_CONFLICT:'ตรวจประวัติก่อนทำรายการใหม่',LOW_STOCK:'ยอดคงคลังไม่พอ',RECHECK_REQUIRED:'กรุณาส่งแก้และตรวจซ้ำก่อน',QC_REQUIRED:'ต้องมีผลผ่าน QC ใน SM LAB ก่อน',ORDER_NOT_FOUND:'ไม่พบใบงานในข้อมูลล่าสุด',TRIAL_ACCESS_REQUIRED:'บัญชีนี้ไม่มีสิทธิ์บันทึก'}[err.message]||'ยังยืนยันผลไม่ได้ ลองบันทึกซ้ำหรือซิงก์เพื่อตรวจประวัติ';
+  if(currentForm===x&&err.message==='STALE_JOB'){
+   const ok=await sync();
+   if(id!==epoch||currentForm!==x)return;
+   if(ok){close();repaint();showToast('ใบงานมีข้อมูลใหม่ ตรวจสถานะอีกครั้งก่อนทำต่อ',true);return}
+  }
   if(currentForm===x){fail(msg);f.querySelectorAll('[data-busy]').forEach(el=>{el.disabled=false;delete el.dataset.busy});$('fhSave').textContent='ลองบันทึกอีกครั้ง'}else showToast(msg,true);
  }finally{if(epoch===id)savingEvent=false}
 }
@@ -4702,7 +4741,7 @@ function dismiss(){
 return {titles,init,reset,close,render,prepare,dismiss,job,movement,buttons,phase,isSpot,prefs,sync,cutEvent,hasProblem:()=>problem,readPreview:sync,previewEvents:()=>events,capture:()=>({query,mode,page,sortBy})};
 })();
 // This is a view simulator for a single test account. Access is still decided by the server.
-const previewDepartments=['cutting','bending','welding','grinding'];
+const previewDepartments=['cutting','bending','spot','welding','grinding','qc'];
 const viewProfiles = {
  cutting:['ตัด',['PMIXF','CUS']],bending:['พับ',['CUF','BNS']],
  welding:['เชื่อม',['BNF','WES']],spot:['เชื่อมนอต',[]],
@@ -4715,8 +4754,9 @@ function viewPreset(area,lead){
  const [name,codes]=viewProfiles[area],planning=area==='planning';
  const pages=[planning&&!lead?'production':area];
  if(area==='engineering')pages.push('pmix');
- if(area==='qc')pages.push('rework');
+ 
  if(codes&&area!=='delivery')pages.push('scan','issue');
+ if(area==='qc')pages.push('rework');
  if(lead)pages.push('orders','production','tasks');
  if(lead&&planning)pages.push('capacity');
  if(!lead)pages.push('factory3d');
@@ -4743,12 +4783,13 @@ function viewPreset(area,lead){
   if(area==='qc'&&['fail','hold','repair','recheck'].includes(last))return true;
   if(area==='packing'&&recorded?.get('qc')?.action==='pass'&&status(row)[0]!=='PKF'&&last!=='finish')return true;
   if(lead&&last)return true;
+  if(area==='spot')return floor.isSpot(row);
+  if(area==='welding'&&floor.isSpot(row))return false;
   const m=floor.movement(row);
   if(m){
     if(m.partial)return m.area===area;
     if(m.area==='spot')return area===(m.action==='finish'?'welding':'spot');
     if(m.area==='delivery')return area==='delivery'&&m.action!=='finish';
-    if(area==='welding'&&floor.isSpot(row))return false;
     return codes.includes(status(row)[0]);
   }
   if(row.last_scan&&PROCESS[row.last_process]&&!row.conflict&&!['todo','doing'].includes(recorded?.get('tasks')?.action))return codes.includes(status(row)[0]);
@@ -4761,9 +4802,9 @@ function viewPreset(area,lead){
  const visibleEvents=events.filter(ev=>ids.has(ev.job)&&(allowed.includes(ev.area)||ev.area==='qc'&&['packing','delivery'].includes(area)));
  const data={jobs:rows.map(r=>{
   const m=floor.movement(r);
-  return m?.process&&m.area!==area?{...r,previewProcess:m.process}:r;
+  return {...r,previewSpot:floor.isSpot(r),previewProcess:m?.process||r.last_process};
  }),source:snapshot.source,trial_events:(snapshot.trial_events||[]).filter(ev=>ids.has(ev.order_no))};
- const note=area==='spot'?'เฉพาะงานที่มีบันทึกเชื่อมนอต':!codes?'เห็นใบงานทุกแผนก':lead?'คิวปัจจุบันและงานที่แผนกเคยบันทึก':'เฉพาะคิวของแผนก';
+ const note=area==='spot'?'งานรอเชื่อมนอตและงานระหว่างทำ':!codes?'เห็นใบงานทุกแผนก':lead?'คิวปัจจุบันและงานที่แผนกเคยบันทึก':'เฉพาะคิวของแผนก';
  const cutInfo=new Map();
  if(area==='bending')for(const id of ids){
    const e=byJob.get(id)?.get('cutting');
@@ -4828,7 +4869,7 @@ function enablePreview(){
   $('roleView').showModal();
   switchWidth(matchMedia('(max-width:760px)').matches?'full':'phone');
   $('rvScope').textContent='กำลังอ่านคิวงาน…';
-  const ready=await floor.readPreview();
+  const [ready]=await Promise.all([floor.readPreview(),smCapacity.warmRoute()]);
   if(!$('roleView').open)return;
   if(!ready){closeView();showToast('อ่านบันทึกไม่สำเร็จ กรุณากดอัปเดตแล้วลองใหม่',true);return}
   changePreview();

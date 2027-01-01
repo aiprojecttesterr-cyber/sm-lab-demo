@@ -1,4 +1,4 @@
-const previewDepartments=['cutting','bending','welding','grinding'];
+const previewDepartments=['cutting','bending','spot','welding','grinding','qc'];
 const viewProfiles = {
  cutting:['ตัด',['PMIXF','CUS']],bending:['พับ',['CUF','BNS']],
  welding:['เชื่อม',['BNF','WES']],spot:['เชื่อมนอต',[]],
@@ -11,8 +11,9 @@ function viewPreset(area,lead){
  const [name,codes]=viewProfiles[area],planning=area==='planning';
  const pages=[planning&&!lead?'production':area];
  if(area==='engineering')pages.push('pmix');
- if(area==='qc')pages.push('rework');
+ 
  if(codes&&area!=='delivery')pages.push('scan','issue');
+ if(area==='qc')pages.push('rework');
  if(lead)pages.push('orders','production','tasks');
  if(lead&&planning)pages.push('capacity');
  if(!lead)pages.push('factory3d');
@@ -39,12 +40,13 @@ function viewPreset(area,lead){
   if(area==='qc'&&['fail','hold','repair','recheck'].includes(last))return true;
   if(area==='packing'&&recorded?.get('qc')?.action==='pass'&&status(row)[0]!=='PKF'&&last!=='finish')return true;
   if(lead&&last)return true;
+  if(area==='spot')return floor.isSpot(row);
+  if(area==='welding'&&floor.isSpot(row))return false;
   const m=floor.movement(row);
   if(m){
     if(m.partial)return m.area===area;
     if(m.area==='spot')return area===(m.action==='finish'?'welding':'spot');
     if(m.area==='delivery')return area==='delivery'&&m.action!=='finish';
-    if(area==='welding'&&floor.isSpot(row))return false;
     return codes.includes(status(row)[0]);
   }
   if(row.last_scan&&PROCESS[row.last_process]&&!row.conflict&&!['todo','doing'].includes(recorded?.get('tasks')?.action))return codes.includes(status(row)[0]);
@@ -57,9 +59,9 @@ function viewPreset(area,lead){
  const visibleEvents=events.filter(ev=>ids.has(ev.job)&&(allowed.includes(ev.area)||ev.area==='qc'&&['packing','delivery'].includes(area)));
  const data={jobs:rows.map(r=>{
   const m=floor.movement(r);
-  return m?.process&&m.area!==area?{...r,previewProcess:m.process}:r;
+  return {...r,previewSpot:floor.isSpot(r),previewProcess:m?.process||r.last_process};
  }),source:snapshot.source,trial_events:(snapshot.trial_events||[]).filter(ev=>ids.has(ev.order_no))};
- const note=area==='spot'?'เฉพาะงานที่มีบันทึกเชื่อมนอต':!codes?'เห็นใบงานทุกแผนก':lead?'คิวปัจจุบันและงานที่แผนกเคยบันทึก':'เฉพาะคิวของแผนก';
+ const note=area==='spot'?'งานรอเชื่อมนอตและงานระหว่างทำ':!codes?'เห็นใบงานทุกแผนก':lead?'คิวปัจจุบันและงานที่แผนกเคยบันทึก':'เฉพาะคิวของแผนก';
  const cutInfo=new Map();
  if(area==='bending')for(const id of ids){
    const e=byJob.get(id)?.get('cutting');
@@ -124,7 +126,7 @@ function enablePreview(){
   $('roleView').showModal();
   switchWidth(matchMedia('(max-width:760px)').matches?'full':'phone');
   $('rvScope').textContent='กำลังอ่านคิวงาน…';
-  const ready=await floor.readPreview();
+  const [ready]=await Promise.all([floor.readPreview(),smCapacity.warmRoute()]);
   if(!$('roleView').open)return;
   if(!ready){closeView();showToast('อ่านบันทึกไม่สำเร็จ กรุณากดอัปเดตแล้วลองใหม่',true);return}
   changePreview();
