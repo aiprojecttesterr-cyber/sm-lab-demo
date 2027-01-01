@@ -107,3 +107,44 @@
  #fhList .job>.part~.holeButtons{grid-column:1/-1}
  #fhList .job+.job{margin-top:8px}
 }
+
+/* Shared on-screen drawing sizes. Print sheets use their own physical dimensions. */
+#content .sm-detail-table .sm-job-cell .job-with-thumb{align-items:center;min-width:0}
+#content .sm-detail-table .job-with-thumb>.job-thumb:has(img:not([hidden])),
+#content #fhList .part>.job-thumb:has(img:not([hidden])),
+#detailBody>.job-thumb.large,#fhForm>.job-thumb.large,
+#detailBody .pl-detail-image>.pl-image-large,.sf5 .job-thumb.large{
+ grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+ min-width:0;overflow:hidden;
+}
+#content .sm-job-cell .job-thumb img,#detailBody .job-thumb img,
+#detailBody .pl-detail-image img,#fhForm .job-thumb img,.sf5 .job-thumb img{
+ min-width:0;min-height:0;object-fit:contain;object-position:center;
+}
+#detailBody>.job-thumb.large:has(img:not([hidden])),
+#fhForm>.job-thumb.large:has(img:not([hidden])),
+#detailBody .pl-detail-image>.pl-image-large:has(img:not([hidden])),
+.sf5 .job-thumb.large:has(img:not([hidden])){
+ width:100%;height:clamp(160px,32vh,320px);max-width:100%;flex:none;
+}
+@media(max-width:760px){
+ #content .sm-detail-table .job-with-thumb>.job-thumb:has(img:not([hidden])){
+  flex:0 0 min(42%,210px);width:min(42%,210px);height:auto;
+  aspect-ratio:1;align-self:stretch;position:relative;
+ }
+ #content .sm-job-cell .job-thumb img:not([hidden]){position:absolute;inset:0}
+ #content .sm-detail-table .sm-job-info button{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+}
+@media(min-width:761px){
+ #content .sm-detail-table .job-with-thumb>.job-thumb:has(img:not([hidden])),
+ #content #fhList .part>.job-thumb:has(img:not([hidden])){
+  flex:0 0 clamp(92px,10vw,144px);width:clamp(92px,10vw,144px);height:clamp(84px,9vw,132px);
+ }
+ #content #fhList .part>div{min-width:0;overflow-wrap:anywhere}
+ #content #fhList .part button{max-width:100%;overflow-wrap:anywhere}
+ #content .sm-detail-table td.sm-job-cell{min-width:clamp(265px,26vw,330px)}
+}
+#fhForm .bigpic{grid-template-columns:repeat(2,minmax(0,1fr))}
+#fhForm .bigpic .job-thumb,#fhForm .bigpic #fhPreview{height:clamp(140px,30vh,300px);object-fit:contain}
+#fhForm .bigpic .job-thumb{grid-template: minmax(0,1fr) / minmax(0,1fr)}
+#fhForm .bigpic .job-thumb img{height:100%}
