@@ -36,7 +36,7 @@ function showToast(message,bad=false){
 }
 function showLogin(message='',bad=false){
   resetFields();scanMode='scan';scanHistory=[];scanHistoryKey++;
-  $('roleMenu').hidden=$('roleOpen').hidden=true;closeView();
+  verifiedCreatorId=null;$('roleMenu').hidden=$('roleOpen').hidden=true;closeView();
   sfAmbientStop?.();
   if($('navBody'))$('menuSearch').value='';
   $('printList').replaceChildren();$('smProductionPrint').replaceChildren();$('planPrint').replaceChildren();
@@ -90,7 +90,7 @@ async function loadSnapshot(refreshImages=false){
   fetching=true;$('refresh').disabled=true;
   try{
     const result=await rpc('sm_trial_read');
-    void showViewSwitch();
+    await showViewSwitch();
     if(!Array.isArray(result?.jobs))throw Error('BAD_SNAPSHOT');
     if(!snapshot||refreshImages)await loadJobImages();
     // Identical reprints never add to counts. Retain distinct production orders even when they share a customer PO.

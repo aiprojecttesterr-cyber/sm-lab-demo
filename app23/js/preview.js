@@ -54,11 +54,12 @@ function viewPreset(area,lead){
  }
  return {label,area,allowed,lead,data,events:visibleEvents,cutInfo,note};
 }
+let verifiedCreatorId=null;
 async function showViewSwitch(){
  const id=session?.user?.id;
  if(previewMode||!id||!crypto.subtle)return;
  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('smlab-view:'+id));
- if(session?.user?.id===id&&Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')==='6855a2def3580479d445e08bad444e2dd6023ee7b2058017df458f3ac01b3063')$('roleMenu').hidden=$('roleOpen').hidden=false;
+ if(session?.user?.id===id&&Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')==='6855a2def3580479d445e08bad444e2dd6023ee7b2058017df458f3ac01b3063'){verifiedCreatorId=id;$('roleMenu').hidden=$('roleOpen').hidden=false;}
 }
 function changePreview(){
  if(!$('roleView').open||!session||!snapshot)return;

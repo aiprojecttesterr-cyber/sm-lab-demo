@@ -75,19 +75,25 @@ function cleanupPMIXPrint(){
   $('printList').replaceChildren();
   $('printList').setAttribute('aria-hidden','true');
 }
+function canPrintPMIX(){
+  const user=session?.user;
+  if(!user?.id)return false;
+  if(previewMode)return previewMode.lead===true;
+  return user.id===verifiedCreatorId||['leader','supervisor','manager','admin','owner'].includes(user.app_metadata?.sm_lab_role);
+}
 function pmixShortcut(order){
-  if(!order)return '';
+  if(!order||!canPrintPMIX())return '';
   return '<button type="button" class="pmix-one" data-pmix-one="'+esc(order)+'" aria-label="พิมพ์ PMIX ใบงาน '+esc(order)+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></svg>พิมพ์ PMIX</button>';
 }
 async function printPMIX(single){
-  if(pmixPrinting||smWorkPrinting)return;
+  if(!canPrintPMIX()||pmixPrinting||smWorkPrinting)return;
   const origin=view,owner=session?.user?.id;
   const rows=jobs().filter(row=>single===undefined?printSelection.has(row.order_no):text(row.order_no)===text(single));
   if(single!==undefined&&rows.length!==1){
     showToast('ไม่พบใบงานที่ตรงเพียงใบเดียว กรุณาตรวจเลขงาน',true);return;
   }
   if(!session||!owner||(single===undefined&&origin!=='pmix'))return;
-  const valid=()=>view===origin&&session?.user?.id===owner&&(!single||jobs().includes(rows[0]));
+  const valid=()=>canPrintPMIX()&&view===origin&&session?.user?.id===owner&&(!single||jobs().includes(rows[0]));
   if(!rows.length)return;
   pmixPrinting=true;updatePrintSelection();
   const root=$('printList');
