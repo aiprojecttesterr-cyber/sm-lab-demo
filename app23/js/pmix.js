@@ -28,14 +28,14 @@ function showPMIXTable(rows,filter,reference){
   filter.page=Math.min(filter.page,max-1);
   const slice=rows.slice(filter.page*pageSize,(filter.page+1)*pageSize);
   const smtSort=filter.smtSort,sortAria=smtSort?(smtSort===1?'ascending':'descending'):'none';
-  const heading='<th scope="col">'+(mayIssuePMIX()?'เลือก':'')+'</th><th scope="col">วันส่ง Sodick</th><th scope="col" aria-sort="'+sortAria+'">'
+  const heading='<th scope="col">'+(canPrintPMIX()?'เลือก':'')+'</th><th scope="col">วันส่ง Sodick</th><th scope="col" aria-sort="'+sortAria+'">'
     +'<button type="button" id="pmixSmtSort">วันส่ง SMT '+(smtSort===1?'↑':smtSort===-1?'↓':'↕')+'</button></th>'
     +'<th scope="col" class="sm-job-heading">ใบสั่งผลิต / ชื่องาน</th><th scope="col">PO</th><th scope="col">เวลาเคลื่อนไหว</th>'
     +'<th scope="col">วันที่ PMIX</th><th scope="col">คงเหลือ</th><th scope="col">หลักฐานเอกสาร</th><th scope="col">รายละเอียด</th>';
   const cells=slice.map(row=>{
     const item=smMonitorItem(row,reference);
     item.overdue=item.overdue&&row.remaining>0;
-    return '<tr><td>'+(mayIssuePMIX(row)?'<input type="checkbox" data-pick="'+esc(row.order_no)+'" aria-label="เลือก '+esc(row.order_no)+'" '+(printSelection.has(row.order_no)?'checked':'')+'>':'')+'</td>'
+    return '<tr><td>'+(canPrintPMIX()?'<input type="checkbox" data-pick="'+esc(row.order_no)+'" aria-label="เลือก '+esc(row.order_no)+'" '+(printSelection.has(row.order_no)?'checked':'')+'>':'')+'</td>'
       +'<td class="nowrap">'+(item.overdue?'<span class="trial-badge warn">'+esc(due(row.due))+'</span>':esc(due(row.due)))+'</td>'
       +smWorkSmtCell(row)
       +'<td class="sm-job-cell"><div class="job-with-thumb">'+jobThumb(row)+'<div class="sm-job-info"><button type="button" data-open="'+esc(row.order_no)+'">'+esc(row.order_no)+'</button>'
@@ -47,7 +47,7 @@ function showPMIXTable(rows,filter,reference){
       +'<td>'+floor.buttons(row,'engineering')+pmixShortcut(row.order_no)+btn('ดูงาน','data-open="'+esc(row.order_no)+'"')+'</td></tr>';
   }).join('');
   $('results').innerHTML=deliveryInfo(rows,'วันส่งในผลลัพธ์')+'<div class="smMobileSort"><span>เรียงวันส่ง SMT</span><button type="button" class="btn secondary" id="pmixPhoneSort">'+(smtSort===1?'ใกล้ก่อน ↑':smtSort===-1?'ไกลก่อน ↓':'ลำดับเดิม ↕')+'</button></div><div class="trial-card"><div class="table-tools"><b>'+num(rows.length)+' รายการ</b>'
-    +(mayIssuePMIX()?'<div class="row"><span id="printCount"></span>'+btn('พิมพ์ใบ PMIX ที่เลือก','id="printPMIX"')+btn('ล้างที่เลือก','id="clearPicked"')+'</div>':'')+'</div>'
+    +(canPrintPMIX()?'<div class="row"><span id="printCount"></span>'+btn('พิมพ์ใบ PMIX ที่เลือก','id="printPMIX"')+btn('ล้างที่เลือก','id="clearPicked"')+'</div>':'')+'</div>'
     +'<div class="trial-table sm-detail-table sm-pmix-table" tabindex="0" aria-label="คิว PMIX เลื่อนซ้ายขวาได้"><table><thead><tr>'+heading+'</tr></thead><tbody>'
     +(cells||'<tr><td colspan="10" class="empty-state">ไม่พบงานตรงกับตัวกรอง</td></tr>')+'</tbody></table></div>'
     +(max>1?'<div class="paging">'+btn('ก่อนหน้า','data-page="-1" '+(filter.page===0?'disabled':''))+'<b>หน้า '+(filter.page+1)+' / '+max+'</b>'+btn('ถัดไป','data-page="1" '+(filter.page>=max-1?'disabled':''))+'</div>':'')+'</div>';

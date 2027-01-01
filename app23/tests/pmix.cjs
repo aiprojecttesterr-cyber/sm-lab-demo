@@ -40,10 +40,19 @@ test('each job card has its own shortcut',[smWorkRow(smMonitorItem(sample)),plan
 test('no buttons on reports',!smWorkRow(smMonitorItem(sample),true,true).includes('data-pmix-one'));
 cleanupPMIXPrint();
 session.user.app_metadata.sm_lab_role='engineer';
-test('engineer cannot reprint history',!pmixShortcut('TEST-A'));
-sample.last_process=10;
+test('engineer shortcut',!!pmixShortcut('TEST-A'));
 let calls=0;
 rpc=async(name,body)=>{assert.equal(name,'sm_lab_issue_pmix');calls++;return true};
-await printPMIX('TEST-A');cleanupPMIXPrint();await printPMIX('TEST-A');
-test('one original only',calls===1&&printed.length===3&&!pmixShortcut('TEST-A'));
+const old=JSON.stringify(snapshot);
+await printPMIX('TEST-A');cleanupPMIXPrint();
+view='pmix';await printPMIX();cleanupPMIXPrint();
+test('engineer card and batch reprints preserve history',calls===0&&printed.length===4&&JSON.stringify(snapshot)===old);
+sample.last_process=10;
+const fresh=JSON.stringify(snapshot);
+await printPMIX('TEST-A');cleanupPMIXPrint();await printPMIX('TEST-A');cleanupPMIXPrint();
+test('engineer can retry original',calls===2&&printed.length===6&&!!pmixShortcut('TEST-A')&&JSON.stringify(snapshot)===fresh);
+for(const role of ['planning','qc','employee']){
+ session.user.app_metadata.sm_lab_role=role;
+ await printPMIX('TEST-A');test(role+' remains blocked',printed.length===6&&!pmixShortcut('TEST-A'));
+}
 });} all().catch(e=>{console.error(e.stack);process.exitCode=1});
