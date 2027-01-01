@@ -349,15 +349,23 @@ async function startCamera(){
       if(generation!==cameraGeneration||cameraBusy||scanFeedbackBusy||saving||Date.now()<nextReadAt||video.readyState<2)return;
       cameraBusy=true;
       try{
+        // Match the visible center crop so a code outside the preview cannot be selected.
+        const vw=video.videoWidth,vh=video.videoHeight;
+        const box=video.getBoundingClientRect();
+        if(!vw||!vh||!box.width||!box.height||!ctx)return;
+        const scale=Math.max(box.width/vw,box.height/vh);
+        const sw=box.width/scale,sh=box.height/scale;
+        const w=Math.min(1280,Math.round(sw)),h=Math.max(1,Math.round(sh*w/sw));
+        if(canvas.width!==w)canvas.width=w;
+        if(canvas.height!==h)canvas.height=h;
+        ctx.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,w,h);
         let value=null;
         if(detector)try{
-          const seen=await detector.detect(video);
+          const seen=await detector.detect(canvas);
           if(seen.length>1){if(generation===cameraGeneration)scanNotice('พบหลายรหัส เล็งเฉพาะรหัสที่ต้องการ');return}
           value=seen[0]?.rawValue;
         }catch{detector=null;}
-        if(!value&&ctx&&video.videoWidth&&typeof Code128!=='undefined'){
-          canvas.width=Math.min(1150,video.videoWidth);canvas.height=Math.max(1,Math.round(canvas.width*video.videoHeight/video.videoWidth));
-          ctx.drawImage(video,0,0,canvas.width,canvas.height);
+        if(!value&&typeof Code128!=='undefined'){
           const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
           if(scanValues.length===1&&typeof jsQR==='function')value=jsQR(pixels.data,pixels.width,pixels.height,{inversionAttempts:'dontInvert'})?.data;
           if(!value)value=Code128.decodeFrame(pixels);

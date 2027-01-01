@@ -1120,6 +1120,8 @@ body:has(#roleView[open]){overflow:hidden}
  .sf5 .qty5{gap:6px}
  .sf5 .key5 button{min-height:46px}
 }
+.sf5 .cam > video#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.sf5 .cam > .cam-guide{inset:6px;width:auto;height:auto;place-self:stretch}
 </style><style media="screen">
 .smMobileSort,.smSwipe,.mobileSource{display:none}
 @media(max-width:1170px){
@@ -1449,7 +1451,7 @@ button.pmix-one:disabled{opacity:.65;cursor:wait}
   <div class="tagline"><h2>ศูนย์ควบคุมงานผลิต</h2><p>วางแผนงาน &nbsp; / &nbsp; ติดตามใบงาน &nbsp; / &nbsp; ตรวจคุณภาพ</p></div>
  </div>
  <form id="loginForm" class="login-card">
-  <div><span class="trialLabel">SM LAB · P27</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
+  <div><span class="trialLabel">SM LAB · P27.1</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
   <label>อีเมล<input id="email" type="email" autocomplete="username" required placeholder="name@example.com"></label>
   <div><label for="password">รหัสผ่าน</label><div class="passwordLine"><input id="password" type="password" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน"><button type="button" id="passwordToggle" aria-pressed="false">แสดง</button></div></div>
   <button class="btn" type="submit">เข้าสู่ระบบ <span aria-hidden="true">→</span></button><div id="loginMessage" role="status"></div>
@@ -3836,15 +3838,23 @@ async function startCamera(){
       if(generation!==cameraGeneration||cameraBusy||scanFeedbackBusy||saving||Date.now()<nextReadAt||video.readyState<2)return;
       cameraBusy=true;
       try{
+        // Match the visible center crop so a code outside the preview cannot be selected.
+        const vw=video.videoWidth,vh=video.videoHeight;
+        const box=video.getBoundingClientRect();
+        if(!vw||!vh||!box.width||!box.height||!ctx)return;
+        const scale=Math.max(box.width/vw,box.height/vh);
+        const sw=box.width/scale,sh=box.height/scale;
+        const w=Math.min(1280,Math.round(sw)),h=Math.max(1,Math.round(sh*w/sw));
+        if(canvas.width!==w)canvas.width=w;
+        if(canvas.height!==h)canvas.height=h;
+        ctx.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,w,h);
         let value=null;
         if(detector)try{
-          const seen=await detector.detect(video);
+          const seen=await detector.detect(canvas);
           if(seen.length>1){if(generation===cameraGeneration)scanNotice('พบหลายรหัส เล็งเฉพาะรหัสที่ต้องการ');return}
           value=seen[0]?.rawValue;
         }catch{detector=null;}
-        if(!value&&ctx&&video.videoWidth&&typeof Code128!=='undefined'){
-          canvas.width=Math.min(1150,video.videoWidth);canvas.height=Math.max(1,Math.round(canvas.width*video.videoHeight/video.videoWidth));
-          ctx.drawImage(video,0,0,canvas.width,canvas.height);
+        if(!value&&typeof Code128!=='undefined'){
           const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
           if(scanValues.length===1&&typeof jsQR==='function')value=jsQR(pixels.data,pixels.width,pixels.height,{inversionAttempts:'dontInvert'})?.data;
           if(!value)value=Code128.decodeFrame(pixels);
