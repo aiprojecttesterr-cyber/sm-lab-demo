@@ -37,7 +37,7 @@ function scanDocs(row){
  return '<section class="sbox"><h2>รายละเอียดใบงาน</h2>'+scanFacts([['ใบผลิต',row.order_no],['PO ลูกค้า',row.po],['ชื่องาน',row.name],['รหัสชิ้นงาน',row.material],['DWG',row.drawing||'ยังไม่มีเลขแบบ'],['คงเหลือ',num(row.remaining)+' ชิ้น'],['ขั้นตอนล่าสุด',status(row)[1]],['Sodick',due(row.due)],['SMT',due(smWorkSmt(row))]])
  +'<h3>เอกสารและรูปที่ขึ้นทะเบียน</h3>'+(imageNameFor(row)?jobThumb(row,true):'')
  +(confirmed.length?'<ul>'+confirmed.map(x=>'<li>'+esc(x.label)+'</li>').join('')+'</ul>':'<p class="mut5">ยังไม่มีรายการเอกสารที่ยืนยันในระบบ</p>')
- +'<div class="foot5">'+docLink(row)+btn('ดูรายละเอียด','data-open="'+esc(row.order_no)+'"')+'</div></section>';
+ +'<div class="foot5">'+pmixShortcut(row.order_no)+docLink(row)+btn('ดูรายละเอียด','data-open="'+esc(row.order_no)+'"')+'</div></section>';
 }
 function scanHistoryMarkup(){
  const data=scanHistory.filter(e=>isReport()?e.kind==='issue':e.kind==='production');

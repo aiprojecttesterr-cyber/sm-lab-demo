@@ -127,7 +127,7 @@ const smCapacity=(()=>{
  function detail(title,list,issue){
   const rows=list.map(x=>{
    const r=x.item.row;
-   return '<tr><td>'+jobLink(r)+'</td><td>'+esc(r.material||'—')+'<small>'+esc(r.drawing||'—')+'</small></td><td>'+esc(due(r.due))+'</td><td>'+esc(x.item.process)+'</td><td>'+fmt(r.remaining)+'</td>'+(issue?'<td>'+esc(x.reason)+'</td><td>'+esc(x.refs?.map(a=>a[0]).join(', ')||'—')+'</td>':'<td>'+fmt(x.unit)+'</td><td>'+fmt(x.minutes)+(x.from1?'<small>รับจากเชื่อม 1</small>':x.split?'<small>แบ่งไปเชื่อม 2 แล้ว</small>':'')+'</td><td>'+x.source+'</td>')+'</tr>';
+   return '<tr><td>'+jobLink(r)+pmixShortcut(r.order_no)+'</td><td>'+esc(r.material||'—')+'<small>'+esc(r.drawing||'—')+'</small></td><td>'+esc(due(r.due))+'</td><td>'+esc(x.item.process)+'</td><td>'+fmt(r.remaining)+'</td>'+(issue?'<td>'+esc(x.reason)+'</td><td>'+esc(x.refs?.map(a=>a[0]).join(', ')||'—')+'</td>':'<td>'+fmt(x.unit)+'</td><td>'+fmt(x.minutes)+(x.from1?'<small>รับจากเชื่อม 1</small>':x.split?'<small>แบ่งไปเชื่อม 2 แล้ว</small>':'')+'</td><td>'+x.source+'</td>')+'</tr>';
   }).join('');
   const counts=new Map();if(issue)for(const x of list)counts.set(x.reason,1+(counts.get(x.reason)||0));
   const hint=issue?'<p>'+Array.from(counts,([k,n])=>esc(k)+' '+fmt(n)).join(' · ')+'</p>':list.some(x=>x.from1||x.split)?'<p>จำนวนชิ้นเป็นยอดค้างทั้งใบงาน นาทีแสดงเฉพาะส่วนที่จัดให้ทีมนี้ เป็นการจำลองเวลาทำงาน</p>':'';

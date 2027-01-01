@@ -602,3 +602,4 @@ body{background:var(--bg);color:var(--ink)}
 .smcp .cp-flow{margin:6px 0 9px;padding:10px 13px;border-radius:8px;background:#e8f5f1;color:#135a51;font-size:13px}.smcp .cp-flow b{margin-right:10px}.smcp .cp-ot td:nth-last-child(3),.smcp .cp-ot td:last-child{color:#945700;background:#fff6df}.smcp .cp-over td:nth-last-child(3){color:#b32d36;background:#fff2f2}
 @media(max-width:410px){#cpSetup{grid-template-columns:minmax(0,1fr)}}
 
+@media print{.pmix-one,body.pmix-print-mode dialog::backdrop{display:none!important}}

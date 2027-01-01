@@ -44,7 +44,7 @@ function showPMIXTable(rows,filter,reference){
       +'<td class="sm-last"><small>'+esc(row.last_scan?clock(row.last_scan):'ยังไม่พบสแกน')+'</small></td>'
       +'<td class="nowrap">'+esc(due(row.pmix_date))+'</td><td class="sm-qty">'+num(row.remaining)+'</td>'
       +'<td class="sm-doc-cell">'+docLink(row)+'</td>'
-      +'<td>'+btn('ดูงาน','data-open="'+esc(row.order_no)+'"')+'</td></tr>';
+      +'<td>'+pmixShortcut(row.order_no)+btn('ดูงาน','data-open="'+esc(row.order_no)+'"')+'</td></tr>';
   }).join('');
   $('results').innerHTML=deliveryInfo(rows,'วันส่งในผลลัพธ์')+'<div class="smMobileSort"><span>เรียงวันส่ง SMT</span><button type="button" class="btn secondary" id="pmixPhoneSort">'+(smtSort===1?'ใกล้ก่อน ↑':smtSort===-1?'ไกลก่อน ↓':'ลำดับเดิม ↕')+'</button></div><div class="trial-card"><div class="table-tools"><b>'+num(rows.length)+' รายการ</b>'
     +'<div class="row"><span id="printCount"></span>'+btn('พิมพ์ใบ PMIX ที่เลือก','id="printPMIX"')+btn('ล้างที่เลือก','id="clearPicked"')+'</div></div>'
@@ -70,7 +70,7 @@ function openJob(order){
   const qr=dwgQR(row);
   const fields=[['ชื่องาน',row.name],['คงเหลือ',num(row.remaining)+' ชิ้น'],['รหัสชิ้นงาน',row.material],['Drawing',row.drawing],['PO',row.po],['วันส่ง Sodick',due(row.due)],['วันส่ง SMT',due(smWorkSmt(row))],['สถานะล่าสุด',status(row)[1]],['เวลาสแกน',clock(row.last_scan)],['รหัสผู้สแกนล่าสุด',row.conflict?'ข้อมูลขัดกัน':row.last_employee||'—'],['วันที่ PMIX',due(row.pmix_date)]];
   $('detailBody').innerHTML=(imageNameFor(row)?jobThumb(row,true):'')+(qr?'<div class="dwgLabel">'+qr+'<b>QR เลข DWG<br>'+esc(row.drawing)+'</b></div>':'')+'<div class="job-fields">'+fields.map(([label,value])=>'<div><b>'+esc(label)+'</b> '+esc(value||'—')+'</div>').join('')+'</div><div class="scan-tools">'
-    +btn('สแกนงานนี้','data-scan-order="'+esc(row.order_no)+'"','')
+    +pmixShortcut(row.order_no)+btn('สแกนงานนี้','data-scan-order="'+esc(row.order_no)+'"','')
     +btn('ตรวจ QC','data-task="qc" data-task-job="'+esc(row.order_no)+'"')
     +btn('เปิดงานปรับปรุง','data-task="tasks" data-task-job="'+esc(row.order_no)+'"')+docLink(row)+'</div>';
   $('detail').scrollTop=0;

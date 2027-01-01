@@ -75,19 +75,30 @@ function cleanupPMIXPrint(){
   $('printList').replaceChildren();
   $('printList').setAttribute('aria-hidden','true');
 }
-async function printPMIX(){
-  if(pmixPrinting)return;
-  const rows=jobs().filter(row=>printSelection.has(row.order_no));
+function pmixShortcut(order){
+  if(!order)return '';
+  return '<button type="button" class="pmix-one" data-pmix-one="'+esc(order)+'" aria-label="พิมพ์ PMIX ใบงาน '+esc(order)+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></svg>พิมพ์ PMIX</button>';
+}
+async function printPMIX(single){
+  if(pmixPrinting||smWorkPrinting)return;
+  const origin=view,owner=session?.user?.id;
+  const rows=jobs().filter(row=>single===undefined?printSelection.has(row.order_no):text(row.order_no)===text(single));
+  if(single!==undefined&&rows.length!==1){
+    showToast('ไม่พบใบงานที่ตรงเพียงใบเดียว กรุณาตรวจเลขงาน',true);return;
+  }
+  if(!session||!owner||(single===undefined&&origin!=='pmix'))return;
+  const valid=()=>view===origin&&session?.user?.id===owner&&(!single||jobs().includes(rows[0]));
   if(!rows.length)return;
   pmixPrinting=true;updatePrintSelection();
   const root=$('printList');
   try{
     root.innerHTML=pmixPrintPages(rows);
     await loadPMIXPrintImages(root);
-    if(view!=='pmix'||!session){cleanupPMIXPrint();return;}
+    if(!valid()){cleanupPMIXPrint();return;}
     document.body.classList.add('pmix-print-mode');
     root.setAttribute('aria-hidden','false');
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    if(!valid()){cleanupPMIXPrint();return;}
     window.print();
   }catch{
     cleanupPMIXPrint();showToast('ไม่สามารถเตรียมใบ PMIX ได้ กรุณาลองใหม่',true);

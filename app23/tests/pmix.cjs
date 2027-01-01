@@ -1,0 +1,38 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync(require('path').join(__dirname,'../../index.html'),'utf8');let src=html.split('<script>')[1].split('</script>')[0];new vm.Script(src);
+const noop=()=>{},els={},stored={smFloorView:'{"limit":24,"sort":"qty"}'};const elm=id=>els[id]??={closest:()=>null,removeAttribute:noop,getBoundingClientRect:()=>({top:100}),parentElement:{querySelectorAll:()=>[]},insertAdjacentHTML:noop,querySelectorAll:()=>[],innerHTML:'',dataset:{},textContent:'',setAttribute:noop,addEventListener:noop,append:noop,replaceChildren:noop,close:noop,querySelector:()=>null,scrollIntoView:noop,reportValidity:()=>true,style:{},classList:{add:noop,remove:noop},elements:{}};
+const document={documentElement:{outerHTML:""},addEventListener:noop,body:elm('body'),getElementById:elm,createElement:elm,querySelectorAll:()=>[]};const ctx={history:{},document,window:{scrollTo:noop,addEventListener:noop},location:{hash:'#planning'},localStorage:{getItem:k=>stored[k]??null,setItem:(k,v)=>stored[k]=v},sessionStorage:{getItem:()=>null},console,Intl,URL,URLSearchParams,TextEncoder,setInterval:noop,setTimeout:noop,clearTimeout:noop,structuredClone,assert,stored,elm};
+Object.assign(ctx,{clearInterval:noop,matchMedia:()=>({matches:false}),crypto:require('node:crypto'),requestAnimationFrame:noop});
+Object.assign(elm("scanInput"),{focus:noop});Object.assign(elm("video"),{play:async()=>{},replaceWith:noop});
+src=src.replace('return {titles,init,reset,close,render,prepare,dismiss,job,', 'return {titles,init,reset,close,render,prepare,dismiss,job,debug:()=>({limit,sortBy}),peek:matches,testEvent:e=>byJob.set(e.job,[e]),');
+const test=(name,v)=>{assert.ok(v,name);console.log('pass',name)};
+ctx.test=test;
+const exec=(code,c=ctx)=>vm.runInNewContext(src+'\n(async()=>{'+code.toString().slice(10,-1)+'})()',c);
+async function all(){
+await exec(async()=>{
+session={user:{id:'sample'}};
+const sample={order_no:'TEST-A',po:'DEMO-01',remaining:6,source_status:'REMAIN',last_process:30,due:'2026-12-30',invoice_date:'2026-12-29',name:'EXAMPLE',last_scan:'2026-12-29T12:00:00+07:00'};
+snapshot={jobs:[sample,{...sample,order_no:'TEST-B',material:'B'}]};let board=planEnsure();
+globalThis.Code128=window.Code128;
+const printed=[];
+window.print=()=>printed.push(elm('printList').innerHTML);
+requestAnimationFrame=fn=>fn();
+printSelection.add('TEST-B');
+view='cutting';
+const before=JSON.stringify(snapshot);
+await printPMIX('TEST-A');
+test('only the requested sheet and no state change',printed.length===1&&printed[0].includes('TEST-A')&&!printed[0].includes('TEST-B')&&printed[0].includes('FM-SM-002')&&printSelection.has('TEST-B')&&JSON.stringify(snapshot)===before);
+cleanupPMIXPrint();
+view='pmix';await printPMIX();
+test('bulk selection preserved',printed.length===2&&printed[1].includes('TEST-B')&&!printed[1].includes('TEST-A'));
+cleanupPMIXPrint();
+await printPMIX('missing');
+snapshot.jobs.push({...sample});
+await printPMIX('TEST-A');
+snapshot.jobs.pop();
+test('reject missing and ambiguous orders',printed.length===2);
+const single=printPMIX('TEST-A');view='cutting';await single;
+test('cancel print if page changes',printed.length===2);
+test('each job card has its own shortcut',[smWorkRow(smMonitorItem(sample)),planCard(board.jobs[0],board),scanDocs(sample)].every(x=>x.includes('data-pmix-one="TEST-A"')));
+test('no buttons on reports',!smWorkRow(smMonitorItem(sample),true,true).includes('data-pmix-one'));
+});} all().catch(e=>{console.error(e.stack);process.exitCode=1});

@@ -145,7 +145,7 @@ function planEditor(id){
   $('detailBody').innerHTML='<form id="planEdit" class="pl-edit">'
     +'<div class="pl-detail-image">'+planImage(old,true)+'</div>'
     +'<div class="job-fields">'+[['ชื่องาน',old.name],['PO',old.po||'—'],['จำนวนคงเหลือ',num(old.qty)],['ลูกค้าต้องการ',planLabel(old.due)],['แผนก',old.dept],['Part Number',old.material||'—'],['Drawing',old.drawing||'—'],['กระบวนการล่าสุด',old.process||'—'],['ผู้สแกนล่าสุด',smCapacity.trackText(jobFor(id))],['สถานะ',planState(old)]].map(([label,value])=>'<div><b>'+esc(label)+'</b> '+esc(value)+'</div>').join('')+'</div>'
-    +smCapacity.routeInfo(id)
+    +pmixShortcut(old.id)+smCapacity.routeInfo(id)
     +'<label>SMT '+(old.day?'ตามกระดาน '+esc(planLabel(old.day))+' · วันสำรองเมื่อคืนเข้าคิว':'วันประเมินก่อนจัดแผน')+'<input type="date" name="smtDate" value="'+esc(old.smtDate||'')+'"></label>'
     +'<label>หมายเหตุแผน<textarea name="note" maxlength="160" rows="2">'+esc(old.note||'')+'</textarea></label>'
     +'<div class="pl-edit-actions">'+(old.day?'<button class="btn secondary" type="button" id="planReturn">คืนเข้าคิว</button>':'')
@@ -209,6 +209,7 @@ function planCard(job,board){
     +'<strong class="pl-card-count" title="จำนวนคงเหลือ '+num(job.qty)+' ชิ้น">'+num(job.qty)+'</strong>'
     +'<button type="button" class="pl-handle" data-pl-handle="'+esc(job.id)+'" aria-label="ลากหรือเลือก '+esc(job.name)+'" aria-pressed="'+selected+'">⠿</button>'
     +'</div></div>'
+    +pmixShortcut(job.id)
     +'<button type="button" class="pl-btn setDay" data-pick-day="'+esc(job.id)+'">'+(job.day?'ย้ายวันส่ง':'จัดวันส่ง')+'</button>'
     +(job.day?'<button type="button" class="pc-card" data-pl-edit="'+esc(job.id)+'" data-pc-start="'+esc(job.id)+'"></button>':'')
     +(job.note?'<div class="pl-card-foot">'+esc(job.note)+'</div>':'')+'</article>';

@@ -169,7 +169,7 @@ function smWorkRow(item,docs=true,printing=false){
     +title+'<span class="sm-job-name">'+esc(row.name||'—')+'</span><small>'+esc(reference||'—')+(row.po?' · PO '+esc(row.po):'')+'</small>'
     +smWorkProgress(item)+'</div></div></td>'
     +'<td class="sm-last"><small>'+esc(row.last_scan?clock(row.last_scan):'ยังไม่พบสแกน')+'</small></td>'
-    +(docs?'<td class="sm-doc-cell">'+(printing?smWorkDocuments(row,true):docLink(row))+'</td>':'')+'</tr>';
+    +(docs?'<td class="sm-doc-cell">'+(printing?smWorkDocuments(row,true):docLink(row)+pmixShortcut(row.order_no))+'</td>':'')+'</tr>';
 }
 function productionResults(){
   const f=productionFilter,items=smWorkItems(),max=Math.max(1,Math.ceil(items.length/SM_WORK_PAGE));
@@ -220,7 +220,7 @@ function smWorkFilter(key){
   $('detail').showModal();form.elements.query.focus();
 }
 async function smWorkPrint(items){
-  if(smWorkPrinting)return;
+  if(smWorkPrinting||pmixPrinting)return;
   smWorkPrinting=true;$('smWorkPrint').disabled=true;
   const root=$('smProductionPrint'),docs=smWorkPrintDocs,account=session?.user?.id||session?.access_token;
   try{

@@ -31,6 +31,14 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
+  if(d.pmixOne!==undefined){
+    if(!pmixPrinting&&!smWorkPrinting){
+      b.disabled=true;b.setAttribute('aria-busy','true');
+      const caption=b.lastChild;caption.textContent='เตรียมพิมพ์';
+      printPMIX(d.pmixOne).finally(()=>{b.disabled=false;b.removeAttribute('aria-busy');caption.textContent='พิมพ์ PMIX'});
+    }
+    return;
+  }
   if(d.holeOrder!==undefined){openHoleTrial(d.holeOrder);return;}
   if(scanPage()&&b.closest('.sf5')&&b.matches('[data-num5],[data-po5],[data-do5],[data-exception5]')){scanAction(b);return}
   if(d.menu!==undefined){drawer(true);return}

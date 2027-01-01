@@ -148,3 +148,16 @@
 #fhForm .bigpic .job-thumb,#fhForm .bigpic #fhPreview{height:clamp(140px,30vh,300px);object-fit:contain}
 #fhForm .bigpic .job-thumb{grid-template: minmax(0,1fr) / minmax(0,1fr)}
 #fhForm .bigpic .job-thumb img{height:100%}
+
+/* Single-order print is separate from bulk selection and card navigation. */
+body button.pmix-one,#content button.pmix-one,#pcRoot button.pmix-one{
+ display:inline-flex;align-items:center;justify-content:center;gap:5px;
+ font-family:inherit;font-size:13px;font-weight:600;line-height:1.35;
+ color:#075c55;background:#effaf7;border:1px solid #acd9ce;border-radius:8px;
+ padding:6px 9px;min-height:40px;max-width:100%;cursor:pointer;vertical-align:middle;
+}
+.pmix-one svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+#content .pl-card>.pmix-one{width:100%;border-radius:0;border-width:1px 0 0;flex:none}
+#content .sm-detail-table .pmix-one,#fhList .pmix-one{margin:4px 3px 0 0}
+button.pmix-one:disabled{opacity:.65;cursor:wait}
+@media(max-width:760px){#content button.pmix-one,body button.pmix-one{min-height:44px}}
