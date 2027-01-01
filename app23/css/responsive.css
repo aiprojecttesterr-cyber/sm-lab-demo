@@ -89,3 +89,21 @@
  #planningApp .pl-backlog-items{scrollbar-width:thin}
 }
 .sf-pixel:fullscreen .sf-map{width:min(100%,max(290px,calc((100dvh - 160px)*941/1672)))}
+
+/* Mobile floor queue only. Keep the drawing uncropped alongside all job details. */
+@media(max-width:760px){
+ #content .fh #fhList .job:has(>.part .job-thumb img:not([hidden])){
+  grid-template-columns:minmax(0,min(42%,210px)) minmax(0,1fr);
+  gap:5px 10px;padding:10px;align-items:center;
+ }
+ #fhList .job:has(>.part .job-thumb img:not([hidden]))>.part{display:contents}
+ #fhList .job>.part:has(.job-thumb img:not([hidden]))>div{min-width:0;overflow-wrap:anywhere}
+ #fhList .job>.part button[data-open]{max-width:100%;overflow-wrap:anywhere}
+ #fhList .job>.part .job-thumb:has(img:not([hidden])){
+  grid-area:1/1/4/2;width:100%;height:auto;align-self:stretch;
+  min-height:120px;position:relative;
+ }
+ #fhList .job>.part .job-thumb img:not([hidden]){position:absolute;inset:0;object-fit:contain}
+ #fhList .job>.part~.holeButtons{grid-column:1/-1}
+ #fhList .job+.job{margin-top:8px}
+}
