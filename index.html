@@ -1449,7 +1449,7 @@ button.pmix-one:disabled{opacity:.65;cursor:wait}
   <div class="tagline"><h2>ศูนย์ควบคุมงานผลิต</h2><p>วางแผนงาน &nbsp; / &nbsp; ติดตามใบงาน &nbsp; / &nbsp; ตรวจคุณภาพ</p></div>
  </div>
  <form id="loginForm" class="login-card">
-  <div><span class="trialLabel">SM LAB · P26.4</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
+  <div><span class="trialLabel">SM LAB · P27</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
   <label>อีเมล<input id="email" type="email" autocomplete="username" required placeholder="name@example.com"></label>
   <div><label for="password">รหัสผ่าน</label><div class="passwordLine"><input id="password" type="password" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน"><button type="button" id="passwordToggle" aria-pressed="false">แสดง</button></div></div>
   <button class="btn" type="submit">เข้าสู่ระบบ <span aria-hidden="true">→</span></button><div id="loginMessage" role="status"></div>
@@ -2459,7 +2459,9 @@ function showLogin(message='',bad=false){
   smWorkClear();$('content').replaceChildren();$('detailBody').replaceChildren();$('detailTitle').textContent='';$('printList').replaceChildren();
   const box=$('loginMessage');box.textContent=message;box.className=bad?'bad':'';
 }
-function setSession(value){
+let sessionGeneration=0;
+function setSession(value,renewal=false){
+  if(!renewal){sessionGeneration++;refreshPromise=null}
   session=value;
   try{if(value)sessionStorage.setItem(SESSION_KEY,JSON.stringify(value));else sessionStorage.removeItem(SESSION_KEY);}catch{}
 }
@@ -2481,13 +2483,24 @@ async function rpc(name,body={}){
       return previewMode.events.filter(e=>e.seq>body.p_data.after).slice(0,500);
     return previewMode.read(name,body);
   }
-  try{return await req('/rest/v1/rpc/'+name,body,true);}
+  const generation=sessionGeneration,original=session;
+  const check=()=>{if(generation!==sessionGeneration)throw Error('SESSION_CHANGED')};
+  const send=async()=>{
+    const result=await req('/rest/v1/rpc/'+name,body,true);
+    check();return result;
+  };
+  try{return await send();}
   catch(error){
     if(error.status!==401||!session?.refresh_token)throw error;
-    refreshPromise??=req('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token})
-       .then(setSession).finally(()=>refreshPromise=null);
-    await refreshPromise;
-    return req('/rest/v1/rpc/'+name,body,true);
+    check();
+    // A parallel call may already have renewed this login.
+    if(session===original){
+      refreshPromise??=req('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token})
+        .then(value=>{check();setSession(value,true)})
+        .finally(()=>{if(generation===sessionGeneration)refreshPromise=null});
+      await refreshPromise;
+    }
+    check();return send();
   }
 }
 function uiError(error){
@@ -2500,7 +2513,7 @@ async function loadSnapshot(refreshImages=false){
   fetching=true;$('refresh').disabled=true;
   try{
     const result=await rpc('sm_trial_read');
-    await Promise.all([showViewSwitch(),floor.sync()]);
+    const [,floorSynced]=await Promise.all([showViewSwitch(),floor.sync()]);
     if(!Array.isArray(result?.jobs))throw Error('BAD_SNAPSHOT');
     if(!snapshot||refreshImages)await loadJobImages();
     // Identical reprints never add to counts. Retain distinct production orders even when they share a customer PO.
@@ -2513,8 +2526,8 @@ async function loadSnapshot(refreshImages=false){
     });
     if(refreshImages)smCapacity.refreshBom();
     snapshotReadAt=new Date();snapshot=result;sfReadFailed=false;$('sourceStatus').textContent='อัปเดต Supabase '+clock(snapshot.source?.completed_at);
-    if($('workspace').hidden){floor.prefs();$('login').hidden=true;$('workspace').hidden=false;navigate(initialView());}
-    else if(!scanPage()||!stream)render();
+    if($('workspace').hidden){floor.prefs();$('login').hidden=true;$('workspace').hidden=false;navigate(initialView(),{floorSynced});}
+    else if(!scanPage()||!stream)render(floorSynced);
   }catch(error){
     if(!snapshot||error.status===401||error.status===403){
       snapshot=null;setSession(null);showLogin(uiError(error),true);
@@ -2668,7 +2681,7 @@ function navigate(id,opt={}){
  if(opt.dept){smWorkClear();workTab='list';productionFilter.dept=opt.dept}
  if(id==='production'&&!info)workTab=target==='weekly'?'week':'list';
  if(floor.titles[id]&&id!=='capacity')floor.prepare(id,info?.floor,opt);
- nav();const result=render();window.scrollTo(0,0);
+ nav();const result=render(opt.floorSynced===true);window.scrollTo(0,0);
  if(scanPage())void updateScanHistory();
  $('screenTitle').focus({preventScroll:true});
  Promise.resolve(result).then(()=>requestAnimationFrame(()=>{
@@ -2698,16 +2711,16 @@ function changeWork(tab,change){
 }
 
 
-function render(){
+function render(floorSynced=false){
   $('screenTitle').textContent=activeRoute()==='weekly'?'งานอยู่ที่ไหน · รายสัปดาห์':ACTIVE[view]||floor.titles[view]||MENU.find(m=>m.id===view)?.title||'SM LAB';
   if(view==='production')renderProduction();
   else if(view==='pmix')renderPMIX();
   else if(scanPage())renderScan();
   else if(view==='planning')renderPlanningBoard();
   else if(view==='capacity')return smCapacity.render();
-  else if(view==='flow')return sfDoc?renderShop():loadFlow();
+  else if(view==='flow')return sfDoc?renderShop():loadFlow(floorSynced===true);
   else if(view==='factory3d')sfFactory();
-  else return floor.render();
+  else return floor.render(floorSynced===true);
 }
 // One order, one position: projection of the latest authenticated Workflag snapshot.
 const SF_STATIONS=[
@@ -2826,11 +2839,12 @@ function sfCard(r){
  const stageLabel=area==='delivery'?'จัดส่ง':area==='spot'?'Spot Nut':area==='welding'?'เชื่อม':SF_STATIONS.find(([k])=>k===stage)?.[1]||'ตรวจข้อมูล';
  return '<div class="sf-job" data-sf-job="'+esc(j.id)+'"><div class="sf-job-top"><span>'+esc(stageLabel)+'</span>'+'</div>'+planCard(j,{selected:null})+floor.buttons(jobFor(j.id),area)+'<div class="sf-state sf-'+group+'"><strong>'+esc(state)+'</strong>'+(task?'<span>'+esc(task)+'</span>':'')+'</div><button class="sf-open" type="button" data-pl-edit="'+esc(j.id)+'">ดูงาน / สแกน <span aria-hidden="true">›</span></button></div>';
 }
-async function loadFlow(){
+async function loadFlow(floorSynced=false){
  smCapacity.warmRoute();
  const id=navVersion;
  if(!document.querySelector?.('#sfResults'))$('content').innerHTML='<p role="status">กำลังตรวจสถานะล่าสุด…</p>';
- await floor.sync();if(view==='flow'&&snapshot&&id===navVersion&&!sfDoc)renderShop();
+ if(floorSynced!==true)await floor.sync();
+ if(view==='flow'&&snapshot&&id===navVersion&&!sfDoc)renderShop();
 }
 function sfRefreshCards(typing=false){
  const root=$('content'),board=planEnsure(),date=sfDay|| (board.original?board.day:today());
@@ -3128,8 +3142,17 @@ function sfFactory(root=$('content')){
  $('sfProgressNote').textContent='PO คงเหลือเดือนก่อน + ถึง '+smMonitorMonth(p.month)+' · ผ่านถึงขั้นตามสถานะล่าสุด (ไม่รวม PO ที่ปิดแล้ว)'+(p.unknown?' · ไม่ทราบสถานะ '+num(p.unknown)+' PO':'')+(p.undated?' · ไม่ระบุวันส่ง '+num(p.undated)+' PO':'')+' · ภาพเคลื่อนไหวจำลอง';
  $('sfTVTotals').innerHTML=SF_STATIONS.map(([k,n])=>'<span>'+esc(n)+' <b>'+num(counts[k])+'</b></span>').join('');
 }
-setInterval(()=>{if(session&&snapshot&&(view==='flow'||view==='factory3d'||view==='dashboard')&&!document.querySelector('dialog[open]')&&document.activeElement?.id!=='sfSearch'&&!fetching)loadSnapshot()},60000);
-
+// Called from the shared 60-second refresh cycle.
+function refreshLiveBoard(){
+ if(!['flow','factory3d','dashboard'].includes(view))return false;
+ if(!fetching&&!document.querySelector('dialog[open]')&&document.activeElement?.id!=='sfSearch')loadSnapshot();
+ return true;
+}
+// Refresh an overdue board as soon as the operator returns to the tab.
+document.addEventListener('visibilitychange',()=>{
+ if(!previewMode&&!document.hidden&&session&&snapshot&&snapshotReadAt&&
+    Date.now()-Number(snapshotReadAt)>=60000)refreshLiveBoard();
+});
 function status(row){
   const move=floor.movement(row);
   if(move?.process)return PROCESS[move.process];
@@ -4379,13 +4402,15 @@ function sync(){
  finally{if(epoch===id)pending=null}
  })();return pending;
 }
-async function render(){
+async function render(floorSynced=false){
  if(!current())return;
  if(['welding','spot'].includes(view))smCapacity.warmRoute();
  if(scope!==view){scope=view;page=0;query='';mode=view==='rework'?'blocked':['assistant','tasks'].includes(view)?'attention':stages[view]?.length?'queue':'all'}
  const pageId=view;
  if(!ready||!$('content').querySelector('.fh')||$('content').dataset.fhView!==view)$('content').innerHTML='<div class="fh"><div class="box" role="status">กำลังโหลดบันทึกหน้างาน…</div></div>';
- $('content').dataset.fhView=view;await sync();if(current()&&view===pageId)paint();
+ $('content').dataset.fhView=view;
+ if(floorSynced!==true)await sync();
+ if(current()&&view===pageId)paint();
 }
 function prefKey(){return 'smFloorView:'+session?.user?.id}
 function prefs(){
@@ -4729,7 +4754,9 @@ function init(){
   if(!previewMode&&f.id==='fhPrefs'){ev.preventDefault();try{localStorage.setItem(prefKey(),JSON.stringify({limit:Number(f.elements.limit.value),sort:f.elements.sort.value}));prefs();showToast('บันทึกการแสดงผลแล้ว')}catch{showToast('ไม่สามารถบันทึกในเครื่องนี้ได้',true)}}
  });
  setInterval(async()=>{
-  if(document.hidden||currentForm||savingEvent||pending||!ready||problem||!session||!snapshot)return;
+  if(document.hidden||currentForm||savingEvent||pending||!session||!snapshot)return;
+  if(!previewMode&&refreshLiveBoard())return;
+  if(!ready||problem||fetching)return;
   if(view==='pmix'&&!previewMode&&!pmixPrinting&&!document.querySelector('dialog[open]')&&!document.activeElement?.closest('input,select,textarea')){
    const seq=cursor;await sync();if(view==='pmix'&&seq!==cursor&&!currentForm)renderPMIX();return;
   }

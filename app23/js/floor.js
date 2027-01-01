@@ -37,13 +37,15 @@ function sync(){
  finally{if(epoch===id)pending=null}
  })();return pending;
 }
-async function render(){
+async function render(floorSynced=false){
  if(!current())return;
  if(['welding','spot'].includes(view))smCapacity.warmRoute();
  if(scope!==view){scope=view;page=0;query='';mode=view==='rework'?'blocked':['assistant','tasks'].includes(view)?'attention':stages[view]?.length?'queue':'all'}
  const pageId=view;
  if(!ready||!$('content').querySelector('.fh')||$('content').dataset.fhView!==view)$('content').innerHTML='<div class="fh"><div class="box" role="status">กำลังโหลดบันทึกหน้างาน…</div></div>';
- $('content').dataset.fhView=view;await sync();if(current()&&view===pageId)paint();
+ $('content').dataset.fhView=view;
+ if(floorSynced!==true)await sync();
+ if(current()&&view===pageId)paint();
 }
 function prefKey(){return 'smFloorView:'+session?.user?.id}
 function prefs(){
@@ -387,7 +389,9 @@ function init(){
   if(!previewMode&&f.id==='fhPrefs'){ev.preventDefault();try{localStorage.setItem(prefKey(),JSON.stringify({limit:Number(f.elements.limit.value),sort:f.elements.sort.value}));prefs();showToast('บันทึกการแสดงผลแล้ว')}catch{showToast('ไม่สามารถบันทึกในเครื่องนี้ได้',true)}}
  });
  setInterval(async()=>{
-  if(document.hidden||currentForm||savingEvent||pending||!ready||problem||!session||!snapshot)return;
+  if(document.hidden||currentForm||savingEvent||pending||!session||!snapshot)return;
+  if(!previewMode&&refreshLiveBoard())return;
+  if(!ready||problem||fetching)return;
   if(view==='pmix'&&!previewMode&&!pmixPrinting&&!document.querySelector('dialog[open]')&&!document.activeElement?.closest('input,select,textarea')){
    const seq=cursor;await sync();if(view==='pmix'&&seq!==cursor&&!currentForm)renderPMIX();return;
   }

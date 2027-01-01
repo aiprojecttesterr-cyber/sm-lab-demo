@@ -10,6 +10,25 @@ ctx.test=test;
 const exec=(code,c=ctx)=>vm.runInNewContext(src+'\n(async()=>{'+code.toString().slice(10,-1)+'})()',c);
 async function all(){
 await exec(async()=>{
+const originalReq=req;
+let renewals=0,resolveRenew;
+const signIn=()=>setSession({access_token:'first',refresh_token:'mock',user:{id:'test'}});
+signIn();
+req=async path=>{
+ if(path.includes('refresh_token')){renewals++;return new Promise(ok=>{resolveRenew=ok})}
+ if(session.access_token==='first')throw {status:401};
+ return session.access_token;
+};
+const waitRenew=async()=>{for(let i=0;i<10&&!resolveRenew;i++)await Promise.resolve();assert.ok(resolveRenew)};
+const parallel=Promise.all([rpc('read'),rpc('read')]);
+await waitRenew();
+resolveRenew({access_token:'second',user:{id:'test'}});
+test('one refresh for concurrent reads',(await parallel).join()==='second,second'&&renewals===1);
+signIn();resolveRenew=null;
+const late=rpc('read').catch(err=>err.message);
+await waitRenew();setSession(null);resolveRenew({access_token:'old',user:{id:'test'}});
+test('sign out survives a late refresh',(await late)==='SESSION_CHANGED'&&!session);
+req=originalReq;
 let ids=sections.flatMap(g=>g[1]);test('menu no duplicates and weekly',new Set(ids).size===ids.length&&MENU.every(m=>ids.includes(m.id))&&ids.includes('weekly'));
 session={user:{id:'sample'}};
 floor.reset();floor.prefs();test('restored legacy preference',floor.debug().limit===24&&floor.debug().sortBy==='qty');

@@ -216,5 +216,14 @@ function sfFactory(root=$('content')){
  $('sfProgressNote').textContent='PO คงเหลือเดือนก่อน + ถึง '+smMonitorMonth(p.month)+' · ผ่านถึงขั้นตามสถานะล่าสุด (ไม่รวม PO ที่ปิดแล้ว)'+(p.unknown?' · ไม่ทราบสถานะ '+num(p.unknown)+' PO':'')+(p.undated?' · ไม่ระบุวันส่ง '+num(p.undated)+' PO':'')+' · ภาพเคลื่อนไหวจำลอง';
  $('sfTVTotals').innerHTML=SF_STATIONS.map(([k,n])=>'<span>'+esc(n)+' <b>'+num(counts[k])+'</b></span>').join('');
 }
-setInterval(()=>{if(session&&snapshot&&(view==='flow'||view==='factory3d'||view==='dashboard')&&!document.querySelector('dialog[open]')&&document.activeElement?.id!=='sfSearch'&&!fetching)loadSnapshot()},60000);
-
+// Called from the shared 60-second refresh cycle.
+function refreshLiveBoard(){
+ if(!['flow','factory3d','dashboard'].includes(view))return false;
+ if(!fetching&&!document.querySelector('dialog[open]')&&document.activeElement?.id!=='sfSearch')loadSnapshot();
+ return true;
+}
+// Refresh an overdue board as soon as the operator returns to the tab.
+document.addEventListener('visibilitychange',()=>{
+ if(!previewMode&&!document.hidden&&session&&snapshot&&snapshotReadAt&&
+    Date.now()-Number(snapshotReadAt)>=60000)refreshLiveBoard();
+});

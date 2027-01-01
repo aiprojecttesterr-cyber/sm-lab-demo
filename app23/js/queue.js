@@ -114,11 +114,12 @@ function sfCard(r){
  const stageLabel=area==='delivery'?'จัดส่ง':area==='spot'?'Spot Nut':area==='welding'?'เชื่อม':SF_STATIONS.find(([k])=>k===stage)?.[1]||'ตรวจข้อมูล';
  return '<div class="sf-job" data-sf-job="'+esc(j.id)+'"><div class="sf-job-top"><span>'+esc(stageLabel)+'</span>'+'</div>'+planCard(j,{selected:null})+floor.buttons(jobFor(j.id),area)+'<div class="sf-state sf-'+group+'"><strong>'+esc(state)+'</strong>'+(task?'<span>'+esc(task)+'</span>':'')+'</div><button class="sf-open" type="button" data-pl-edit="'+esc(j.id)+'">ดูงาน / สแกน <span aria-hidden="true">›</span></button></div>';
 }
-async function loadFlow(){
+async function loadFlow(floorSynced=false){
  smCapacity.warmRoute();
  const id=navVersion;
  if(!document.querySelector?.('#sfResults'))$('content').innerHTML='<p role="status">กำลังตรวจสถานะล่าสุด…</p>';
- await floor.sync();if(view==='flow'&&snapshot&&id===navVersion&&!sfDoc)renderShop();
+ if(floorSynced!==true)await floor.sync();
+ if(view==='flow'&&snapshot&&id===navVersion&&!sfDoc)renderShop();
 }
 function sfRefreshCards(typing=false){
  const root=$('content'),board=planEnsure(),date=sfDay|| (board.original?board.day:today());

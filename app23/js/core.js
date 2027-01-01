@@ -49,7 +49,9 @@ function showLogin(message='',bad=false){
   smWorkClear();$('content').replaceChildren();$('detailBody').replaceChildren();$('detailTitle').textContent='';$('printList').replaceChildren();
   const box=$('loginMessage');box.textContent=message;box.className=bad?'bad':'';
 }
-function setSession(value){
+let sessionGeneration=0;
+function setSession(value,renewal=false){
+  if(!renewal){sessionGeneration++;refreshPromise=null}
   session=value;
   try{if(value)sessionStorage.setItem(SESSION_KEY,JSON.stringify(value));else sessionStorage.removeItem(SESSION_KEY);}catch{}
 }
@@ -71,13 +73,24 @@ async function rpc(name,body={}){
       return previewMode.events.filter(e=>e.seq>body.p_data.after).slice(0,500);
     return previewMode.read(name,body);
   }
-  try{return await req('/rest/v1/rpc/'+name,body,true);}
+  const generation=sessionGeneration,original=session;
+  const check=()=>{if(generation!==sessionGeneration)throw Error('SESSION_CHANGED')};
+  const send=async()=>{
+    const result=await req('/rest/v1/rpc/'+name,body,true);
+    check();return result;
+  };
+  try{return await send();}
   catch(error){
     if(error.status!==401||!session?.refresh_token)throw error;
-    refreshPromise??=req('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token})
-       .then(setSession).finally(()=>refreshPromise=null);
-    await refreshPromise;
-    return req('/rest/v1/rpc/'+name,body,true);
+    check();
+    // A parallel call may already have renewed this login.
+    if(session===original){
+      refreshPromise??=req('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token})
+        .then(value=>{check();setSession(value,true)})
+        .finally(()=>{if(generation===sessionGeneration)refreshPromise=null});
+      await refreshPromise;
+    }
+    check();return send();
   }
 }
 function uiError(error){
@@ -90,7 +103,7 @@ async function loadSnapshot(refreshImages=false){
   fetching=true;$('refresh').disabled=true;
   try{
     const result=await rpc('sm_trial_read');
-    await Promise.all([showViewSwitch(),floor.sync()]);
+    const [,floorSynced]=await Promise.all([showViewSwitch(),floor.sync()]);
     if(!Array.isArray(result?.jobs))throw Error('BAD_SNAPSHOT');
     if(!snapshot||refreshImages)await loadJobImages();
     // Identical reprints never add to counts. Retain distinct production orders even when they share a customer PO.
@@ -103,8 +116,8 @@ async function loadSnapshot(refreshImages=false){
     });
     if(refreshImages)smCapacity.refreshBom();
     snapshotReadAt=new Date();snapshot=result;sfReadFailed=false;$('sourceStatus').textContent='อัปเดต Supabase '+clock(snapshot.source?.completed_at);
-    if($('workspace').hidden){floor.prefs();$('login').hidden=true;$('workspace').hidden=false;navigate(initialView());}
-    else if(!scanPage()||!stream)render();
+    if($('workspace').hidden){floor.prefs();$('login').hidden=true;$('workspace').hidden=false;navigate(initialView(),{floorSynced});}
+    else if(!scanPage()||!stream)render(floorSynced);
   }catch(error){
     if(!snapshot||error.status===401||error.status===403){
       snapshot=null;setSession(null);showLogin(uiError(error),true);
@@ -258,7 +271,7 @@ function navigate(id,opt={}){
  if(opt.dept){smWorkClear();workTab='list';productionFilter.dept=opt.dept}
  if(id==='production'&&!info)workTab=target==='weekly'?'week':'list';
  if(floor.titles[id]&&id!=='capacity')floor.prepare(id,info?.floor,opt);
- nav();const result=render();window.scrollTo(0,0);
+ nav();const result=render(opt.floorSynced===true);window.scrollTo(0,0);
  if(scanPage())void updateScanHistory();
  $('screenTitle').focus({preventScroll:true});
  Promise.resolve(result).then(()=>requestAnimationFrame(()=>{
@@ -288,15 +301,15 @@ function changeWork(tab,change){
 }
 
 
-function render(){
+function render(floorSynced=false){
   $('screenTitle').textContent=activeRoute()==='weekly'?'งานอยู่ที่ไหน · รายสัปดาห์':ACTIVE[view]||floor.titles[view]||MENU.find(m=>m.id===view)?.title||'SM LAB';
   if(view==='production')renderProduction();
   else if(view==='pmix')renderPMIX();
   else if(scanPage())renderScan();
   else if(view==='planning')renderPlanningBoard();
   else if(view==='capacity')return smCapacity.render();
-  else if(view==='flow')return sfDoc?renderShop():loadFlow();
+  else if(view==='flow')return sfDoc?renderShop():loadFlow(floorSynced===true);
   else if(view==='factory3d')sfFactory();
-  else return floor.render();
+  else return floor.render(floorSynced===true);
 }
 // One order, one position: projection of the latest authenticated Workflag snapshot.
