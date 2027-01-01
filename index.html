@@ -1449,7 +1449,7 @@ button.pmix-one:disabled{opacity:.65;cursor:wait}
   <div class="tagline"><h2>ศูนย์ควบคุมงานผลิต</h2><p>วางแผนงาน &nbsp; / &nbsp; ติดตามใบงาน &nbsp; / &nbsp; ตรวจคุณภาพ</p></div>
  </div>
  <form id="loginForm" class="login-card">
-  <div><span class="trialLabel">SM LAB · P26.3</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
+  <div><span class="trialLabel">SM LAB · P26.4</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
   <label>อีเมล<input id="email" type="email" autocomplete="username" required placeholder="name@example.com"></label>
   <div><label for="password">รหัสผ่าน</label><div class="passwordLine"><input id="password" type="password" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน"><button type="button" id="passwordToggle" aria-pressed="false">แสดง</button></div></div>
   <button class="btn" type="submit">เข้าสู่ระบบ <span aria-hidden="true">→</span></button><div id="loginMessage" role="status"></div>
@@ -1706,7 +1706,7 @@ function firstPMIX(r){
 }
 function pmixShortcut(order){
   if(!order||!canPrintPMIX())return '';
-  return '<button type="button" class="pmix-one" data-pmix-one="'+esc(order)+'" aria-label="พิมพ์ PMIX ใบงาน '+esc(order)+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></svg>พิมพ์ PMIX</button>';
+  return '<button type="button" class="pmix-one" data-pmix-one="'+esc(order)+'" aria-label="พิมพ์ PMIX ใบงาน '+esc(order)+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></svg>PMIX</button>';
 }
 async function printPMIX(single){
   if(!canPrintPMIX()||pmixPrinting||smWorkPrinting)return;
@@ -3432,7 +3432,7 @@ function showPMIXTable(rows,filter,reference){
       +'<td>'+floor.buttons(row,'engineering')+pmixShortcut(row.order_no)+btn('ดูงาน','data-open="'+esc(row.order_no)+'"')+'</td></tr>';
   }).join('');
   $('results').innerHTML=deliveryInfo(rows,'วันส่งในผลลัพธ์')+'<div class="smMobileSort"><span>เรียงวันส่ง SMT</span><button type="button" class="btn secondary" id="pmixPhoneSort">'+(smtSort===1?'ใกล้ก่อน ↑':smtSort===-1?'ไกลก่อน ↓':'ลำดับเดิม ↕')+'</button></div><div class="trial-card"><div class="table-tools"><b>'+num(rows.length)+' รายการ</b>'
-    +(canPrintPMIX()?'<div class="row"><span id="printCount"></span>'+btn('พิมพ์ใบ PMIX ที่เลือก','id="printPMIX"')+btn('ล้างที่เลือก','id="clearPicked"')+'</div>':'')+'</div>'
+    +(canPrintPMIX()?'<div class="row"><span id="printCount"></span>'+btn('PMIX','id="printPMIX" aria-label="พิมพ์ใบ PMIX ที่เลือก"')+btn('ล้างที่เลือก','id="clearPicked"')+'</div>':'')+'</div>'
     +'<div class="trial-table sm-detail-table sm-pmix-table" tabindex="0" aria-label="คิว PMIX เลื่อนซ้ายขวาได้"><table><thead><tr>'+heading+'</tr></thead><tbody>'
     +(cells||'<tr><td colspan="10" class="empty-state">ไม่พบงานตรงกับตัวกรอง</td></tr>')+'</tbody></table></div>'
     +(max>1?'<div class="paging">'+btn('ก่อนหน้า','data-page="-1" '+(filter.page===0?'disabled':''))+'<b>หน้า '+(filter.page+1)+' / '+max+'</b>'+btn('ถัดไป','data-page="1" '+(filter.page>=max-1?'disabled':''))+'</div>':'')+'</div>';
@@ -4966,8 +4966,8 @@ document.addEventListener('click',e=>{
   if(d.pmixOne!==undefined){
     if(!pmixPrinting&&!smWorkPrinting){
       b.disabled=true;b.setAttribute('aria-busy','true');
-      const caption=b.lastChild;caption.textContent='เตรียมพิมพ์';
-      printPMIX(d.pmixOne).finally(()=>{b.disabled=false;b.removeAttribute('aria-busy');caption.textContent='พิมพ์ PMIX'});
+      const caption=b.lastChild;caption.textContent='…';
+      printPMIX(d.pmixOne).finally(()=>{b.disabled=false;b.removeAttribute('aria-busy');caption.textContent='PMIX'});
     }
     return;
   }

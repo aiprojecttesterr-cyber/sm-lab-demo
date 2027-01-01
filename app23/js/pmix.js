@@ -47,7 +47,7 @@ function showPMIXTable(rows,filter,reference){
       +'<td>'+floor.buttons(row,'engineering')+pmixShortcut(row.order_no)+btn('ดูงาน','data-open="'+esc(row.order_no)+'"')+'</td></tr>';
   }).join('');
   $('results').innerHTML=deliveryInfo(rows,'วันส่งในผลลัพธ์')+'<div class="smMobileSort"><span>เรียงวันส่ง SMT</span><button type="button" class="btn secondary" id="pmixPhoneSort">'+(smtSort===1?'ใกล้ก่อน ↑':smtSort===-1?'ไกลก่อน ↓':'ลำดับเดิม ↕')+'</button></div><div class="trial-card"><div class="table-tools"><b>'+num(rows.length)+' รายการ</b>'
-    +(canPrintPMIX()?'<div class="row"><span id="printCount"></span>'+btn('พิมพ์ใบ PMIX ที่เลือก','id="printPMIX"')+btn('ล้างที่เลือก','id="clearPicked"')+'</div>':'')+'</div>'
+    +(canPrintPMIX()?'<div class="row"><span id="printCount"></span>'+btn('PMIX','id="printPMIX" aria-label="พิมพ์ใบ PMIX ที่เลือก"')+btn('ล้างที่เลือก','id="clearPicked"')+'</div>':'')+'</div>'
     +'<div class="trial-table sm-detail-table sm-pmix-table" tabindex="0" aria-label="คิว PMIX เลื่อนซ้ายขวาได้"><table><thead><tr>'+heading+'</tr></thead><tbody>'
     +(cells||'<tr><td colspan="10" class="empty-state">ไม่พบงานตรงกับตัวกรอง</td></tr>')+'</tbody></table></div>'
     +(max>1?'<div class="paging">'+btn('ก่อนหน้า','data-page="-1" '+(filter.page===0?'disabled':''))+'<b>หน้า '+(filter.page+1)+' / '+max+'</b>'+btn('ถัดไป','data-page="1" '+(filter.page>=max-1?'disabled':''))+'</div>':'')+'</div>';

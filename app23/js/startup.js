@@ -34,8 +34,8 @@ document.addEventListener('click',e=>{
   if(d.pmixOne!==undefined){
     if(!pmixPrinting&&!smWorkPrinting){
       b.disabled=true;b.setAttribute('aria-busy','true');
-      const caption=b.lastChild;caption.textContent='เตรียมพิมพ์';
-      printPMIX(d.pmixOne).finally(()=>{b.disabled=false;b.removeAttribute('aria-busy');caption.textContent='พิมพ์ PMIX'});
+      const caption=b.lastChild;caption.textContent='…';
+      printPMIX(d.pmixOne).finally(()=>{b.disabled=false;b.removeAttribute('aria-busy');caption.textContent='PMIX'});
     }
     return;
   }
