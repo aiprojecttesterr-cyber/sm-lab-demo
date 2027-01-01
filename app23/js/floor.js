@@ -4,7 +4,7 @@ const areaIds=['cutting','bending','spot','welding','grinding','packing'];
 const stages={engineering:['POS','PMIXS'],cutting:['PMIXF','CUS'],bending:['CUF','BNS'],spot:['BNF'],welding:['BNF','WES'],grinding:['WEF','GRS'],qc:['GRF','QCS'],packing:['QCF','PKS'],delivery:['PKF']};
 const labels={ack:'รับทราบ',start:'เริ่มงาน',pause:'พักงาน',finish:'จบขั้นตอน',pass:'ผ่าน QC',fail:'ไม่ผ่าน · NG',hold:'รอตัดสิน',repair:'ส่งแก้แล้ว',recheck:'รอตรวจซ้ำ',receive:'รับเข้า',issue:'เบิกออก',request:'ขอซื้อ',ordered:'สั่งซื้อแล้ว',received:'รับของแล้ว',review:'กำลังตรวจแบบ',approved:'ตรวจแบบผ่าน',revise:'ขอแก้แบบ',prepare:'เตรียมส่ง',ready:'พร้อมส่ง',delay:'เลื่อนส่ง',todo:'เปิดปัญหา',doing:'กำลังแก้ไข',done:'ปิดปัญหา',match:'ภาพตรงกัน',different:'พบจุดต่าง',unsure:'ต้องตรวจเพิ่ม'};
 const flows={engineering:['review','approved','revise'],stock:['receive','issue'],purchasing:['request','ordered','received'],delivery:['prepare','ready','delay'],tasks:['todo','doing','done'],vision:['match','different','unsure']};
-areaIds.forEach(a=>flows[a]=['start','pause','finish']);
+areaIds.forEach(a=>flows[a]=['start','finish']);
 const checklists={cutting:['ตรวจแบบและวัสดุ','ตรวจขนาด รู และแนวตัด'],bending:['ตรวจด้านพับ','ตรวจระยะและมุมพับ'],spot:['ตรวจขนาดนอตกับแบบ','ตรวจตำแหน่งและจำนวนนอต'],welding:['ตรวจชิ้นส่วนและตำแหน่ง','ตรวจแนวเชื่อม'],grinding:['ตรวจคมและครีบ','ตรวจผิวงานและรอยเจียร'],qc:['ขนาดและทิศทางตรงแบบ','รู เกลียว และนอตครบตามแบบ','ชิ้นส่วนและแนวเชื่อมถูกต้อง','ผิวงานไม่มีตำหนิที่เกินเกณฑ์'],packing:['ป้ายและรหัสตรงใบงาน','จำนวนและบรรจุภัณฑ์ครบ'],delivery:['ตรวจจำนวนและเอกสารส่งมอบ']};
 const requiredNotes=['fail','hold','repair','pause','request','revise','todo','delay','different','unsure'];
 const needsQty=['pass','fail','receive','issue','finish'];
@@ -178,7 +178,7 @@ function row(i){
  const stale=(lanes[a]&&s&&Date.parse(r.last_scan)>Date.parse(s.recorded_at))||(a==='cutting'&&!!s&&['scan','review',undefined].includes(cutDecision(r,s)?.action))||(a==='delivery'&&s?.action==='ready'||a==='packing'&&s?.action==='finish')&&blocked(j);
  const cut=['cutting','bending'].includes(a)&&(!movement(r)||movement(r).area==='cutting')?cutDecision(r,cutEvent(j)):null;
  const info=chip(cut?.label||i.process,i.conflict||cut?.action==='review'?'risk':'')+' '+(a==='stock'?chip('คงคลัง '+num(balance(j))+' ชิ้น','ok'):'')+' '+badgeQC(j)+(s&&!stale&&a!=='qc'?' '+chip(labels[s.action],mood(s.action)):'')+sub('ค้าง '+num(r.remaining)+' ชิ้น')+((view==='assistant'||view==='data')?sub(reasons.join(' · ')):'');
- return '<article class="job '+smJobSignalClass(i)+'">'+item(r)+'<div>'+info+pmixShortcut(j)+(view==='tasks'&&s?.note?'<p style="overflow-wrap:anywhere">'+e(s.note)+(s.qty?' · '+num(s.qty)+' ชิ้น':'')+'</p>':'')+'</div><div><b style="color:'+(i.overdue?'#a72d36':'inherit')+'">Sodick '+fmt(r.due)+'</b>'+sub('SMT '+(smWorkSmt(r)?due(smWorkSmt(r)):'—'))+(s&&!stale?sub(labels[s.action]+' · '+clock(s.recorded_at)):'')+'</div>'+(view==='vision'?'<div class="holeButtons">'+holeButton(j):'')+btnH(act?(view==='vision'?'เทียบภาพ':view==='rework'?'ติดตามแก้':view==='qc'?'ตรวจงาน':'เปิดบันทึก'):'ดูประวัติ','job',j,false)+(view==='vision'?'</div>':'')+buttons(r,view)+'</article>';
+ return '<article class="job '+smJobSignalClass(i)+'">'+item(r)+'<div>'+info+pmixShortcut(j)+(view==='tasks'&&s?.note?'<p style="overflow-wrap:anywhere">'+e(s.note)+(s.qty?' · '+num(s.qty)+' ชิ้น':'')+'</p>':'')+'</div><div><b style="color:'+(i.overdue?'#a72d36':'inherit')+'">Sodick '+fmt(r.due)+'</b>'+sub('SMT '+(smWorkSmt(r)?due(smWorkSmt(r)):'—'))+(s&&!stale?sub(labels[s.action]+' · '+clock(s.recorded_at)):'')+'</div>'+(view==='vision'?'<div class="holeButtons">'+holeButton(j):'')+btnH(act?(view==='vision'?'เทียบภาพ':view==='rework'?'ติดตามแก้':view==='qc'?'ตรวจงาน':areaIds.includes(view)?'รายละเอียดงาน':'เปิดบันทึก'):'ดูประวัติ','job',j,false)+(view==='vision'?'</div>':'')+buttons(r,view)+'</article>';
 }
 function filters(){
  let modes=[['all','ทั้งหมด'],['late','เลยกำหนด'],['soon','ส่งใน 3 วัน'],['idle','ไม่มีสแกน / ไม่ขยับ'],['blocked','ติด QC / งานแก้'],['logged','มีประวัติหน้างาน'],['missing','ข้อมูลไม่ครบ']];
@@ -258,14 +258,24 @@ function job(j,fromList=false,area=null,finishing=false){
  const r=jobFor(j);if(!r)return;
  close();
  const d=$('floorDialog'),a=area||(view==='rework'?'qc':view),q=quality(j),hist=log(j);
+ const readOnly=!finishing&&areaIds.includes(a);
  let keys=finishing?['finish']:flows[a];
  if(a==='qc')keys=q==='fail'?['repair','fail']:q==='repair'?['recheck','fail']:q==='hold'?['repair','pass','fail']:['pass','fail','hold'];
  const checks=checklists[a]||[];
  const refPic=imageNameFor(r)?jobThumb(r,true):'<p class="empty">ไม่มีรูปอ้างอิง</p>';
- const shared='<div class="bar"><h2>'+e(j)+'</h2>'+(fromList?btnH('กลับไปรายการเดิม','origin'):btnH('ปิด','close'))+'</div><div><b>'+e(r.name||r.material)+'</b>'+sub('PO '+(r.po||'—')+' · แบบ '+(r.drawing||'—')+' · ค้าง '+num(r.remaining)+' ชิ้น')+'</div><div class="line">'+pmixShortcut(j)+chip(status(r)[1])+' '+badgeQC(j)+(a==='stock'?chip('คงคลัง '+num(balance(j))+' ชิ้น'):'')+'</div>';
+ d.setAttribute('aria-label',readOnly?'รายละเอียดงาน':'บันทึกใบงาน');
+ const shared='<div class="bar"><h2>'+e(j)+'</h2>'+(fromList?btnH('กลับไปรายการเดิม','origin'):btnH('ปิด','close'))+'</div><div><b>'+e(r.name||r.material)+'</b>'+sub('PO '+(r.po||'—')+' · แบบ '+(r.drawing||'—')+' · ค้าง '+num(r.remaining)+' ชิ้น')+'</div><div class="line">'+(readOnly?'':pmixShortcut(j))+chip(status(r)[1])+' '+badgeQC(j)+(a==='stock'?chip('คงคลัง '+num(balance(j))+' ชิ้น'):'')+'</div>';
  const visual=a==='vision'?'<div class="bigpic"><div>รูปอ้างอิง'+refPic+'</div><div>ภาพจริง<img id="fhPreview" alt="เลือกภาพจากเครื่อง" hidden></div></div><label>ถ่ายภาพหรือเลือกไฟล์บนเครื่อง<input type="file" id="fhFile" accept="image/*" required></label>':(imageNameFor(r)?refPic:'');
+ const historyPanel='<details class="help" '+(readOnly||!keys?'open':'')+'><summary>ประวัติใบงาน ('+hist.length+')</summary><div class="history">'+(hist.map(x=>entry(x)).join('')||empty)+'</div></details>';
+ if(readOnly){
+  const docs=smWorkDocumentStages(r);
+  const evidence='<details class="help"><summary>หลักฐานเอกสาร '+docs.filter(x=>x.confirmed).length+'/'+docs.length+'</summary><ol class="sm-doc-list">'+docs.map(x=>'<li><span>'+e(x.label)+'</span><small'+(x.confirmed?' class="is-confirmed"':'')+'>'+(x.confirmed?'พบหลักฐาน':'รอยืนยัน')+'</small></li>').join('')+'</ol></details>';
+  d.innerHTML='<div class="fh fhDetails">'+shared+refPic+evidence+historyPanel+'</div>';
+  d.showModal();d.scrollTop=0;watchJobThumbs(d);
+  return;
+ }
  const form=keys?'<form id="fhForm">'+visual+'<label>ผลบันทึก · '+e(titles[a])+'<select name="action" required><option value="">เลือกผล</option>'+options(keys.map(k=>[k,labels[k]]),'')+'</select></label><div id="fhChecks" hidden>'+checks.map(s=>'<label class="check"><input type="checkbox">'+e(s)+'</label>').join('')+'</div><label id="fhQty" hidden>จำนวน (ชิ้น)<input type="number" inputmode="numeric" min="1" step="1" max="1000000" name="qty"></label><label>หมายเหตุ / จุดที่พบ / ผู้รับผิดชอบ<textarea rows="2" name="note" maxlength="500" placeholder="ระบุรายละเอียด"></textarea></label><div id="fhError" class="error" role="alert"></div><button class="btn" id="fhSave" '+(problem?'disabled':'')+'>บันทึกใน SM LAB</button></form>':visual+'<div class="line">'+btnH('ไปหน้าตรวจ QC','target','qc',true)+btnH('เปิดงานปรับปรุง','target','tasks')+'</div>';
- d.innerHTML='<div class="fh">'+shared+form+'<details class="help" '+(!keys?'open':'')+'><summary>ประวัติใบงาน ('+hist.length+')</summary><div class="history">'+(hist.map(x=>entry(x)).join('')||empty)+'</div></details></div>';
+ d.innerHTML='<div class="fh">'+shared+form+historyPanel+'</div>';
  currentForm={j,a,revision:hist[0]?.seq||0,token:crypto.randomUUID()};d.showModal();d.scrollTop=0;watchJobThumbs(d);
  if(!keys)return;
  const f=$('fhForm');
@@ -280,7 +290,10 @@ function job(j,fromList=false,area=null,finishing=false){
  };
  const input=f.elements.action;
  const caption=document.createElement('b');caption.textContent='เลือกผล · '+titles[a];input.parentElement.after(caption);
- if(keys.length<=4){
+ if(finishing&&areaIds.includes(a)){
+  input.parentElement.hidden=true;
+  caption.textContent='ยืนยันจบงาน · '+titles[a];
+ }else if(keys.length<=4){
   const actions=document.createElement('div');actions.className='actionChoices';actions.setAttribute('role','group');actions.setAttribute('aria-label','ผลบันทึก');
   actions.innerHTML=keys.map(k=>'<button type="button" class="'+mood(k)+'" aria-pressed="false" data-choice="'+k+'">'+e(labels[k])+'</button>').join('');
   caption.after(actions);
@@ -294,7 +307,7 @@ function job(j,fromList=false,area=null,finishing=false){
  if(finishing&&a!=='qc'){
   input.value='finish';f.elements.qty.value=String(r.remaining);
   f.elements.qty.max=String(r.remaining);
-  f.querySelector('[data-choice="finish"]')?.setAttribute('aria-pressed','true');
+  if(!areaIds.includes(a))f.querySelector('[data-choice="finish"]')?.setAttribute('aria-pressed','true');
  }
  f.elements.action.onchange();
  if(a==='vision')$('fhFile').onchange=()=>{const file=$('fhFile').files[0];if(preview)URL.revokeObjectURL(preview);preview=file?URL.createObjectURL(file):'';const img=$('fhPreview');img.hidden=!file;if(file)img.src=preview;else img.removeAttribute('src')};

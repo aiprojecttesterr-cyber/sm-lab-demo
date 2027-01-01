@@ -180,3 +180,8 @@ button.pmix-one:disabled{opacity:.65;cursor:wait}
 
 .fh .queueSearch>summary{min-height:44px;cursor:pointer;color:#234e76;font-weight:700;padding:10px 12px}
 @media(max-width:760px){.fh .help:has(+.queueSearch){margin:0}.fh .help:has(+.queueSearch) summary{min-height:44px;padding:10px 12px}}
+
+#floorDialog .fhDetails{overflow-wrap:anywhere}
+#floorDialog .fhDetails .job-thumb.large{width:100%;height:clamp(160px,34vh,380px);grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#floorDialog .fhDetails .job-thumb img{width:100%;height:100%;object-fit:contain}
+#floorDialog .fhDetails summary{min-height:44px;padding:10px 0;cursor:pointer}
