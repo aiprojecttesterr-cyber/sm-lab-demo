@@ -90,7 +90,7 @@ body{background:var(--bg);color:var(--ink)}
 @media print{
   /* PMIX can be launched from any Dashboard page. Reset the active page layout
      (especially Executive fixed-sidebar/fit mode) so Chrome does not shrink the
-     200 mm PMIX sheet to fit the on-screen workspace. */
+     210 mm PMIX sheet to fit the on-screen workspace. */
   body.pmix-print-mode{margin:0!important;overflow:visible!important}
   /* Only print the PMIX sheet. visibility:hidden keeps hidden Dashboard blocks
      in pagination flow and produced a spurious blank trailing A4 page. */
@@ -105,17 +105,17 @@ body{background:var(--bg);color:var(--ink)}
   .pmix-print-page{
     page:pmixSheet;width:210mm;height:296.8mm;box-sizing:border-box;
     display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);
-    gap:3mm;margin:0;padding:5mm 5mm 6.8mm;overflow:hidden;
+    gap:2mm;margin:0;padding:3mm 3mm 2.8mm;overflow:hidden;
     color:#000;background:#fff;font-family:Arial,"Tahoma",sans-serif;
   }
   .pmix-print-page:not(:last-child){break-after:page;page-break-after:always}
   .pmix-print-page:last-child{break-after:auto;page-break-after:auto}
-  .pmix-print-half{display:grid;grid-template-columns:minmax(0,1.88fr) minmax(0,1fr);gap:3mm;min-height:0}
-  .pmix-form{border:1.1px solid #000;display:grid;min-height:0;height:138mm;align-self:start;background:#fff;overflow:hidden}
+  .pmix-print-half{display:grid;grid-template-columns:minmax(0,1.88fr) minmax(0,1fr);gap:2mm;min-height:0}
+  .pmix-form{border:1.1px solid #000;display:grid;min-height:0;height:100%;box-sizing:border-box;align-self:stretch;background:#fff;overflow:hidden}
   /* v20.4: enlarge the job image exactly in the areas marked by the user. */
   /* v20.5: print layout unchanged; Smart Crop is handled in app.js before print. */
-  .pmix-production-form{grid-template-rows:13mm 8mm 8mm 12mm 58mm 8mm 8mm 8mm 8mm 7mm}
-  .pmix-material-form{grid-template-rows:13mm 8mm 8mm 20mm 51mm 7mm 12mm 12mm 7mm}
+  .pmix-production-form{grid-template-rows:13mm 8mm 8mm 12mm minmax(0,1fr) 8mm 8mm 8mm 8mm 7mm}
+  .pmix-material-form{grid-template-rows:13mm 8mm 8mm 20mm minmax(0,1fr) 7mm 12mm 12mm 7mm}
   .pmix-form-row{display:grid;border-bottom:.7px solid #000;min-height:0}
   .pmix-form-row:last-child{border-bottom:0}
   .pmix-production-form .two-col{grid-template-columns:29mm 1fr}.pmix-material-form .two-col{grid-template-columns:25mm 1fr}
@@ -127,7 +127,7 @@ body{background:var(--bg);color:var(--ink)}
   .pmix-barcode-wrap{display:flex;align-items:center;justify-content:center;height:10mm;overflow:hidden}
   .pmix-barcode-wrap svg{width:100%;height:100%}
   .pmix-production-detail{display:grid;grid-template-columns:minmax(0,1fr) 51mm;min-height:0;border-bottom:.7px solid #000}
-  .pmix-production-info{display:grid;grid-template-rows:10mm 22mm 10mm 16mm;min-width:0;min-height:0}
+  .pmix-production-info{display:grid;grid-template-rows:10mm minmax(0,1fr) 10mm 16mm;min-width:0;min-height:0}
   .pmix-production-info>.pmix-form-row,.pmix-production-info>.pmix-delivery-row{min-height:0}
   .pmix-production-info>.pmix-delivery-row{border-bottom:0}
   .pmix-production-qty .pmix-qty-box{font-size:20pt;padding:0 1mm}
@@ -1449,7 +1449,7 @@ button.pmix-one:disabled{opacity:.65;cursor:wait}
   <div class="tagline"><h2>ศูนย์ควบคุมงานผลิต</h2><p>วางแผนงาน &nbsp; / &nbsp; ติดตามใบงาน &nbsp; / &nbsp; ตรวจคุณภาพ</p></div>
  </div>
  <form id="loginForm" class="login-card">
-  <div><span class="trialLabel">SM LAB · P26.2</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
+  <div><span class="trialLabel">SM LAB · P26.3</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
   <label>อีเมล<input id="email" type="email" autocomplete="username" required placeholder="name@example.com"></label>
   <div><label for="password">รหัสผ่าน</label><div class="passwordLine"><input id="password" type="password" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน"><button type="button" id="passwordToggle" aria-pressed="false">แสดง</button></div></div>
   <button class="btn" type="submit">เข้าสู่ระบบ <span aria-hidden="true">→</span></button><div id="loginMessage" role="status"></div>
