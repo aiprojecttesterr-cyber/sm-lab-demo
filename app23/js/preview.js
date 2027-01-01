@@ -28,7 +28,8 @@ function viewPreset(area,lead){
   if(!codes)return true;
   const recorded=byJob.get(row.order_no),last=recorded?.get(area)?.action;
   if(area==='cutting'||area==='bending'){
-   const cut=cutDecision(row,recorded?.get('cutting'));
+   const m=floor.movement(row);
+   const cut=(!m||m.area==='cutting')&&cutDecision(row,recorded?.get('cutting'));
    if(cut&&!(lead&&last)){
     if(area==='cutting')return cut.action==='review'||['PMIXF','CUS'].includes(cut.code);
     if(cut.action==='review')return false;
@@ -38,6 +39,15 @@ function viewPreset(area,lead){
   if(area==='qc'&&['fail','hold','repair','recheck'].includes(last))return true;
   if(area==='packing'&&recorded?.get('qc')?.action==='pass'&&status(row)[0]!=='PKF'&&last!=='finish')return true;
   if(lead&&last)return true;
+  const m=floor.movement(row);
+  if(m){
+    if(m.partial)return m.area===area;
+    if(m.area==='spot')return area===(m.action==='finish'?'welding':'spot');
+    if(m.area==='delivery')return area==='delivery'&&m.action!=='finish';
+    if(area==='welding'&&floor.isSpot(row))return false;
+    return codes.includes(status(row)[0]);
+  }
+  if(row.last_scan&&PROCESS[row.last_process]&&!row.conflict&&!['todo','doing'].includes(recorded?.get('tasks')?.action))return codes.includes(status(row)[0]);
   const task=recorded?.get('tasks');
   if(lead&&task&&task.action!=='done'&&procArea(/ขั้น ([0-9]+)/.exec(task.note)?.[1])===area)return true;
   if(['finish','ready','pass'].includes(last))return false;
@@ -45,7 +55,10 @@ function viewPreset(area,lead){
  });
  const ids=new Set(rows.map(r=>r.order_no));
  const visibleEvents=events.filter(ev=>ids.has(ev.job)&&(allowed.includes(ev.area)||ev.area==='qc'&&['packing','delivery'].includes(area)));
- const data={jobs:rows,source:snapshot.source,trial_events:(snapshot.trial_events||[]).filter(ev=>ids.has(ev.order_no))};
+ const data={jobs:rows.map(r=>{
+  const m=floor.movement(r);
+  return m?.process&&m.area!==area?{...r,previewProcess:m.process}:r;
+ }),source:snapshot.source,trial_events:(snapshot.trial_events||[]).filter(ev=>ids.has(ev.order_no))};
  const note=area==='spot'?'เฉพาะงานที่มีบันทึกเชื่อมนอต':!codes?'เห็นใบงานทุกแผนก':lead?'คิวปัจจุบันและงานที่แผนกเคยบันทึก':'เฉพาะคิวของแผนก';
  const cutInfo=new Map();
  if(area==='bending')for(const id of ids){

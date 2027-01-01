@@ -44,7 +44,7 @@ function showPMIXTable(rows,filter,reference){
       +'<td class="sm-last"><small>'+esc(row.last_scan?clock(row.last_scan):'ยังไม่พบสแกน')+'</small></td>'
       +'<td class="nowrap">'+esc(due(row.pmix_date))+'</td><td class="sm-qty">'+num(row.remaining)+'</td>'
       +'<td class="sm-doc-cell">'+docLink(row)+'</td>'
-      +'<td>'+pmixShortcut(row.order_no)+btn('ดูงาน','data-open="'+esc(row.order_no)+'"')+'</td></tr>';
+      +'<td>'+floor.buttons(row,'engineering')+pmixShortcut(row.order_no)+btn('ดูงาน','data-open="'+esc(row.order_no)+'"')+'</td></tr>';
   }).join('');
   $('results').innerHTML=deliveryInfo(rows,'วันส่งในผลลัพธ์')+'<div class="smMobileSort"><span>เรียงวันส่ง SMT</span><button type="button" class="btn secondary" id="pmixPhoneSort">'+(smtSort===1?'ใกล้ก่อน ↑':smtSort===-1?'ไกลก่อน ↓':'ลำดับเดิม ↕')+'</button></div><div class="trial-card"><div class="table-tools"><b>'+num(rows.length)+' รายการ</b>'
     +(canPrintPMIX()?'<div class="row"><span id="printCount"></span>'+btn('พิมพ์ใบ PMIX ที่เลือก','id="printPMIX"')+btn('ล้างที่เลือก','id="clearPicked"')+'</div>':'')+'</div>'

@@ -603,3 +603,4 @@ body{background:var(--bg);color:var(--ink)}
 @media(max-width:410px){#cpSetup{grid-template-columns:minmax(0,1fr)}}
 
 @media print{.pmix-one,body.pmix-print-mode dialog::backdrop{display:none!important}}
+@media print{.fhSteps{display:none!important}}

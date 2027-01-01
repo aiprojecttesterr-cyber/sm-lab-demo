@@ -5,7 +5,7 @@ const SF_STATUS={POS:['eng','รอเตรียมงาน'],PMIXS:['eng','�
 // A floor confirmation is evidence for queues, not a write to Workflag or to the BOM.
 function cutDecision(row,ev){
  if(!row||!ev||!['start','pause','finish'].includes(ev.action))return null;
- const code=status(row)[0];
+ const code=scanStatus(row)[0];
  if(!['CUS','CUF','PMIXF','POS','PMIXS'].includes(code))return null;
  const floorTime=Date.parse(ev.recorded_at),scanTime=Date.parse(row.last_scan);
  const result=ev.action==='finish'?'CUF':'CUS';
@@ -18,6 +18,14 @@ function cutDecision(row,ev){
  return {action:ev.action,code:result,label,state:label+' · หน้างาน '+clock(ev.recorded_at)};
 }
 function queueCard(j){
+ const r=jobFor(j.id),move=r&&floor.movement(r);
+ if(move?.area==='cutting'&&!cutDecision(r,move.event)){
+  return {...j,processCode:status(r)[0],process:status(r)[1],handoff:move};
+ }
+ if(move&&move.area!=='cutting'){
+  const code=status(r)[0];
+  return {...j,processCode:code,process:status(r)[1],handoff:move};
+ }
  const event=floor.cutEvent(j.id);
  if(!event)return j;
  const choice=cutDecision(jobFor(j.id),event);
@@ -25,6 +33,9 @@ function queueCard(j){
  return {...j,process:choice.label,processCode:choice.code,conflict:choice.action==='review',cut:choice};
 }
 function sfStatus(j){
+ if(j.handoff?.partial)return ['hold','จบบางส่วน · ตรวจจำนวน'];
+ if(j.handoff?.area==='spot')return ['weld',j.handoff.action==='finish'?'รอเชื่อม':'Spot Nut'];
+ if(j.handoff?.area==='delivery')return ['pack',j.handoff.action==='finish'?'ส่งแล้ว · ตรวจ Invoice':'กำลังจัดส่ง'];
  if(j.cut)return [j.cut.action==='review'?'hold':SF_STATUS[j.processCode][0],j.cut.state];
  return SF_STATUS[j.processCode]||['hold','ตรวจข้อมูลล่าสุด']}
 function sfStageForPart(i){return i<4?'cut':i<8?'bend':i<14?'weld':i===14?'grind':'qc'}
@@ -86,7 +97,7 @@ function sfCollect(board,scope,date,scheduled,query=''){
     task=stage==='eng'?'เตรียมก่อนเริ่มผลิต':(exact.length?'แผนวันนี้: ':'แผนค้าง: ')+[...new Set(use.map(x=>smCapacity.shopMachine(x.i)))].join(' / ');
    }
   }
-  const group=stage==='hold'?'review':j.cut?.action==='pause'?'waiting':j.processCode==='PKF'?'ready':SF_ACTIVE.has(j.processCode)?'active':'waiting';
+  const group=j.handoff?.area==='delivery'&&j.handoff.action==='start'?'active':j.handoff?.area==='spot'&&j.handoff.action==='start'?'active':stage==='hold'?'review':j.cut?.action==='pause'?'waiting':j.processCode==='PKF'?'ready':SF_ACTIVE.has(j.processCode)?'active':'waiting';
   const due=j.due||'',urgent=!!due&&due<=now;
   out.push({j,stage,state,task,group,urgent,overdue:urgent&&due<now,planReview});
  }
@@ -99,10 +110,12 @@ function sfSort(a,b){
 }
 function sfCard(r){
  const {j,stage,state,task,group,urgent,overdue}=r;
- const stageLabel=SF_STATIONS.find(([k])=>k===stage)?.[1]||'ตรวจข้อมูล';
- return '<div class="sf-job" data-sf-job="'+esc(j.id)+'"><div class="sf-job-top"><span>'+esc(stageLabel)+'</span>'+'</div>'+planCard(j,{selected:null})+'<div class="sf-state sf-'+group+'"><strong>'+esc(state)+'</strong>'+(task?'<span>'+esc(task)+'</span>':'')+'</div><button class="sf-open" type="button" data-pl-edit="'+esc(j.id)+'">ดูงาน / สแกน <span aria-hidden="true">›</span></button></div>';
+ const area=({eng:'engineering',cut:'cutting',bend:'bending',weld:floor.isSpot(jobFor(j.id))?'spot':'welding',grind:'grinding',qc:'qc',pack:j.processCode==='PKF'?'delivery':'packing'})[stage];
+ const stageLabel=area==='delivery'?'จัดส่ง':area==='spot'?'Spot Nut':area==='welding'?'เชื่อม':SF_STATIONS.find(([k])=>k===stage)?.[1]||'ตรวจข้อมูล';
+ return '<div class="sf-job" data-sf-job="'+esc(j.id)+'"><div class="sf-job-top"><span>'+esc(stageLabel)+'</span>'+'</div>'+planCard(j,{selected:null})+floor.buttons(jobFor(j.id),area)+'<div class="sf-state sf-'+group+'"><strong>'+esc(state)+'</strong>'+(task?'<span>'+esc(task)+'</span>':'')+'</div><button class="sf-open" type="button" data-pl-edit="'+esc(j.id)+'">ดูงาน / สแกน <span aria-hidden="true">›</span></button></div>';
 }
 async function loadFlow(){
+ smCapacity.warmRoute();
  const id=navVersion;
  if(!document.querySelector?.('#sfResults'))$('content').innerHTML='<p role="status">กำลังตรวจสถานะล่าสุด…</p>';
  await floor.sync();if(view==='flow'&&snapshot&&id===navVersion&&!sfDoc)renderShop();

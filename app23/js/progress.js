@@ -1,4 +1,9 @@
 function status(row){
+  const move=floor.movement(row);
+  if(move?.process)return PROCESS[move.process];
+  return previewMode&&PROCESS[row.previewProcess]||scanStatus(row);
+}
+function scanStatus(row){
   if(row.conflict)return ['—','ข้อมูลสแกนขัดกัน','ไม่ระบุ'];
   if(PROCESS[row.last_process])return PROCESS[row.last_process];
   const code=text(row.po_process).toUpperCase();

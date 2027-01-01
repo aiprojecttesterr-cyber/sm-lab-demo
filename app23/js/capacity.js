@@ -218,7 +218,8 @@ const smCapacity=(()=>{
    if(planLoading!==ticket)return;
    planLoading=null;
    if(view==='planning'&&session&&planBoard&&$('pcRoot'))drawPlan(planBoard);
-   if(view==='flow'&&session&&sfScope==='day'&&!sfDoc)renderShop();
+   if(view==='flow'&&session&&!sfDoc&&planIndex)renderShop();
+   if(['welding','spot'].includes(view)&&session&&planIndex&&!document.querySelector('dialog[open]')&&document.activeElement?.id!=='fhSearch')floor.render();
   });
  }
  // Day offsets are working minutes. Noon and the afternoon break consume no capacity.
@@ -489,7 +490,9 @@ const smCapacity=(()=>{
  }
 
  let shopCache=null;
- return {render,reset,attachPlan,routeInfo,trackText,refreshBom:()=>{planStamp=0;planFault=false},
+ return {render,reset,attachPlan,routeInfo,trackText,
+ needsSpot:r=>!!(r&&planIndex&&match(r,planIndex).record?.[11]>0),
+ warmRoute:()=>{if(!previewMode)ensureBom()}, refreshBom:()=>{planStamp=0;planFault=false},
  shopPlan:(b,date)=>{ensureBom();if(!planIndex)return null;const key=[snapshot,b.jobs,date,b.pcCut,b.pcOT,planIndex,units.join(',')];if(shopCache&&key.every((v,i)=>v===shopCache.key[i]))return shopCache.value;const value=buildWeek({...b,week:planMonday(date),day:date},planIndex);shopCache={key,value};return value},
  shopMachine:i=>columns[i],shopFault:()=>planFault};
 })();

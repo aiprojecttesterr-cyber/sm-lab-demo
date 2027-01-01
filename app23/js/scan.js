@@ -183,7 +183,9 @@ function nextScan(value,label){
  nextReadAt=Date.now()+1500;
 
  scanValues.push(value);scanError='';scanReceipt='✓ '+label;scanPicks=[];scanEvent='';
- if(!scanBlock&&step<4)scanReceipt+=' · '+(step===1?'กรอกจำนวน':'ต่อไป '+scanLabels[step+1]);
+ const linked=text(session?.user?.app_metadata?.employee_code);
+ if(step===2&&linked&&!previewMode&&linked.length<=30&&!/\s/.test(linked))scanValues.push(linked);
+ if(!scanBlock&&step<4)scanReceipt+=' · '+(step===1?'กรอกจำนวน':'ต่อไป '+scanLabels[scanValues.length]);
  renderScan();window.scrollTo(0,0);scanFocus();
  if(live){
   const id=cameraGeneration;

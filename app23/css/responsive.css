@@ -161,3 +161,19 @@ body button.pmix-one,#content button.pmix-one,#pcRoot button.pmix-one{
 #content .sm-detail-table .pmix-one,#fhList .pmix-one{margin:4px 3px 0 0}
 button.pmix-one:disabled{opacity:.65;cursor:wait}
 @media(max-width:760px){#content button.pmix-one,body button.pmix-one{min-height:44px}}
+
+/* Production handoff • separate full-width row so the drawing remains intact */
+.fhSteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;grid-column:1/-1;min-width:0;white-space:normal}
+#content .fhSteps button{font:inherit;font-weight:650;font-size:14px;line-height:1.35;padding:7px 3px;border-radius:9px;border:1px solid #bad0ed;color:#15498a;background:#eff6ff;min-height:44px;min-width:0;overflow-wrap:anywhere}
+#content .fhSteps button[data-handoff=start]{background:#fff6df;color:#774000;border-color:#e4c478}
+#content .fhSteps button[data-handoff=finish]{background:#e5f7f1;color:#00614f;border-color:#8fcdc0}
+#content .fhSteps button:disabled{cursor:default;opacity:1;color:#576a7e;background:#f0f3f7;border-color:#d8e0ea}
+#content .fhSteps[data-phase=ack] button:first-child{background:#155bbe;color:white}
+#content .fhSteps[data-phase=start] button:nth-child(2){background:#ffdf86;color:#503909}
+#content .fhSteps[data-phase=finish] button:last-child{background:#006654;color:white}
+#content .fhSteps button:focus-visible{outline:3px solid #236bc5;outline-offset:1px}
+.fhSteps small{grid-column:1/-1;color:#933d18}
+.sf-job .fhSteps{margin:5px;gap:3px}
+#content .sf-job .fhSteps button{font-size:12px}
+.sm-pmix-table .fhSteps{min-width:218px;margin-bottom:6px}
+@media(max-width:760px){#content .sm-pmix-table td:has(.fhSteps){width:100%}.sm-pmix-table .fhSteps{min-width:0}}

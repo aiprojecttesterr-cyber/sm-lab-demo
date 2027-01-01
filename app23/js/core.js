@@ -90,7 +90,7 @@ async function loadSnapshot(refreshImages=false){
   fetching=true;$('refresh').disabled=true;
   try{
     const result=await rpc('sm_trial_read');
-    await showViewSwitch();
+    await Promise.all([showViewSwitch(),floor.sync()]);
     if(!Array.isArray(result?.jobs))throw Error('BAD_SNAPSHOT');
     if(!snapshot||refreshImages)await loadJobImages();
     // Identical reprints never add to counts. Retain distinct production orders even when they share a customer PO.
