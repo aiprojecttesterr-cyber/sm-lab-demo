@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer"><link rel="canonical" href="https://aiprojecttesterr-cyber.github.io/sm-lab-demo/#dashboard"><title>SM LAB · ระบบงานผลิต</title>
+<meta name="referrer" content="no-referrer"><link rel="canonical" href="https://aiprojecttesterr-cyber.github.io/sm-lab-demo/#dashboard"><title>SM LAB {{release}} · ระบบงานผลิต</title>
 <style>{{css/base.css}}</style><style>{{css/extras.css}}</style>
 <style media="screen">{{css/shell.css}}</style><style>{{css/flow.css}}</style><style>{{css/queue.css}}</style><style>{{css/factory.css}}</style><style>{{css/motion.css}}</style><style>{{css/departments.css}}</style><style>{{css/preview.css}}</style><style>{{css/dispatch.css}}</style>
 <style>{{css/scan.css}}</style><style media="screen">{{css/mobile.css}}</style>
@@ -47,7 +47,7 @@
   <div class="tagline"><h2>ศูนย์ควบคุมงานผลิต</h2><p>วางแผนงาน &nbsp; / &nbsp; ติดตามใบงาน &nbsp; / &nbsp; ตรวจคุณภาพ</p></div>
  </div>
  <form id="loginForm" class="login-card">
-  <div><span class="trialLabel">SM LAB · P27.1</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
+  <div><span class="trialLabel">SM LAB · {{release}}</span><h1>เข้าสู่ระบบ</h1><p>ใช้บัญชี SM LAB เพื่อเปิดพื้นที่ทำงาน</p></div>
   <label>อีเมล<input id="email" type="email" autocomplete="username" required placeholder="name@example.com"></label>
   <div><label for="password">รหัสผ่าน</label><div class="passwordLine"><input id="password" type="password" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน"><button type="button" id="passwordToggle" aria-pressed="false">แสดง</button></div></div>
   <button class="btn" type="submit">เข้าสู่ระบบ <span aria-hidden="true">→</span></button><div id="loginMessage" role="status"></div>
@@ -56,7 +56,7 @@
 </div>
 <div id="workspace" class="shell" hidden>
  <aside id="rail" class="sidebar"><div id="navBody">
-  <div class="wordmark"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><path d="m2 11 17-9 17 9-17 9z" fill="#4bd7fa"/><path d="m2 16 17 9 17-9v7l-17 9-17-9z" fill="#629dff"/><path d="m2 25 17 9 17-9v4l-17 9-17-9z" fill="white"/></svg> SM LAB</div>
+  <div class="wordmark"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><path d="m2 11 17-9 17 9-17 9z" fill="#4bd7fa"/><path d="m2 16 17 9 17-9v7l-17 9-17-9z" fill="#629dff"/><path d="m2 25 17 9 17-9v4l-17 9-17-9z" fill="white"/></svg> SM LAB <small style="font-size:12px;white-space:nowrap">{{release}}</small></div>
   <button type="button" id="roleMenu" hidden aria-haspopup="dialog">ผู้สร้าง / ทดลองระบบ</button>
   <input type="search" id="menuSearch" aria-label="ค้นหาเมนู" placeholder="ค้นหาเมนู">
   <nav id="menu" aria-label="เมนูหลัก"></nav><p id="menuEmpty" hidden>ไม่พบเมนู</p>
