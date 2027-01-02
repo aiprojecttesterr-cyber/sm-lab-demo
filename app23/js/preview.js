@@ -92,11 +92,15 @@ function changePreview(){
  frame.title='ตัวอย่าง '+preset.label;frame.name='smView';
  const permittedImages=new Set(jobs().map(imageNameFor).filter(Boolean));
  frame.smPreview={...preset,dispatchRows:deliveryRows,userId:session.user.id,tracking:floor.planSummary(),shared:published&&{
-   revision:published.revision,saved:published.saved,plan:{shipOff:published.data?.shipOff,week:published.data?.week,day:published.data?.day,pcCut:published.data?.pcCut,pcOT:published.data?.pcOT,jobs:preset.data.jobs.map(r=>sharedRank(r.order_no)).filter(Boolean).sort((a,b)=>a.rank-b.rank).map(({id,day,smtDate})=>({id,day,smtDate}))}},
+   revision:published.revision,stamp:published.stamp?JSON.parse(published.stamp):undefined,saved:published.saved,plan:{shipOff:published.data?.shipOff,week:published.data?.week,day:published.data?.day,pcCut:published.data?.pcCut,pcOT:published.data?.pcOT,jobs:preset.data.jobs.map(r=>sharedRank(r.order_no)).filter(Boolean).sort((a,b)=>a.rank-b.rank).map(({id,day,smtDate})=>({id,day,smtDate}))}},
   imageName:row=>{const name=imageNameFor(row);return permittedImages.has(name)?name:''},
   thumb:img=>{if(permittedImages.has(img.dataset.jobImage))return showThumb(img)},
   read:async(name,body)=>{
   if(!session||!$('roleView').open||frame!==$('rvStage').firstChild)throw Error('PREVIEW_CLOSED');
+  if(name==='sm_lab_plan_v1'){
+    const {revision,stamp}=await rpc(name,{p_data:{since:published?.revision??-1}});
+    return {revision,stamp};
+  }
   if(name==='sm_lab_dispatch_v1'){const result=await rpc(name,body);for(const r of result.actual||[])permittedImages.add(imageNameFor(r));return result;}
   if(name==='sm_lab_capacity'&&preset.allowed.includes('capacity'))return rpc(name);
   if(name==='sm_lab_scan_v2'&&body?.p_data?.op==='employee')return rpc(name,{p_data:{op:'employee',employee:body.p_data.employee}});

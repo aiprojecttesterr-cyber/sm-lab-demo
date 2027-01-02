@@ -182,7 +182,8 @@ async function planSave(){
  const b=planBoard;
  if(previewMode||!b||b.original||planSaving||!published?.edit)return;
  if(b.base!==published.revision){b.note='มีแผนใหม่แล้ว · ตรวจแผนล่าสุดก่อน';renderPlanningBoard();return}
- const gen=sessionGeneration;
+ if(!b.dirty&&b.base>0){showToast('ยืนยันแผนนี้แล้ว');return}
+ const gen=sessionGeneration,oldStamp=published.stamp;
  const plan=serializePlan(b);
  if(plan.jobs.some(j=>j.day&&plan.shipOff.includes(j.day))){showToast('ยังมีงานในวันหยุดส่ง · ย้ายงานก่อนยืนยัน',true);return}
  const snapshotAtSave=JSON.stringify(plan);
@@ -192,10 +193,12 @@ async function planSave(){
   if(gen!==sessionGeneration)return;
   if(x.revision!==b.base+1)throw Error('BAD_PLAN');
   receivePlan(x);b.base=x.revision;
+  if(published.stamp!==oldStamp)sfReadFailed=true;
   const after=JSON.stringify(serializePlan(b));
   b.dirty=after!==snapshotAtSave;b.undo=[];
   b.note=b.dirty?'บันทึกแล้ว · ยังมีการแก้ไขเพิ่ม':'ยืนยันวันส่ง SMT แล้ว';
   showToast(b.note);
+  if(sfReadFailed&&!fetching)await loadSnapshot();
  }catch(err){
   if(gen!==sessionGeneration)return;
   await readPlan();
@@ -208,14 +211,14 @@ async function planSave(){
 }
 async function checkWorkUpdates(){
  if(previewMode||!session||!snapshot||document.hidden||planPolling||fetching||planSaving||planDrag||saving||scanPage()||pmixPrinting||
-    document.querySelector('dialog[open]')||document.activeElement?.closest('input,textarea,select,[contenteditable]')||floor.busy())return;
+    document.querySelector('dialog[open]')||(view!=='dispatch'&&document.activeElement?.closest('input,textarea,select,[contenteditable]'))||floor.busy())return;
  const gen=sessionGeneration,previous=published,offline=planOffline;
  planPolling=true;
  try{
   const x=await rpc('sm_lab_plan_v1',{p_data:{since:previous?.revision??-1}});
   if(gen!==sessionGeneration||previous!==published||planSaving||fetching||planDrag||scanPage()||saving||pmixPrinting||
-     document.querySelector('dialog[open]')||document.activeElement?.closest('input,textarea,select,[contenteditable]')||floor.busy())return;
-  if(!previous||previous.stamp!==JSON.stringify(x.stamp)||sfReadFailed){
+     document.querySelector('dialog[open]')||(view!=='dispatch'&&document.activeElement?.closest('input,textarea,select,[contenteditable]'))||floor.busy())return;
+  if(!previous||previous.stamp!==JSON.stringify(x.stamp)||sfReadFailed||floor.hasProblem()){
    await loadSnapshot();return;
   }
   if(offline||x.revision!==previous.revision||x.edit!==previous.edit){

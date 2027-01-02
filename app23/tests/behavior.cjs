@@ -43,6 +43,8 @@ const dispatchCases=['2027-01-04','2027-01-06'].map(date=>({first:true,ship:date
 dispatchForecast(dispatchCases,{pcCut:'17'},Date.parse('2027-01-04T16:30:00+07:00'));
 test('P32 remaining shift and later schedule',dispatchCases[0].estimate.delay==='+1 วัน'&&dispatchCases[1].estimate.delay==='');
 const paper=dispatchSheets([...Array(21).fill({date:today(),order_no:'A'}),{date:today(),order_no:'B',iv:'IV'}]);
+test('separate totals, no double counting',dispatchTotals([{qty:3},{iv:'IV',qty:6}]).includes('3 ชิ้น')&&dispatchTotals([{qty:3},{iv:'IV',qty:6}]).includes('6 ชิ้น'));
+test('counts per printed page',paper.includes('20 ใบ')&&paper.includes('1 ใบ'));
 test('P32 separate actual from 20-up plan',paper.split('class="dpSheet"').length===4&&paper.includes('ส่งจริง'));
 test('reprints 6 pcs, same PO different orders preserved',planLiveJobs([sample,{...sample}]).reduce((a,b)=>a+b.qty,0)===6&&board.jobs.length===2);
 view='cutting';const item=smMonitorItem(sample);test('cutting before finish',floor.peek(item,'queue'));

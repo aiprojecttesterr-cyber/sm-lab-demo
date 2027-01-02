@@ -48,3 +48,8 @@ body.intro32 #workspace{display:block;background:#101e32;height:100dvh;overflow:
 #dpFilters button[aria-pressed=true],.dpHoliday button[aria-pressed=true]{background:#175cb6;color:white}
 #dpCount{text-align:center;font-weight:700}
 #dpReturn[hidden]{display:none!important}
+#dpCount{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;font-size:14px}
+.dpSheet header{font-size:3.35cqw;white-space:nowrap}
+
+.dpVersion{text-align:right;font-size:2.6cqw;line-height:1.25;color:#34485b;padding-top:.4cqw}
+.dpSheet .dpGrid{grid-template-rows:repeat(5,25.3cqw)}

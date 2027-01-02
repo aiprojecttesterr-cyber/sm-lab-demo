@@ -74,12 +74,12 @@ function dispatchTone(r,day,plan){
  const code=status(r)[0],id=r.order_no;
  const repair=['fail','hold','repair','recheck'].includes(floor.quality(id));
  const stock=Number(r.remaining)>0&&floor.balance(id)>=Number(r.remaining);
- const ready=!repair&&!r.conflict&&!floor.movement(r)?.partial&&(code==='PKF'||stock);
+ const ready=!floor.hasProblem()&&!repair&&!r.conflict&&!floor.movement(r)?.partial&&(code==='PKF'||stock);
  const fill=r.conflict?'wait':ready?'ready':repair||['GRF','QCS','QCF','PKS'].includes(code)?'near':['POS','PMIXS','PMIXF'].includes(code)?'wait':'work';
  const first=plan?.first, start=first?first.date+'T'+smCapacity.wall(first.start):'';
  const gap=start?(Date.now()-Date.parse(start+':00+07:00'))/3600000:0;
  const lateDays=Math.round((planAt(today())-planAt(day))/86400000);
- const forecast=ready||repair||r.conflict?null:plan?.estimate;
+ const forecast=floor.hasProblem()||ready||repair||r.conflict?null:plan?.estimate;
  const risk=day<today()?'over':ready?'ok':repair||r.conflict||!start||!forecast?'unknown':forecast?.delay?'late':gap>=-2?'tight':'ok';
  const hint=risk==='over'?'เลย SMT '+lateDays+' วัน':risk==='late'?'คาดว่าเกินเวลาผลิต '+forecast.delay:risk==='tight'?'ใกล้เวลาเริ่ม':risk==='ok'?'ตามแผน':'ยังประเมินเวลาไม่ได้';
  return {fill,risk,hint,start,ready,source:ready?(code==='PKF'?'แพ็กแล้ว':'มีสต๊อกครบ'):'',finish:forecast?.finish,delay:risk==='over'?'+'+lateDays+' วัน':forecast?.delay||''};
@@ -114,9 +114,20 @@ function dispatchDetail(r){
  const facts=[['ชื่องาน',r.name],['PO',r.po],['แบบ',r.drawing],['จำนวน',r.qty],['SMT',r.smt],['สถานะ',r.state],['พร้อมจาก',r.source],['IV',r.iv],['วันที่บิล',r.iv&&r.date],['สแกนล่าสุด',r.track],['เริ่มตามแผน',r.start?.replace('T',' ')],['คาดว่าผลิตเสร็จ',r.finish],['เวลา',r.hint]];
  $('detailBody').innerHTML='<div class="dpDetail"><div class="pl-detail-image">'+planImage(r,true)+'</div>'+facts.filter(x=>x[1]!=null&&x[1]!=='').map(([k,v])=>'<div><b>'+k+'</b> '+esc(v)+'</div>').join('')+'<div id="dispatchHistory"></div>'+(!r.iv?pmixShortcut(r.order_no):'')+'</div>';
  watchJobThumbs($('detailBody'));$('detail').showModal();dispatchHistory(r.order_no);
+ $('detail').addEventListener('close',()=>{if(view==='dispatch'&&!previewMode)void checkWorkUpdates()},{once:true});
 }
 function dispatchCard(r,i){
  return '<button type="button" data-dp="'+i+'" class="dpCard '+r.fill+' '+r.risk+'" aria-label="'+esc([r.order_no,r.name,r.state,r.hint].join(' '))+'"><strong>'+esc(r.name||r.material||r.order_no)+'</strong>'+planImage(r)+'<span class="dpQty">'+esc(r.qty??'—')+'</span>'+(r.delay?'<span class="dpLag">'+esc(r.delay)+'</span>':'')+'<span class="dpId">'+esc(r.order_no)+'</span><span class="dpState">'+esc(r.iv||r.state)+'</span></button>';
+}
+function dispatchTotal(rows){
+ const valid=rows.every(r=>r.qty!=null&&String(r.qty).trim()!==''&&Number.isFinite(+r.qty)&&+r.qty>=0);
+ return num(rows.length)+' ใบ · '+(valid?num(rows.reduce((sum,r)=>sum+Number(r.qty),0))+' ชิ้น':'จำนวนไม่ครบ');
+}
+function dispatchTotals(rows){
+ return [false,true].map(done=>{
+  const group=rows.filter(r=>!!r.iv===done);
+  return group.length?'<span>'+(done?'ส่งจริง':'แผนส่ง')+' '+dispatchTotal(group)+'</span>':'';
+ }).join('');
 }
 function dispatchSheets(rows){
  const groups=new Map();
@@ -127,24 +138,38 @@ function dispatchSheets(rows){
  }
  return [...groups.keys()].sort().map(k=>{
   const list=groups.get(k),r=rows[list[0]],label=r.iv?'ส่งจริง':'แผนส่ง',pages=Math.ceil(list.length/20);
-  return Array.from({length:pages},(_,n)=>'<section class="dpSheet"><header><b>'+label+' · '+esc(deliveryLabel(r.date))+'</b><span>'+list.length+' ใบ · '+(n+1)+'/'+pages+'</span></header><div class="dpGrid">'+list.slice(n*20,n*20+20).map(i=>dispatchCard(rows[i],i)).join('')+'</div><span class="dpMark">'+label+'</span></section>').join('');
+  return Array.from({length:pages},(_,n)=>'<section class="dpSheet"><header><b>'+label+' · '+esc(deliveryLabel(r.date))+'</b><span>'+dispatchTotal(list.slice(n*20,n*20+20).map(i=>rows[i]))+' · '+(n+1)+'/'+pages+'</span></header><div class="dpGrid">'+list.slice(n*20,n*20+20).map(i=>dispatchCard(rows[i],i)).join('')+'</div><div class="dpVersion">'+(!r.iv&&published?.revision?'แผนฉบับ '+num(published.revision)+' · '+esc(clock(published.saved)):'')+'</div><span class="dpMark">'+label+'</span></section>').join('');
  }).join('');
 }
 function clearDispatchPrint(){
  const root=$('dispatchPrint');if(root){root.hidden=true;root.replaceChildren()}
  document.body.classList.remove('dpPrinting');
 }
+let dpPrintRun=0;
 async function dispatchPrint(button){
+ const run=++dpPrintRun,gen=sessionGeneration,revision=published?.revision,stamp=published?.stamp;
+ const active=()=>run===dpPrintRun&&gen===sessionGeneration&&session&&button.isConnected&&current?.isConnected&&view==='dispatch';
+
  const root=$('dispatchPrint'),current=$('dpSheets').firstElementChild;button.disabled=true;
  try{
   root.innerHTML=$('dpSheets').innerHTML;
   await loadPMIXPrintImages(root);
-  if(!button.isConnected||!current?.isConnected||!session){clearDispatchPrint();return}
+  if(!active())return;
+  const check=await rpc('sm_lab_plan_v1',{p_data:{since:revision}});
+  if(!active())return;
+  if(check?.revision!==revision||JSON.stringify(check.stamp)!==stamp||sfReadFailed||planOffline||floor.hasProblem()){
+   showToast(previewMode?'ข้อมูลเปลี่ยน · เปิดมุมมองใหม่':'ข้อมูลเปลี่ยน · ตรวจแผนล่าสุดก่อนพิมพ์',true);
+   if(!previewMode)await loadSnapshot();
+   return;
+  }
   root.hidden=false;document.body.classList.add('dpPrinting');
   window.addEventListener('afterprint',clearDispatchPrint,{once:true});
   window.print();
- }catch{clearDispatchPrint();showToast('พิมพ์ไม่สำเร็จ',true)}
- finally{button.disabled=false}
+ }catch{if(active())showToast('ตรวจข้อมูลก่อนพิมพ์ไม่สำเร็จ · ลองอีกครั้ง',true)}
+ finally{
+  if(run===dpPrintRun&&root.hidden)clearDispatchPrint();
+  if(button.isConnected)button.disabled=false;
+ }
 }
 async function renderDispatch(){
  const ticket=++dispatchTicket,host=$('content');
@@ -163,11 +188,12 @@ async function renderDispatch(){
  $('dpPrint').disabled=true;
  const [plan,actual]=await Promise.allSettled([deliveryRows(a,b),rpc('sm_lab_dispatch_v1',{p_data:{start:a,end:b}})]);
  if(view!=='dispatch'||ticket!==dispatchTicket||!session)return;
- const done=(actual.value?.actual||[]).map(r=>({...r,state:'ส่งจริง · 100%',fill:'ready',risk:'ok'}));
+ const archiveOK=Array.isArray(actual.value?.actual)&&actual.value.actual.every(r=>r&&r.iv&&r.order_no&&planValidDate(r.date)&&r.date>=a&&r.date<=b);
+ const done=(archiveOK?actual.value.actual:[]).map(r=>({...r,state:'ส่งจริง · 100%',fill:'ready',risk:'ok'}));
  const closed=new Set(done.map(r=>r.order_no));
  const rows=[...(plan.value||[]).filter(r=>!closed.has(r.order_no)),...done];
- const warning=[planOffline||!published||plan.status==='rejected'||sfReadFailed?'ตรวจแผนล่าสุดไม่ได้':'',actual.status==='rejected'?'อ่าน IV ไม่สำเร็จ':'',actual.value?.undated?'IV ไม่มีวันที่ '+actual.value.undated+' ใบ':''].filter(Boolean).join(' · ');
- $('dpStatus').textContent=[deliveryLabel(a,b),published?.saved?'ยืนยัน '+clock(published.saved):'',warning].filter(Boolean).join(' · ');
+ const warning=[floor.hasProblem()?'อ่านสถานะหน้างานไม่ครบ':'',planOffline||!published||plan.status==='rejected'||sfReadFailed?'ตรวจแผนล่าสุดไม่ได้':'',!archiveOK?'อ่าน IV ไม่สำเร็จ':'',actual.value?.undated?'IV ไม่มีวันที่ '+actual.value.undated+' ใบ':''].filter(Boolean).join(' · ');
+ $('dpStatus').textContent=[deliveryLabel(a,b),published?.saved?'แผนฉบับ '+num(published.revision)+' · '+clock(published.saved):'',warning].filter(Boolean).join(' · ');
  const range=a+'|'+b;
  if(dispatchRange!==range){dispatchRange=range;dispatchFilter='all'}
  let mode=dispatchFilter;
@@ -185,12 +211,11 @@ async function renderDispatch(){
   const sorted=rows.filter(r=>mode==='all'||(mode==='actual')===!!r.iv);
   if(dispatchSort!=='plan')sorted.sort((x,y)=>dispatchSort==='qty'?Number(y.qty)-Number(x.qty):String(x[dispatchSort]||'').localeCompare(String(y[dispatchSort]||''),'th',{numeric:true}));
   const box=$('dpSheets');
-  const qty=sorted.reduce((n,r)=>n+Number(r.qty??0),0);
-  $('dpCount').textContent=sorted.length?num(sorted.length)+' ใบ · '+(sorted.every(r=>r.qty!=null&&r.qty!==''&&Number.isFinite(Number(r.qty)))?num(qty)+' ชิ้น':'จำนวนไม่ครบ'):'';
+  $('dpCount').innerHTML=dispatchTotals(sorted);
   box.innerHTML=dispatchSheets(sorted)||'<p class="dpEmpty">'+(warning?'ข้อมูลไม่ครบ':!dispatchWeek&&(planAt(a).getUTCDay()===0||published?.data?.shipOff?.includes(a))?'วันหยุดส่ง':'ไม่มีรายการส่ง')+'</p>';
   box.onclick=e=>{const card=e.target.closest('[data-dp]');if(card)dispatchDetail(sorted[Number(card.dataset.dp)])};
   watchJobThumbs(box,true);
-  $('dpPrint').disabled=!sorted.length||planOffline||sfReadFailed||plan.status==='rejected'||actual.status==='rejected';
+  $('dpPrint').disabled=!sorted.length||!published||floor.hasProblem()||planOffline||sfReadFailed||plan.status==='rejected'||!archiveOK;
  };
  $('dpSort').disabled=false;
  $('dpSort').onchange=e=>{dispatchSort=e.target.value;paint()};
