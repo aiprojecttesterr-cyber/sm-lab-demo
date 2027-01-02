@@ -491,7 +491,7 @@ const smCapacity=(()=>{
  }
 
  let shopCache=null;
- return {render,reset,attachPlan,routeInfo,trackText,
+ return {dispatchLimits:ot=>({shift:REG+(ot?OT:0),units:units.slice()}),wall,render,reset,attachPlan,routeInfo,trackText,
  needsSpot:r=>!!(r&&planIndex&&match(r,planIndex).record?.[11]>0),
  warmRoute:()=>{if(!previewMode)return ensureBom()}, refreshBom:()=>{planStamp=0;planFault=false},
  shopPlan:(b,date)=>{ensureBom();if(!planIndex)return null;const key=[snapshot,b.jobs,date,b.pcCut,b.pcOT,planIndex,units.join(',')];if(shopCache&&key.every((v,i)=>v===shopCache.key[i]))return shopCache.value;const value=buildWeek({...b,week:planMonday(date),day:date},planIndex);shopCache={key,value};return value},

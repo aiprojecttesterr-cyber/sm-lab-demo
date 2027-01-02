@@ -457,6 +457,6 @@ function dismiss(){
  if(form&&(form.elements.action.value||form.elements.note.value||$('fhFile')?.value)&&!confirm('ปิดโดยไม่บันทึกผลของใบงานนี้หรือไม่'))return;
  close();if(problem)paint()
 }
-return {titles,init,reset,close,render,prepare,dismiss,job,movement,locationText,planSummary,busy:()=>savingEvent||!!currentForm,buttons,phase,isSpot,prefs,sync,cutEvent,hasProblem:()=>problem,readPreview:sync,previewEvents:()=>events,capture:()=>({query,mode,page,sortBy})};
+return {titles,init,reset,close,render,prepare,dismiss,job,balance,quality,labels,movement,locationText,planSummary,busy:()=>savingEvent||!!currentForm,buttons,phase,isSpot,prefs,sync,cutEvent,hasProblem:()=>problem,readPreview:sync,previewEvents:()=>events,capture:()=>({query,mode,page,sortBy})};
 })();
 // This is a view simulator for a single test account. Access is still decided by the server.

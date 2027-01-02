@@ -40,7 +40,7 @@ for(const id of [...sections.flatMap(g=>g[1]),'month','documents','teams','revie
  save(id);
 }
 }).then(()=>{
- assert.equal(Object.keys(out).length,35);
+ assert.equal(Object.keys(out).length,36);
  for(const [k,body] of Object.entries(out))assert(body.includes('id="content" class="content"><'),k);
  assert(html.includes('id="loginForm"')&&html.includes('id="roleView"'));
  if(process.argv[3])fs.writeFileSync(process.argv[3],JSON.stringify(out));

@@ -18,7 +18,7 @@ function viewPreset(area,lead){
   if(area==='qc')pages.push('rework');
   if(lead)pages.push('orders','production','tasks');
  }
- pages.push('factory3d');
+ pages.push('factory3d','dispatch');
  const allowed=[...new Set(pages.flatMap(id=>id==='production'?[id,'weekly']:[id]))];
  const label=engineering?'วิศวกร':planning?'วางแผน':(lead?'หัวหน้า':'พนักงาน')+' · '+name;
  const events=floor.previewEvents(),byJob=new Map();
@@ -90,13 +90,14 @@ function changePreview(){
  const preset=viewPreset(area,role==='lead');
  const frame=document.createElement('iframe');
  frame.title='ตัวอย่าง '+preset.label;frame.name='smView';
- const permittedImages=new Set(preset.data.jobs.map(imageNameFor).filter(Boolean));
- frame.smPreview={...preset,userId:session.user.id,tracking:floor.planSummary(),shared:published&&{
-   revision:published.revision,plan:{week:published.data?.week,day:published.data?.day,pcCut:published.data?.pcCut,pcOT:published.data?.pcOT,jobs:preset.data.jobs.map(r=>sharedRank(r.order_no)).filter(Boolean).sort((a,b)=>a.rank-b.rank).map(({id,day,smtDate})=>({id,day,smtDate}))}},
+ const permittedImages=new Set(jobs().map(imageNameFor).filter(Boolean));
+ frame.smPreview={...preset,dispatchRows:deliveryRows,userId:session.user.id,tracking:floor.planSummary(),shared:published&&{
+   revision:published.revision,saved:published.saved,plan:{week:published.data?.week,day:published.data?.day,pcCut:published.data?.pcCut,pcOT:published.data?.pcOT,jobs:preset.data.jobs.map(r=>sharedRank(r.order_no)).filter(Boolean).sort((a,b)=>a.rank-b.rank).map(({id,day,smtDate})=>({id,day,smtDate}))}},
   imageName:row=>{const name=imageNameFor(row);return permittedImages.has(name)?name:''},
   thumb:img=>{if(permittedImages.has(img.dataset.jobImage))return showThumb(img)},
   read:async(name,body)=>{
   if(!session||!$('roleView').open||frame!==$('rvStage').firstChild)throw Error('PREVIEW_CLOSED');
+  if(name==='sm_lab_dispatch_v1'){const result=await rpc(name,body);for(const r of result.actual||[])permittedImages.add(imageNameFor(r));return result;}
   if(name==='sm_lab_capacity'&&preset.allowed.includes('capacity'))return rpc(name);
   if(name==='sm_lab_scan_v2'&&body?.p_data?.op==='employee')return rpc(name,{p_data:{op:'employee',employee:body.p_data.employee}});
   throw Error('PREVIEW_ONLY');
@@ -183,6 +184,6 @@ function bootPreview(){
    event.preventDefault();event.stopImmediatePropagation();
   }
  },true);
- navigate(p.allowed[0]);protect();
+ beginDispatch(false);protect();
 }
 

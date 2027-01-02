@@ -1,5 +1,5 @@
 'use strict';
-const API="https://hriwwbwuxrhxotklyyxo.supabase.co", KEY="sb_publishable_mWiseGMNkijpXL5KUpaQQQ_ZMbnEckz", MENU=[{"id":"dashboard","label":"ภาพรวมโรงงาน","title":"ภาพรวมโรงงาน"},{"id":"orders","label":"Order Management","title":"Customer PO / Production Order"},{"id":"planning","label":"วางแผน และ งานค้าง","title":"วางแผน และ งานค้าง"},{"id":"capacity","label":"Capacity Planning","title":"Capacity Planning"},{"id":"engineering","label":"Engineering","title":"จัดการเอกสารการผลิต"},{"id":"stock","label":"Stock","title":"คลังชิ้นงานและวัตถุดิบ"},{"id":"purchasing","label":"Purchasing","title":"Purchasing Management"},{"id":"production","label":"งานอยู่ที่ไหน","title":"งานอยู่ที่ไหน"},{"id":"pmix","label":"PMIX / Program","title":"PMIX / Cutting Program"},{"id":"cutting","label":"Cutting","title":"Cutting — ตัด"},{"id":"bending","label":"Bending","title":"Bending — พับ"},{"id":"spot","label":"Spot Nut","title":"Spot Nut"},{"id":"welding","label":"Welding","title":"Welding — เชื่อม"},{"id":"grinding","label":"Grinding","title":"Grinding — เจียร"},{"id":"scan","label":"Workflag Scan","title":"สแกนงาน"},{"id":"qc","label":"QC","title":"ตรวจสอบคุณภาพ"},{"id":"rework","label":"Defect / Rework","title":"Defect & Rework Management"},{"id":"packing","label":"Packing","title":"Packing"},{"id":"delivery","label":"Delivery","title":"แผนส่งมอบ"},{"id":"assistant","label":"Production Assistant","title":"Production Assistant"},{"id":"tasks","label":"Improvement","title":"งานปรับปรุงและปัญหา"},{"id":"vision","label":"Vision Lab","title":"ทดลองจำแนกภาพ"},{"id":"simulation","label":"Simulation","title":"Simulation Lab"},{"id":"master","label":"Master Data","title":"Master Data"},{"id":"data","label":"Data Management","title":"Data Management"},{"id":"integration","label":"Module Integration","title":"Module Integration"},{"id":"settings","label":"บัญชี / ตั้งค่า","title":"บัญชีและฐานข้อมูล"}];
+const API="https://hriwwbwuxrhxotklyyxo.supabase.co", KEY="sb_publishable_mWiseGMNkijpXL5KUpaQQQ_ZMbnEckz", MENU=[{"id":"dispatch","label":"แผนส่ง","title":"แผนส่ง"},{"id":"dashboard","label":"ภาพรวมโรงงาน","title":"ภาพรวมโรงงาน"},{"id":"orders","label":"Order Management","title":"Customer PO / Production Order"},{"id":"planning","label":"วางแผน และ งานค้าง","title":"วางแผน และ งานค้าง"},{"id":"capacity","label":"Capacity Planning","title":"Capacity Planning"},{"id":"engineering","label":"Engineering","title":"จัดการเอกสารการผลิต"},{"id":"stock","label":"Stock","title":"คลังชิ้นงานและวัตถุดิบ"},{"id":"purchasing","label":"Purchasing","title":"Purchasing Management"},{"id":"production","label":"งานอยู่ที่ไหน","title":"งานอยู่ที่ไหน"},{"id":"pmix","label":"PMIX / Program","title":"PMIX / Cutting Program"},{"id":"cutting","label":"Cutting","title":"Cutting — ตัด"},{"id":"bending","label":"Bending","title":"Bending — พับ"},{"id":"spot","label":"Spot Nut","title":"Spot Nut"},{"id":"welding","label":"Welding","title":"Welding — เชื่อม"},{"id":"grinding","label":"Grinding","title":"Grinding — เจียร"},{"id":"scan","label":"Workflag Scan","title":"สแกนงาน"},{"id":"qc","label":"QC","title":"ตรวจสอบคุณภาพ"},{"id":"rework","label":"Defect / Rework","title":"Defect & Rework Management"},{"id":"packing","label":"Packing","title":"Packing"},{"id":"delivery","label":"Delivery","title":"แผนส่งมอบ"},{"id":"assistant","label":"Production Assistant","title":"Production Assistant"},{"id":"tasks","label":"Improvement","title":"งานปรับปรุงและปัญหา"},{"id":"vision","label":"Vision Lab","title":"ทดลองจำแนกภาพ"},{"id":"simulation","label":"Simulation","title":"Simulation Lab"},{"id":"master","label":"Master Data","title":"Master Data"},{"id":"data","label":"Data Management","title":"Data Management"},{"id":"integration","label":"Module Integration","title":"Module Integration"},{"id":"settings","label":"บัญชี / ตั้งค่า","title":"บัญชีและฐานข้อมูล"}];
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const text=value=>String(value??'').trim();
@@ -35,7 +35,7 @@ function showToast(message,bad=false){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.style.display='none',4300);
 }
 function showLogin(message='',bad=false){
-  resetFields();scanMode='scan';scanHistory=[];scanHistoryKey++;
+  endIntro();dispatchDay='';dispatchWeek=false;clearDispatchPrint();resetFields();scanMode='scan';scanHistory=[];scanHistoryKey++;
   verifiedCreatorId=null;$('roleMenu').hidden=$('roleOpen').hidden=true;closeView();
   sfAmbientStop?.();
   if($('navBody'))$('menuSearch').value='';
@@ -119,7 +119,7 @@ async function loadSnapshot(refreshImages=false){
     });
     if(refreshImages)smCapacity.refreshBom();
     snapshotReadAt=new Date();snapshot=result;sfReadFailed=false;$('sourceStatus').textContent='อัปเดต Supabase '+clock(snapshot.source?.completed_at);
-    if($('workspace').hidden){floor.prefs();$('login').hidden=true;$('workspace').hidden=false;navigate(initialView(),{floorSynced});}
+    if($('workspace').hidden){floor.prefs();$('login').hidden=true;$('workspace').hidden=false;beginDispatch(floorSynced);}
     else if(!scanPage()||!stream)render(floorSynced);
   }catch(error){
     if(!snapshot||error.status===401||error.status===403){
@@ -135,7 +135,7 @@ function initialView(){
 }
 // Navigation state stays in this tab. URLs contain only the module name.
 const sections=[
- ['งานหลัก',['dashboard','production','weekly','scan','issue','orders','qc']],
+ ['งานหลัก',['dispatch','dashboard','production','weekly','scan','issue','orders','qc']],
  ['วางแผนการผลิต',['planning','capacity','simulation','pmix','engineering']],
  ['หน้างานผลิต',['flow','factory3d','cutting','bending','spot','welding','grinding']],
  ['คุณภาพและติดตาม',['rework','tasks','assistant','vision']],
@@ -143,6 +143,7 @@ const sections=[
  ['จัดการระบบ',['data','master','integration','settings']]
 ];
 const uiPath={
+ dispatch:'M2 5h12v12H8m-4 0H2z M14 9h5l3 5v3h-2m-4 0h-2 M8 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M20 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
  gear:'M19.4 10.3 21.9 10.7 21.9 13.3 19.4 13.7 18.4 16.0 19.9 18.1 18.1 19.9 16.0 18.4 13.7 19.4 13.3 21.9 10.7 21.9 10.3 19.4 8.0 18.4 5.9 19.9 4.1 18.1 5.6 16.0 4.6 13.7 2.1 13.3 2.1 10.7 4.6 10.3 5.6 8.0 4.1 5.9 5.9 4.1 8.0 5.6 10.3 4.6 10.7 2.1 13.3 2.1 13.7 4.6 16.0 5.6 18.1 4.1 19.9 5.9 18.4 8.0z M15.5 12a3.5 3.5 0 1 0-7 0 3.5 3.5 0 1 0 7 0',
  printer:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',
  previous:'M15 6l-6 6 6 6',
@@ -184,7 +185,7 @@ function nav(){
   const links=ids.map(id=>navButton(id,uiLabel(id))).join('');
   return i?'<details class="group" '+(i===current?'open':'')+'><summary>'+glyph(ids[0])+name+glyph('arrow')+'</summary>'+links+'</details>':'<div class="firstLinks">'+links+'</div>';
  }).join('');
- $('mobileMenu').innerHTML=[['dashboard','ภาพรวม'],['production','หางาน'],['scan','สแกน'],['qc','ตรวจ QC']].map(([id,label])=>navButton(id,label,true)).join('')+'<button class="nav-item '+(!['dashboard','production','scan','qc'].includes(view)?'active':'')+'" type="button" data-menu>'+glyph('menu')+'เมนู</button>';
+ $('mobileMenu').innerHTML=[['dispatch','แผนส่ง'],['production','หางาน'],['scan','สแกน'],['qc','ตรวจ QC']].map(([id,label])=>navButton(id,label,true)).join('')+'<button class="nav-item '+(!['dispatch','production','scan','qc'].includes(view)?'active':'')+'" type="button" data-menu>'+glyph('menu')+'เมนู</button>';
  $('backPage').hidden=!history.state?.smBack;
  $('menuSearch').value='';
  $('menuEmpty').hidden=true;
@@ -245,6 +246,8 @@ function recordRoute(id,replace=false){
  $('backPage').hidden=replace;
 }
 function navigate(id,opt={}){
+ if(dispatchIntro&&id!=='factory3d'&&id!=='dispatch')return;
+ if(id==='dispatch')endIntro();
  const target=id;
  if(id==='weekly')id='production';
  if(!previewAllows(id))return;
@@ -309,7 +312,8 @@ function changeWork(tab,change){
 
 function render(floorSynced=false){
   $('screenTitle').textContent=activeRoute()==='weekly'?'งานอยู่ที่ไหน · รายสัปดาห์':ACTIVE[view]||floor.titles[view]||MENU.find(m=>m.id===view)?.title||'SM LAB';
-  if(view==='production')renderProduction();
+  if(view==='dispatch')return renderDispatch();
+  else if(view==='production')renderProduction();
   else if(view==='pmix')renderPMIX();
   else if(scanPage())renderScan();
   else if(view==='planning')renderPlanningBoard();

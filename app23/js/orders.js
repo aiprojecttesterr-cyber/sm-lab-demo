@@ -97,15 +97,7 @@ function smWorkHeader(){
     +'<button type="button" data-sm-work-filter="name" aria-pressed="'+!!smWorkName+'" title="กรองหรือเรียงชื่องาน">ชื่องาน ↕</button>'
     +'</th><th scope="col">เวลาเคลื่อนไหว</th><th scope="col">หลักฐานเอกสาร</th></tr>';
 }
-let smtRows=null,smtByJob=new Map();
-function smWorkSmt(row){
-  if(!row)return null;
-  if(published)return resolveSmt(plannedSmt(sharedRank(row.order_no)||{}),row);
-  const current=session&&snapshot?planEnsure():planBoard;
-  const list=(current?.original||current)?.jobs;
-  if(smtRows!==list){smtRows=list;smtByJob=new Map((list||[]).map(j=>[j.id,plannedSmt(j)]))}
-  return resolveSmt(smtByJob.get(row.order_no),row);
-}
+function smWorkSmt(row){return row?sharedRank(row.order_no)?.day||null:null}
 function smWorkSmtCell(row){
   const date=smWorkSmt(row);
   return '<td class="sm-due sm-smt">'+(date?'<time datetime="'+esc(date)+'">'+esc(due(date))+'</time>'

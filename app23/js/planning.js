@@ -26,7 +26,7 @@ function planLiveJobs(rows,previous=[]){
   const fresh=new Map();
   for(const row of rows){
     const id=text(row.order_no), qty=Number(row.remaining);
-    if(text(row.source_status).toUpperCase()==='DONE'||!id||!Number.isFinite(qty)||qty<=0||fresh.has(id))continue;
+    if(row.has_invoice||text(row.source_status).toUpperCase()==='DONE'||!id||!Number.isFinite(qty)||qty<=0||fresh.has(id))continue;
     const dueDate=text(row.due);
     fresh.set(id,{id,name:text(row.name)||id,po:text(row.po),qty,
       material:text(row.material),drawing:text(row.drawing),process:status(row)[1],
@@ -145,7 +145,7 @@ function receivePlan(x){
  const data=x.plan||(same?published.data:null);
  if(x.revision&&!Array.isArray(data?.jobs))throw Error('BAD_PLAN');
  const order=new Map((data?.jobs||[]).map((j,rank)=>[j.id,{...j,rank}]));
- published={revision:x.revision,edit:!previewMode&&x.edit===true,data,order,stamp:JSON.stringify(x.stamp)};
+ published={saved:x.saved||null,revision:x.revision,edit:!previewMode&&x.edit===true,data,order,stamp:JSON.stringify(x.stamp)};
  planOffline=false;
  if(!same&&planBoard&&!planBoard.original&&!planBoard.dirty&&!planSaving){
   const b=planBoard;
@@ -163,8 +163,8 @@ async function readPlan(){
 }
 function savedBoard(){
  const b=planEnsure();
- if(b.original||!published||(!b.dirty&&b.base===published.revision))return b;
- const data=published.data||{};
+ if(!b.original&&!b.dirty&&b.base===(published?.revision??0))return b;
+ const data=published?.data||{};
  return {...b,jobs:planLiveJobs(jobs(),data.jobs),pcCut:data.pcCut||'prev',pcOT:!!data.pcOT};
 }
 function planCaption(){
@@ -174,7 +174,7 @@ function planCaption(){
 }
 function serializePlan(b){
  const source=b.sort==='manual'?b.jobs:b.jobs.filter(j=>j.day||j.smtDate||j.note);
- return {jobs:source.map(({id,day,note,smtDate})=>({id,day,note,smtDate})),sort:b.sort,week:b.week,day:b.day,pcCut:b.pcCut,pcOT:b.pcOT};
+ return {jobs:source.map(({id,day,note,smtDate})=>({id,day,note,smtDate:day})),sort:b.sort,week:b.week,day:b.day,pcCut:b.pcCut,pcOT:b.pcOT};
 }
 async function planSave(){
  const b=planBoard;
@@ -191,7 +191,7 @@ async function planSave(){
   receivePlan(x);b.base=x.revision;
   const after=JSON.stringify(serializePlan(b));
   b.dirty=after!==snapshotAtSave;b.undo=[];
-  b.note=b.dirty?'บันทึกแล้ว · ยังมีการแก้ไขเพิ่ม':'บันทึกแผนกลางแล้ว';
+  b.note=b.dirty?'บันทึกแล้ว · ยังมีการแก้ไขเพิ่ม':'ยืนยันวันส่ง SMT แล้ว';
   showToast(b.note);
  }catch(err){
   if(gen!==sessionGeneration)return;
@@ -232,18 +232,19 @@ function planEditor(id){
     +'<div class="pl-detail-image">'+planImage(old,true)+'</div>'
     +'<div class="job-fields">'+[['ชื่องาน',old.name],['PO',old.po||'—'],['จำนวนคงเหลือ',num(old.qty)],['ลูกค้าต้องการ',planLabel(old.due)],['แผนก',old.dept],['Part Number',old.material||'—'],['Drawing',old.drawing||'—'],['กระบวนการล่าสุด',old.process||'—'],['ผู้สแกนล่าสุด',smCapacity.trackText(jobFor(id))],['สถานะ',planState(old)]].map(([label,value])=>'<div><b>'+esc(label)+'</b> '+esc(value)+'</div>').join('')+'</div>'
     +pmixShortcut(old.id)+smCapacity.routeInfo(id)
-    +'<label>SMT '+(old.day?'ตามกระดาน '+esc(planLabel(old.day))+' · วันสำรองเมื่อคืนเข้าคิว':'วันประเมินก่อนจัดแผน')+'<input type="date" name="smtDate" value="'+esc(old.smtDate||'')+'"></label>'
+    +'<div>SMT '+esc(sharedRank(old.id)?.day||'—')+'</div><div id="dispatchHistory"></div>'
     +'<label>หมายเหตุแผน<textarea name="note" maxlength="160" rows="2">'+esc(old.note||'')+'</textarea></label>'
     +'<div class="pl-edit-actions">'+(old.day?'<button class="btn secondary" type="button" id="planReturn">คืนเข้าคิว</button>':'')
     +'<button class="btn" type="submit">ตกลง</button></div></form>';
   watchJobThumbs($('detailBody'));
+  dispatchHistory(id);
   const form=$('planEdit');
   form.onsubmit=e=>{
     e.preventDefault();
     const current=planEnsure();
     $('detail').close();
     if(!current.jobs.some(job=>job.id===id)){renderPlanningBoard();return;}
-    planCommit(current.jobs.map(job=>job.id===id?{...job,note:text(form.elements.note.value).slice(0,160),smtDate:planValidDate(form.elements.smtDate.value)?form.elements.smtDate.value:null}:job),'อัปเดตหมายเหตุแผนแล้ว');
+    planCommit(current.jobs.map(job=>job.id===id?{...job,note:text(form.elements.note.value).slice(0,160),smtDate:null}:job),'อัปเดตหมายเหตุแผนแล้ว');
   };
   if($('planReturn'))$('planReturn').onclick=()=>{$('detail').close();planMove(id,null);};
   if(!$('detail').open)$('detail').showModal();
@@ -276,13 +277,13 @@ function smJobSignal(item,reference=today()){
 function smJobSignalClass(item){return 'sm-job-signal sm-signal-'+smJobSignal(item)}
 function smPlanSignal(job,row=jobFor(job.id)){return smJobSignalClass(row?smMonitorItem(row):null)}
 // Keep the trial board separate from the saved plan. Only date priority is shared.
-function plannedSmt(job){return job.day||job.smtDate}
+function plannedSmt(job){return job.day||null}
 function resolveSmt(planned,row){
-  return planned||(row&&smMonitorDay(row.invoice_date)?row.invoice_date:null);
+  return planned||null;
 }
 function planCard(job,board){
   const base=jobFor(job.id);
-  const smt=resolveSmt(plannedSmt(job),base);
+  const smt=sharedRank(job.id)?.day||null;
   const currentStep=job.day&&base?floor.locationText(base):job.process;
   const selected=job.id===board.selected;
   return '<article class="pl-card'+(job.day?' is-planned':'')+(selected?' is-picked':'')+' '+smPlanSignal(job,base)+'" data-pl-card="'+esc(job.id)+'">'
@@ -292,7 +293,7 @@ function planCard(job,board){
     +'<div class="pl-card-photo"><button type="button" class="pl-image-open" data-pl-edit="'+esc(job.id)+'" aria-label="ดูรูปและรายละเอียด '+esc(job.name)+'">'+planImage(job)+'</button>'
     +'<div class="pl-card-overlays">'
     +(job.due?'<span class="pl-date-tag pl-date-sodick" title="วันที่ลูกค้าต้องการจาก POonline">sodick '+esc(planLabel(job.due))+'</span>':'')
-    +(smt?'<span class="pl-date-tag pl-date-smt" title="วันที่ SMT ประเมินส่งได้">SMT '+esc(planLabel(smt))+'</span>':'')
+    +(smt?'<span class="pl-date-tag pl-date-smt" title="วันส่ง SMT ที่ยืนยันแล้ว">SMT '+esc(planLabel(smt))+'</span>':'')
     +'<strong class="pl-card-count" title="จำนวนคงเหลือ '+num(job.qty)+' ชิ้น">'+num(job.qty)+'</strong>'
     +'<button type="button" class="pl-handle" data-pl-handle="'+esc(job.id)+'" aria-label="ลากหรือเลือก '+esc(job.name)+'" aria-pressed="'+selected+'">⠿</button>'
     +'</div></div>'
@@ -327,12 +328,12 @@ function renderPlanningBoard(){
     +pcTry(b)
     +'<section class="pl-top"><div class="pl-context"><span class="pl-demo">PO จริงจาก Supabase</span><span>'+(b.original?'ทดลองเท่านั้น':esc(planCaption()))+'</span></div><div class="pl-top-actions">'
     +'<button class="pl-btn" type="button" data-pl-action="undo" '+(b.undo.length?'':'disabled')+'>ย้อนการจัดแผน</button>'
-    +planBtn('พิมพ์','print')+(!b.original&&published?.edit?(b.legacy?planBtn('เรียกแผนเดิมในเครื่อง','legacy'):'')+(b.base!==published.revision?planBtn('โหลดแผนล่าสุด','reload'):planSaving?'กำลังบันทึก…':planBtn('บันทึกแผน','save','pl-primary')):'')+'</div></section>'
+    +planBtn('พิมพ์','print')+(!b.original&&published?.edit?(b.legacy?planBtn('เรียกแผนเดิมในเครื่อง','legacy'):'')+(b.base!==published.revision?planBtn('โหลดแผนล่าสุด','reload'):planSaving?'กำลังบันทึก…':planBtn('ยืนยันแผน','save','pl-primary')):'')+'</div></section>'
     +'<details class="help"><summary>สถานะรูปงาน</summary><div class="pl-image-audit" role="status">รูปใน Storage '+imageNames.size+' ไฟล์ · จับคู่ PO ได้ '+b.jobs.filter(j=>!!(imageNameFor({drawing:j.drawing,material:j.material})||imageNameFor({drawing:j.material,material:j.drawing}))).length+'/'+b.jobs.length+' งาน</div></details>'
     +'<div class="pl-weekbar"><div class="pl-week-actions">'+planBtn('ก่อนหน้า','prev')+'<b>'+planLabel(days[0])+' – '+planLabel(days[5])+' '+planYear.format(planAt(days[5]))+'</b>'
     +planBtn('ถัดไป','next')+planBtn('วันนี้','today')+'</div><div class="pl-stats"><span>รอจัดแผน <b>'+queue.length+'</b></span><span>ส่งสัปดาห์นี้ <b>'+scheduled.length+'</b></span><span>จำนวนชิ้น <b>'+num(scheduled.reduce((sum,job)=>sum+job.qty,0))+'</b></span></div></div>'
     +'<div class="pl-status" role="status"><span>'+esc(selected?'เลือก '+selected.name+' แล้ว · แตะวันส่งลูกค้า':b.note||'ลากการ์ดไปวันส่งลูกค้า หรือกด “จัดวันส่ง” • แตะวันเริ่มบนการ์ดเพื่อดูขั้นตอน')+'</span>'
-    +(selected?planBtn('ยกเลิก','cancel'):'')+(!b.original&&b.dirty?'<b>มีการแก้ไขที่ยังไม่บันทึก</b>':'')+'</div>'
+    +(selected?planBtn('ยกเลิก','cancel'):'')+(!b.original&&b.dirty?'<b>รอยืนยันแผน</b>':'')+'</div>'
     +'<section id="pcRoot" aria-label="แผนกำลังผลิต"></section>'
     +'<div class="pl-daystrip">'+days.map((day,index)=>'<button type="button" data-pl-day="'+day+'" data-pl-drop="'+day+'" aria-pressed="'+(day===b.day)+'"><small>'+PLAN_DAYS[index]+'</small><b>'+planLabel(day)+'</b></button>').join('')+'</div>'
     +'<div class="pl-workboard"><aside class="pl-backlog" data-pl-drop="queue"><header><h2>งานรอจัดแผน</h2><span>'+queue.length+'</span></header><div class="pl-queue-tools">'

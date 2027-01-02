@@ -35,6 +35,14 @@ floor.reset();floor.prefs();test('restored legacy preference',floor.debug().limi
 stored['smFloorView:sample']='{"limit":48,"sort":"latest"}';floor.reset();floor.prefs();test('account preference',floor.debug().limit===48&&floor.debug().sortBy==='latest');
 const sample={order_no:'TEST-A',po:'DEMO-01',remaining:6,source_status:'REMAIN',last_process:30,due:'2026-12-30',invoice_date:'2026-12-29',name:'EXAMPLE',last_scan:'2026-12-29T12:00:00+07:00'};
 snapshot={jobs:[sample,{...sample,order_no:'TEST-B',material:'B'}]};let board=planEnsure();
+test('P32 Saturday defaults to Monday',nextShippingDay('2027-01-02')==='2027-01-04');
+test('P32 invoice date never substitutes for SMT',!smWorkSmt(sample));
+test('P32 IV cannot return to planning',!planLiveJobs([{...sample,has_invoice:true}]).length);
+const dispatchCases=['2027-01-04','2027-01-06'].map(date=>({first:true,ship:date,parts:[{date,start:405,end:465,i:0,people:1}]}));
+dispatchForecast(dispatchCases,{pcCut:'17'},Date.parse('2027-01-04T16:30:00+07:00'));
+test('P32 remaining shift and later schedule',dispatchCases[0].estimate.delay==='+1 วัน'&&dispatchCases[1].estimate.delay==='');
+const paper=dispatchSheets([...Array(21).fill({date:today(),order_no:'A'}),{date:today(),order_no:'B',iv:'IV'}]);
+test('P32 separate actual from 20-up plan',paper.split('class="dpSheet"').length===4&&paper.includes('ส่งจริง'));
 test('reprints 6 pcs, same PO different orders preserved',planLiveJobs([sample,{...sample}]).reduce((a,b)=>a+b.qty,0)===6&&board.jobs.length===2);
 view='cutting';const item=smMonitorItem(sample);test('cutting before finish',floor.peek(item,'queue'));
 const ev={job:'TEST-A',area:'cutting',action:'finish',qty:6,recorded_at:'2026-12-29T05:00:02Z'};
