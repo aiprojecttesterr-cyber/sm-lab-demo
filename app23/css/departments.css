@@ -6,3 +6,12 @@
 .fh .dept-meter{display:block;width:100%;height:7px;margin-top:7px;border-radius:5px;background:#e5eef2;overflow:hidden}
 .fh .dept-meter i{display:block;height:100%;background:#347de7;border-radius:5px}
 @media(max-width:560px){.fh .dept-head{align-items:flex-start;flex-direction:column;gap:2px}.fh .dept-count{text-align:left;white-space:normal}}
+
+.fh .planTracker{background:white;color:#174b71;border-bottom:1px solid #d9e1ec;padding:0 10px}
+.fh .planTracker summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:700}
+.fh .planTracker>div{max-height:42vh;overflow:auto;overscroll-behavior:contain}
+.fh .planTracker>div>div{display:grid;grid-template-columns:auto minmax(0,1fr) 31%;gap:9px;align-items:center;padding:11px 0;border-top:1px solid #d9e1ec;font-size:14px;overflow-wrap:anywhere}
+.fh .planTracker small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.fh .planTracker strong{color:#066456}
+#planningApp .pl-card.is-planned .pl-card-subhead,.sf-job .is-planned .pl-card-subhead{grid-template-columns:minmax(0,1fr)}
+#planningApp .pl-card.is-planned .pl-card-process-name,.sf-job .is-planned .pl-card-process-name{white-space:normal;overflow-wrap:anywhere;max-width:100%;text-align:left;font-size:12px}

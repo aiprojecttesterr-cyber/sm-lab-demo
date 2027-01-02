@@ -44,8 +44,12 @@ view='bending';test('available at bending',floor.peek(item,'queue'));view='cutti
 floor.testEvent({...ev,qty:3});test('partial review',get().group==='review');
 floor.testEvent({...ev,recorded_at:'2026-12-29T05:00:00Z'});test('conflict review',get().group==='review');
 floor.testEvent({...ev,recorded_at:'2026-12-29T04:00:00Z'});test('later scan wins',floor.peek(item,'queue')&&get().stage==='cut');
-view='planning';renderPlanningBoard=()=>{};board.jobs[0].smtDate='2026-12-28';planMove(sample.order_no,'2026-12-31');planSave();planBoard=null;board=planEnsure();
+view='planning';receivePlan({revision:0,edit:true});board=planEnsure();rpc=async (route,{p_data})=>{assert.equal(route,'sm_lab_plan_v1');assert.equal(p_data.base,0);return {revision:1,edit:true,plan:p_data.plan}};renderPlanningBoard=()=>{};board.jobs[0].smtDate='2026-12-28';planMove(sample.order_no,'2026-12-31');await planSave();planBoard=null;board=planEnsure();
 test('SMT plan priority on card/search/scan',smWorkSmt(sample)==='2026-12-31'&&planCard(board.jobs.find(j=>j.id===sample.order_no),board).includes('SMT '+planLabel('2026-12-31'))&&scanDocs(sample).includes(due('2026-12-31')));
+test('published order first even when customer due is later',rankJobs('TEST-A','TEST-B')<0&&sfSort({j:{id:'TEST-A',day:'2026-12-31',due:'2027-01-02'}},{j:{id:'TEST-B',day:null,due:'2026-12-20'}})<0);
+planMove('TEST-A','2027-01-01');test('draft does not move employee queue',smWorkSmt(sample)==='2026-12-31'&&savedBoard().jobs[0].day==='2026-12-31');
+receivePlan({revision:2,edit:true,plan:{jobs:[{id:'TEST-B',day:'2027-01-04'}]}});
+await planSave();test('stale draft protected and employee sees latest',planBoard.dirty&&published.revision===2&&onBoard('TEST-B')==='2027-01-04'&&!onBoard('TEST-A'));
 test('selected trial week retained',pcTry({jobs:[{due:'2027-01-11'}],week:'2026-12-28'}).includes('value="2026-12-28"'));
 test('invoice only 100%', [null,'','  ','-',0,'NULL'].every(invoice_no=>smWorkProgress(smMonitorItem({...sample,last_process:85,invoice_no})).includes('width:89%'))&&[ {invoice_no:'IV-1'},{has_invoice:true} ].every(r=>smWorkProgress(smMonitorItem({...sample,...r})).includes('width:100%')));
 

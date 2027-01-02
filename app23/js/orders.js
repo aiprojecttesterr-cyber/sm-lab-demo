@@ -100,6 +100,7 @@ function smWorkHeader(){
 let smtRows=null,smtByJob=new Map();
 function smWorkSmt(row){
   if(!row)return null;
+  if(published)return resolveSmt(plannedSmt(sharedRank(row.order_no)||{}),row);
   const current=session&&snapshot?planEnsure():planBoard;
   const list=(current?.original||current)?.jobs;
   if(smtRows!==list){smtRows=list;smtByJob=new Map((list||[]).map(j=>[j.id,plannedSmt(j)]))}

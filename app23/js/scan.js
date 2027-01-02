@@ -34,7 +34,7 @@ function scanFacts(items){
 function scanDocs(row){
  if(!row)return '';
  const confirmed=smWorkDocumentStages(row).filter(s=>s.confirmed);
- return '<section class="sbox"><h2>รายละเอียดใบงาน</h2>'+scanFacts([['ใบผลิต',row.order_no],['PO ลูกค้า',row.po],['ชื่องาน',row.name],['รหัสชิ้นงาน',row.material],['DWG',row.drawing||'ยังไม่มีเลขแบบ'],['คงเหลือ',num(row.remaining)+' ชิ้น'],['ขั้นตอนล่าสุด',status(row)[1]],['Sodick',due(row.due)],['SMT',due(smWorkSmt(row))]])
+ return '<section class="sbox"><h2>รายละเอียดใบงาน</h2>'+scanFacts([['ใบผลิต',row.order_no],['PO ลูกค้า',row.po],['ชื่องาน',row.name],['รหัสชิ้นงาน',row.material],['DWG',row.drawing||'ยังไม่มีเลขแบบ'],['คงเหลือ',num(row.remaining)+' ชิ้น'],['ขั้นตอนล่าสุด',onBoard(row.order_no)?floor.locationText(row):status(row)[1]],['Sodick',due(row.due)],['SMT',due(smWorkSmt(row))]])
  +'<h3>เอกสารและรูปที่ขึ้นทะเบียน</h3>'+(imageNameFor(row)?jobThumb(row,true):'')
  +(confirmed.length?'<ul>'+confirmed.map(x=>'<li>'+esc(x.label)+'</li>').join('')+'</ul>':'<p class="mut5">ยังไม่มีรายการเอกสารที่ยืนยันในระบบ</p>')
  +'<div class="foot5">'+pmixShortcut(row.order_no)+docLink(row)+btn('ดูรายละเอียด','data-open="'+esc(row.order_no)+'"')+'</div></section>';
@@ -202,7 +202,7 @@ function nextScan(value,label){
   live.play().catch(()=>{if(id===cameraGeneration){stopCamera();scanNotice('เปิดกล้องเพื่อสแกนต่อ')}});
  }
 }
-const scanErrors={DWG_REQUIRED:'ต้องยืนยันเลข DWG ก่อน',DWG_MISMATCH:'DWG ไม่ตรงกับใบผลิตล่าสุด กรุณาเริ่มใหม่',QTY_CHANGED:'จำนวนเกินยอดค้างล่าสุด กรุณาตรวจสอบ',QC_ON_HOLD:'ติดตรวจคุณภาพ กรุณาแจ้งหัวหน้า',OPEN_ISSUE:'มีปัญหาค้างอยู่ กรุณาแจ้งหัวหน้า',SCAN_CONFLICT:'สถานะการสแกนขัดกัน กรุณาแจ้งหัวหน้า'};
+const scanErrors={STALE_JOB:'งานมีการเปลี่ยนแปลง · อัปเดตแล้วตรวจอีกครั้ง',DWG_REQUIRED:'ต้องยืนยันเลข DWG ก่อน',DWG_MISMATCH:'DWG ไม่ตรงกับใบผลิตล่าสุด กรุณาเริ่มใหม่',QTY_CHANGED:'จำนวนเกินยอดค้างล่าสุด กรุณาตรวจสอบ',QC_ON_HOLD:'ติดตรวจคุณภาพ กรุณาแจ้งหัวหน้า',OPEN_ISSUE:'มีปัญหาค้างอยู่ กรุณาแจ้งหัวหน้า',SCAN_CONFLICT:'สถานะการสแกนขัดกัน กรุณาแจ้งหัวหน้า'};
 async function acceptScan(raw,source='reader'){
  if(!scanPage()||saving||scanPending||scanFeedbackBusy||scanValues.length>=3)return;
  const step=scanValues.length,issue=isReport(),row=jobFor(scanValues[0]);
@@ -292,7 +292,8 @@ async function saveScan(){
   const note=[issue?'แจ้งปัญหา · '+scanReason:'สแกน','Spot',employee,drawing,qty+' ชิ้น',scanMemo.trim()].filter(Boolean).join(' · ');
   scanPending||={token:scanEvent,job,area:issue?'tasks':'spot',action,qty:action==='start'?0:qty,note,revision};
  }else{
-  scanPending||={token:scanEvent,op:issue?'issue':'production',job,drawing,qty,employee,process,reason:issue?scanReason:'',note:issue?scanMemo.trim():''};
+  const revision=floor.previewEvents().reduce((n,e)=>e.job===job?Math.max(n,e.seq):n,0);
+  scanPending||={revision,token:scanEvent,op:issue?'issue':'production',job,drawing,qty,employee,process,reason:issue?scanReason:'',note:issue?scanMemo.trim():''};
  }
  const payload=scanPending;
  saving=true;scanError='';renderScan();
@@ -300,7 +301,7 @@ async function saveScan(){
   const result=await rpc(payload.area?'sm_lab_floor':'sm_lab_scan_v2',{p_data:payload});
   if(result?.job!==job||(payload.area?!result.seq:result.event_id!==payload.token||result.kind!==payload.op))throw Error('NO_CONFIRMATION');
   resetFields();
-  scanReceipt=(issue?'แจ้งปัญหาเข้าคิวหัวหน้าแล้ว':'บันทึกการผลิตแล้ว')+' · '+job+' · '+num(qty)+' ชิ้น';
+  scanReceipt=(issue?'แจ้งปัญหาเข้าคิวหัวหน้าแล้ว':scanChoice==='1'&&qty<Number(row.remaining)?'จบบางส่วน · ยังอยู่แผนกเดิม':'บันทึกการผลิตแล้ว')+' · '+job+' · '+num(qty)+' ชิ้น';
   showToast(scanReceipt);
   await Promise.allSettled([loadSnapshot(),floor.readPreview(),updateScanHistory()]);
  }catch(e){

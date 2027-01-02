@@ -84,7 +84,8 @@ function changePreview(){
  const frame=document.createElement('iframe');
  frame.title='ตัวอย่าง '+preset.label;frame.name='smView';
  const permittedImages=new Set(preset.data.jobs.map(imageNameFor).filter(Boolean));
- frame.smPreview={...preset,userId:session.user.id,
+ frame.smPreview={...preset,userId:session.user.id,tracking:floor.planSummary(),shared:published&&{
+   revision:published.revision,plan:{jobs:preset.data.jobs.map(r=>sharedRank(r.order_no)).filter(Boolean).sort((a,b)=>a.rank-b.rank).map(({id,day,smtDate})=>({id,day,smtDate}))}},
   imageName:row=>{const name=imageNameFor(row);return permittedImages.has(name)?name:''},
   thumb:img=>{if(permittedImages.has(img.dataset.jobImage))return showThumb(img)},
   read:async(name,body)=>{
@@ -126,7 +127,7 @@ function enablePreview(){
   $('roleView').showModal();
   switchWidth(matchMedia('(max-width:760px)').matches?'full':'phone');
   $('rvScope').textContent='กำลังอ่านคิวงาน…';
-  const [ready]=await Promise.all([floor.readPreview(),smCapacity.warmRoute()]);
+  const [ready]=await Promise.all([floor.readPreview(),smCapacity.warmRoute(),readPlan()]);
   if(!$('roleView').open)return;
   if(!ready){closeView();showToast('อ่านบันทึกไม่สำเร็จ กรุณากดอัปเดตแล้วลองใหม่',true);return}
   changePreview();
@@ -156,6 +157,7 @@ function bootPreview(){
  const p=previewMode;
  document.body.classList.add('asEmployee');
  session={user:{id:p.userId}};
+ if(p.shared)receivePlan(p.shared);
  snapshot=structuredClone(p.data);snapshotReadAt=new Date();
  $('login').hidden=true;$('workspace').hidden=false;
  $('backPage').onclick=()=>{if(previewStack.length){const prev=previewStack.pop();navigate(prev.id,{pop:true,key:prev.key})}};

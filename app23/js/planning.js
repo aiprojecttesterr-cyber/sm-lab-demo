@@ -78,12 +78,14 @@ function planEnsure(){
   const currentWeek=planMonday(today()),raw=planRead(key);
   let saved=null;
   try{saved=JSON.parse(raw);}catch{}
+  const legacy=saved?.version===2&&Array.isArray(saved.jobs)&&saved.jobs.some(j=>j?.day||j?.smtDate);
+  saved=published?.data?{...published.data,version:2}:null;
   const usable=saved?.version===2&&Array.isArray(saved.jobs)&&saved.jobs.every(job=>
     job&&typeof job.id==='string'&&(job.day===null||planValidDate(job.day)));
   const week=usable&&planValidDate(saved.week)?planMonday(saved.week):currentWeek;
   const day=usable&&planWeek(week).includes(saved.day)?saved.day:planLocalDate(week);
-  planBoard={key,raw,source:snapshot,jobs:planLiveJobs(jobs(),usable?saved.jobs:[]),week,day,sort:'due',search:'',
-    pcCut:usable&&['17','noon'].includes(saved.pcCut)?saved.pcCut:'prev',pcOT:usable&&saved.pcOT===true,undo:[],selected:null,dirty:false,note:usable?'โหลดแผนที่บันทึกแล้ว':''};
+  planBoard={key,raw,legacy,base:published?.revision??0,source:snapshot,jobs:planLiveJobs(jobs(),usable?saved.jobs:[]),week,day,sort:'due',search:'',
+    pcCut:usable&&['17','noon'].includes(saved.pcCut)?saved.pcCut:'prev',pcOT:usable&&saved.pcOT===true,undo:[],selected:null,dirty:false,note:''};
   if(usable&&PLAN_SORTS.some(option=>option[0]===saved.sort))planBoard.sort=saved.sort;
   return planBoard;
 }
@@ -97,6 +99,8 @@ function planQueue(board){
 }
 function planCommit(jobs,note,sort=planBoard.sort){
   const b=planBoard;
+  if(planSaving)return;
+  if(!b.original&&!published?.edit){showToast('ดูแผนได้อย่างเดียว');return}
   if(JSON.stringify(b.jobs)===JSON.stringify(jobs)&&sort===b.sort)return;
   b.undo.push({jobs:b.jobs,sort:b.sort,dirty:b.dirty});
   if(b.undo.length>25)b.undo.shift();
@@ -125,19 +129,101 @@ function planUndo(){
   b.pcDrill=null;if(old.pcCut){b.pcCut=old.pcCut;b.pcOT=old.pcOT}b.jobs=old.jobs;b.sort=old.sort;b.dirty=old.dirty;b.selected=null;b.note='ย้อนการแก้ไขล่าสุดแล้ว';
   renderPlanningBoard();
 }
-function planSave(){
-  if(previewMode)return;
-  if(planBoard.original)return;
-  const b=planBoard;
-  try{
-    if(planRead(b.key)!==b.raw){
-      b.note='มีการบันทึกแผนจากอีกแท็บ กรุณาเปิดหน้าใหม่ก่อนแก้ต่อ';renderPlanningBoard();return;
-    }
-    const raw=JSON.stringify({version:2,jobs:b.jobs.map(({id,day,note,smtDate})=>({id,day,note,smtDate})),sort:b.sort,week:b.week,day:b.day,pcCut:b.pcCut,pcOT:b.pcOT});
-    localStorage.setItem(b.key,raw);b.raw=raw;b.dirty=false;b.undo=[];b.note='บันทึกแผนในเบราว์เซอร์นี้แล้ว';
-  }catch{b.note='บันทึกไม่สำเร็จ เบราว์เซอร์ไม่อนุญาตให้เก็บข้อมูล';}
-  renderPlanningBoard();
+// Published work and an editor's unsaved draft are always separate.
+let published=null,planOffline=false,planSaving=false,planPolling=false;
+const sharedRank=id=>published?.order.get(id);
+const onBoard=id=>sharedRank(id)?.day;
+function rankJobs(a,b){
+ const x=sharedRank(a),y=sharedRank(b);
+ if(!x?.day||!y?.day)return Number(!!y?.day)-Number(!!x?.day);
+ return x.day.localeCompare(y.day)||x.rank-y.rank;
 }
+function receivePlan(x){
+ if(!Number.isSafeInteger(x?.revision)||x.revision<0)throw Error('BAD_PLAN');
+ if(published&&x.revision<published.revision)return;
+ const same=published?.revision===x.revision;
+ const data=x.plan||(same?published.data:null);
+ if(x.revision&&!Array.isArray(data?.jobs))throw Error('BAD_PLAN');
+ const order=new Map((data?.jobs||[]).map((j,rank)=>[j.id,{...j,rank}]));
+ published={revision:x.revision,edit:!previewMode&&x.edit===true,data,order,stamp:JSON.stringify(x.stamp)};
+ planOffline=false;
+ if(!same&&planBoard&&!planBoard.original&&!planBoard.dirty&&!planSaving){
+  const b=planBoard;
+  planBoard=null;
+  const fresh=planEnsure();
+  if(b.base>0)Object.assign(fresh,{week:b.week,day:b.day,search:b.search,pcTab:b.pcTab});
+ }
+}
+async function readPlan(){
+ const gen=sessionGeneration;
+ try{
+  const x=await rpc('sm_lab_plan_v1',{p_data:{since:published?.revision??-1}});
+  if(gen===sessionGeneration)receivePlan(x);
+ }catch{if(gen===sessionGeneration)planOffline=true}
+}
+function savedBoard(){
+ const b=planEnsure();
+ if(b.original||!published||(!b.dirty&&b.base===published.revision))return b;
+ const data=published.data||{};
+ return {...b,jobs:planLiveJobs(jobs(),data.jobs),pcCut:data.pcCut||'prev',pcOT:!!data.pcOT};
+}
+function planCaption(){
+ if(planOffline)return 'ออฟไลน์ · ยังยืนยันแผนล่าสุดไม่ได้';
+ if(!published)return 'กำลังตรวจแผน';
+ return 'แผนกลาง · '+[...published.order.values()].filter(x=>x.day).length+' ใบ';
+}
+function serializePlan(b){
+ const source=b.sort==='manual'?b.jobs:b.jobs.filter(j=>j.day||j.smtDate||j.note);
+ return {jobs:source.map(({id,day,note,smtDate})=>({id,day,note,smtDate})),sort:b.sort,week:b.week,day:b.day,pcCut:b.pcCut,pcOT:b.pcOT};
+}
+async function planSave(){
+ const b=planBoard;
+ if(previewMode||!b||b.original||planSaving||!published?.edit)return;
+ if(b.base!==published.revision){b.note='มีแผนใหม่แล้ว · ตรวจแผนล่าสุดก่อน';renderPlanningBoard();return}
+ const gen=sessionGeneration;
+ const plan=serializePlan(b);
+ const snapshotAtSave=JSON.stringify(plan);
+ planSaving=true;b.note='กำลังบันทึกแผน…';renderPlanningBoard();
+ try{
+  const x=await rpc('sm_lab_plan_v1',{p_data:{base:b.base,plan}});
+  if(gen!==sessionGeneration)return;
+  if(x.revision!==b.base+1)throw Error('BAD_PLAN');
+  receivePlan(x);b.base=x.revision;
+  const after=JSON.stringify(serializePlan(b));
+  b.dirty=after!==snapshotAtSave;b.undo=[];
+  b.note=b.dirty?'บันทึกแล้ว · ยังมีการแก้ไขเพิ่ม':'บันทึกแผนกลางแล้ว';
+  showToast(b.note);
+ }catch(err){
+  if(gen!==sessionGeneration)return;
+  await readPlan();
+  b.note=b.base!==published?.revision?'มีแผนใหม่ · ยังไม่ได้เขียนทับ':'บันทึกไม่สำเร็จ · ตรวจการเชื่อมต่อแล้วลองอีกครั้ง';
+  showToast(b.note,true);
+ }finally{
+  planSaving=false;
+  if(session&&view==='planning'&&gen===sessionGeneration)renderPlanningBoard();
+ }
+}
+async function checkWorkUpdates(){
+ if(previewMode||!session||!snapshot||document.hidden||planPolling||fetching||planSaving||planDrag||saving||scanPage()||pmixPrinting||
+    document.querySelector('dialog[open]')||document.activeElement?.closest('input,textarea,select,[contenteditable]')||floor.busy())return;
+ const gen=sessionGeneration,previous=published,offline=planOffline;
+ planPolling=true;
+ try{
+  const x=await rpc('sm_lab_plan_v1',{p_data:{since:previous?.revision??-1}});
+  if(gen!==sessionGeneration||previous!==published||planSaving||fetching||planDrag||scanPage()||saving||pmixPrinting||
+     document.querySelector('dialog[open]')||document.activeElement?.closest('input,textarea,select,[contenteditable]')||floor.busy())return;
+  if(!previous||previous.stamp!==JSON.stringify(x.stamp)||sfReadFailed){
+   await loadSnapshot();return;
+  }
+  if(offline||x.revision!==previous.revision||x.edit!==previous.edit){
+   receivePlan(x);render();
+  }
+ }catch{
+  if(gen===sessionGeneration&&!planOffline){planOffline=true;showToast('ตรวจแผนล่าสุดไม่ได้ · แสดงข้อมูลเดิม',true);if(!scanPage())render()}
+ }finally{planPolling=false}
+}
+setInterval(checkWorkUpdates,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkWorkUpdates()});
 function planEditor(id){
   const b=planEnsure(), old=b.jobs.find(job=>job.id===id);
   if(!old)return;
@@ -197,11 +283,12 @@ function resolveSmt(planned,row){
 function planCard(job,board){
   const base=jobFor(job.id);
   const smt=resolveSmt(plannedSmt(job),base);
+  const currentStep=job.day&&base?floor.locationText(base):job.process;
   const selected=job.id===board.selected;
   return '<article class="pl-card'+(job.day?' is-planned':'')+(selected?' is-picked':'')+' '+smPlanSignal(job,base)+'" data-pl-card="'+esc(job.id)+'">'
     +'<div class="pl-card-head"><button type="button" class="pl-card-title" title="'+esc(job.name)+'" data-pl-edit="'+esc(job.id)+'">'+esc(job.name)+'</button>'
     +'<span class="pl-card-part" title="'+esc(job.material||job.drawing||'')+'">'+esc(job.material||job.drawing||'—')+'</span></div>'
-    +'<div class="pl-card-subhead"><span class="pl-card-order">'+esc(job.id)+'</span><span class="pl-card-process-name" title="'+esc(job.process||'')+'">'+esc(job.process||'ยังไม่ทราบ')+'</span></div>'
+    +'<div class="pl-card-subhead"><span class="pl-card-order">'+esc(job.id)+'</span><span class="pl-card-process-name" title="'+esc(currentStep||'')+'">'+esc(currentStep||'ยังไม่ทราบ')+'</span></div>'
     +'<div class="pl-card-photo"><button type="button" class="pl-image-open" data-pl-edit="'+esc(job.id)+'" aria-label="ดูรูปและรายละเอียด '+esc(job.name)+'">'+planImage(job)+'</button>'
     +'<div class="pl-card-overlays">'
     +(job.due?'<span class="pl-date-tag pl-date-sodick" title="วันที่ลูกค้าต้องการจาก POonline">sodick '+esc(planLabel(job.due))+'</span>':'')
@@ -238,9 +325,9 @@ function renderPlanningBoard(){
     +'<div class="sf-bar"><button class="btn secondary" data-nav="flow">คิวงานผลิต</button><button class="btn secondary" data-nav="factory3d">Factory Live</button></div>'
     +deliveryInfo(b.jobs,'วันส่งลูกค้า · ทุกใบในกระดาน','แผนส่ง SMT '+deliveryLabel(days[0],days[5]))
     +pcTry(b)
-    +'<section class="pl-top"><div class="pl-context"><span class="pl-demo">PO จริงจาก Supabase</span><span>'+(b.original?'ทดลองเท่านั้น':'แผนบันทึกเฉพาะเบราว์เซอร์นี้')+'</span></div><div class="pl-top-actions">'
+    +'<section class="pl-top"><div class="pl-context"><span class="pl-demo">PO จริงจาก Supabase</span><span>'+(b.original?'ทดลองเท่านั้น':esc(planCaption()))+'</span></div><div class="pl-top-actions">'
     +'<button class="pl-btn" type="button" data-pl-action="undo" '+(b.undo.length?'':'disabled')+'>ย้อนการจัดแผน</button>'
-    +planBtn('พิมพ์','print')+(b.original?'':planBtn('บันทึกแผน','save','pl-primary'))+'</div></section>'
+    +planBtn('พิมพ์','print')+(!b.original&&published?.edit?(b.legacy?planBtn('เรียกแผนเดิมในเครื่อง','legacy'):'')+(b.base!==published.revision?planBtn('โหลดแผนล่าสุด','reload'):planSaving?'กำลังบันทึก…':planBtn('บันทึกแผน','save','pl-primary')):'')+'</div></section>'
     +'<details class="help"><summary>สถานะรูปงาน</summary><div class="pl-image-audit" role="status">รูปใน Storage '+imageNames.size+' ไฟล์ · จับคู่ PO ได้ '+b.jobs.filter(j=>!!(imageNameFor({drawing:j.drawing,material:j.material})||imageNameFor({drawing:j.material,material:j.drawing}))).length+'/'+b.jobs.length+' งาน</div></details>'
     +'<div class="pl-weekbar"><div class="pl-week-actions">'+planBtn('ก่อนหน้า','prev')+'<b>'+planLabel(days[0])+' – '+planLabel(days[5])+' '+planYear.format(planAt(days[5]))+'</b>'
     +planBtn('ถัดไป','next')+planBtn('วันนี้','today')+'</div><div class="pl-stats"><span>รอจัดแผน <b>'+queue.length+'</b></span><span>ส่งสัปดาห์นี้ <b>'+scheduled.length+'</b></span><span>จำนวนชิ้น <b>'+num(scheduled.reduce((sum,job)=>sum+job.qty,0))+'</b></span></div></div>'
@@ -291,12 +378,20 @@ function planClick(event){
       if(next===b){showToast(b.note);return}
       planBoard=next;renderPlanningBoard();return;
     }
-    case 'exitSample':if(b.original){planBoard=b.original;renderPlanningBoard()}return;
+    case 'exitSample':if(b.original){planBoard=b.original.dirty||b.original.base===published?.revision?b.original:null;renderPlanningBoard()}return;
     case 'homeSample':if(b.original){b.day=b.week=b.trialWeek;b.pcTab='week';b.pcDrill=null;renderPlanningBoard()}return;
     case 'prev':case 'next':case 'today':
       b.week=d.plAction==='today'?planMonday(today()):planAddDays(b.week,d.plAction==='next'?7:-7);
       b.pcDrill=null;b.day=planLocalDate(b.week);renderPlanningBoard();break;
     case 'undo':planUndo();break;
+    case 'reload':
+      if(!planSaving&&confirm('ทิ้งการแก้ไขที่ยังไม่บันทึกและโหลดแผนกลางล่าสุด?')){planBoard=null;renderPlanningBoard()}return;
+    case 'legacy':{
+      if(!published?.edit||planSaving||!confirm('เรียกแผนเดิมเป็นฉบับร่าง ตรวจแล้วกดบันทึกเพื่อใช้แทนแผนกลาง'))return;
+      const local=JSON.parse(b.raw);
+      planCommit(planLiveJobs(jobs(),local.jobs),'เรียกแผนเดิมแล้ว · ตรวจสอบก่อนบันทึก');
+      if(planValidDate(local.week)){b.week=planMonday(local.week);b.day=planLocalDate(b.week);renderPlanningBoard()}return;
+    }
     case 'save':planSave();break;
     case 'print':planPrint();break;
     case 'cancel':b.selected=null;renderPlanningBoard();break;

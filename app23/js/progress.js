@@ -51,7 +51,8 @@ function smMonitorItem(row,reference=today()){
   const date=smMonitorDay(row.due),week=smMonitorWeek(row.due),month=date?row.due.slice(0,7):'NO_DATE';
   const code=status(row)[0],process=code==='—'?'ไม่ทราบ':code;
   let scanDate=null;
-  if(row.last_scan){const scan=new Date(row.last_scan);if(Number.isFinite(scan.getTime()))scanDate=smMonitorDateFormat.format(scan);}
+  const activity=floor.movement(row)?.event.recorded_at||row.last_scan;
+  if(activity){const scan=new Date(activity);if(Number.isFinite(scan.getTime()))scanDate=smMonitorDateFormat.format(scan);}
   const scanDay=smMonitorDay(scanDate),ref=smMonitorDay(reference);
   const movedToday=!!scanDate&&scanDate===reference;
   const idleDays=scanDay&&ref?Math.max(0,Math.floor((ref-scanDay)/86400000)):null;
