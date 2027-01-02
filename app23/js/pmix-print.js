@@ -78,7 +78,7 @@ function cleanupPMIXPrint(){
 function canPrintPMIX(){
   const user=session?.user;
   if(!user?.id)return false;
-  if(previewMode)return previewMode.lead===true;
+  if(previewMode)return previewMode.lead===true||previewMode.area==='engineering';
   return user.id===verifiedCreatorId||['engineer','leader','supervisor','manager','admin','owner'].includes(user.app_metadata?.sm_lab_role);
 }
 

@@ -8,17 +8,19 @@ const viewProfiles = {
  planning:['วางแผน',null],stock:['คลังชิ้นงาน',null],purchasing:['จัดซื้อ',null]
 };
 function viewPreset(area,lead){
- const [name,codes]=viewProfiles[area],planning=area==='planning';
- const pages=[planning&&!lead?'production':area];
- if(area==='engineering')pages.push('pmix');
- 
- if(codes&&area!=='delivery')pages.push('scan','issue');
- if(area==='qc')pages.push('rework');
- if(lead)pages.push('orders','production','tasks');
- if(lead&&planning)pages.push('capacity');
- if(!lead)pages.push('factory3d');
+ const [name,departmentCodes]=viewProfiles[area];
+ const engineering=area==='engineering',planning=area==='planning',wide=engineering||planning;
+ const codes=wide?null:departmentCodes;
+ const pages=engineering?['engineering','pmix','flow','scan','issue','tasks','orders','production','planning','capacity','delivery']:
+ planning?['planning','capacity','flow','production','orders','delivery','tasks','issue','scan']:[area];
+ if(!wide){
+  if(codes&&area!=='delivery')pages.push('scan','issue');
+  if(area==='qc')pages.push('rework');
+  if(lead)pages.push('orders','production','tasks');
+ }
+ pages.push('factory3d');
  const allowed=[...new Set(pages.flatMap(id=>id==='production'?[id,'weekly']:[id]))];
- const label=(lead?'หัวหน้า':'พนักงาน')+' · '+name;
+ const label=engineering?'วิศวกร':planning?'วางแผน':(lead?'หัวหน้า':'พนักงาน')+' · '+name;
  const events=floor.previewEvents(),byJob=new Map();
  for(const ev of events){
   if(!byJob.has(ev.job))byJob.set(ev.job,new Map());
@@ -56,7 +58,7 @@ function viewPreset(area,lead){
   return codes.includes(status(row)[0])||['start','pause','prepare','delay'].includes(last);
  });
  const ids=new Set(rows.map(r=>r.order_no));
- const visibleEvents=events.filter(ev=>ids.has(ev.job)&&(allowed.includes(ev.area)||ev.area==='qc'&&['packing','delivery'].includes(area)));
+ const visibleEvents=events.filter(ev=>ids.has(ev.job)&&(wide||allowed.includes(ev.area)||ev.area==='qc'&&['packing','delivery'].includes(area)));
  const data={jobs:rows.map(r=>{
   const m=floor.movement(r);
   return {...r,previewSpot:floor.isSpot(r),previewProcess:m?.process||r.last_process};
@@ -78,14 +80,19 @@ async function showViewSwitch(){
 }
 function changePreview(){
  if(!$('roleView').open||!session||!snapshot)return;
- const area=$('rvDept').value;
- if(!previewDepartments.includes(area))return;
- const preset=viewPreset(area,$('rvLevel').value==='lead');
+ const role=$('rvLevel').value;
+ if(!['staff','lead','engineer','planning'].includes(role))return;
+ const wide=role==='engineer'||role==='planning';
+ $('rvDeptField').hidden=wide;
+ $('rvDept').disabled=wide;
+ const area=wide?(role==='engineer'?'engineering':'planning'):$('rvDept').value;
+ if(!wide&&!previewDepartments.includes(area))return;
+ const preset=viewPreset(area,role==='lead');
  const frame=document.createElement('iframe');
  frame.title='ตัวอย่าง '+preset.label;frame.name='smView';
  const permittedImages=new Set(preset.data.jobs.map(imageNameFor).filter(Boolean));
  frame.smPreview={...preset,userId:session.user.id,tracking:floor.planSummary(),shared:published&&{
-   revision:published.revision,plan:{jobs:preset.data.jobs.map(r=>sharedRank(r.order_no)).filter(Boolean).sort((a,b)=>a.rank-b.rank).map(({id,day,smtDate})=>({id,day,smtDate}))}},
+   revision:published.revision,plan:{week:published.data?.week,day:published.data?.day,pcCut:published.data?.pcCut,pcOT:published.data?.pcOT,jobs:preset.data.jobs.map(r=>sharedRank(r.order_no)).filter(Boolean).sort((a,b)=>a.rank-b.rank).map(({id,day,smtDate})=>({id,day,smtDate}))}},
   imageName:row=>{const name=imageNameFor(row);return permittedImages.has(name)?name:''},
   thumb:img=>{if(permittedImages.has(img.dataset.jobImage))return showThumb(img)},
   read:async(name,body)=>{
@@ -139,14 +146,14 @@ function enablePreview(){
 }
 const previewAllows=id=>!previewMode||previewMode.allowed.includes(id);
 function roleShortcuts(allowed){
- return allowed.includes('factory3d')?[...allowed.filter(id=>id!=='factory3d').slice(0,3),'factory3d']:allowed.slice(0,4);
+ return allowed.includes('factory3d')&&!allowed.includes('orders')?[...allowed.filter(id=>id!=='factory3d').slice(0,3),'factory3d']:allowed.slice(0,4);
 }
 function roleNav(){
  const {allowed,label}=previewMode;
  $('sectionName').textContent=label;
  document.title=uiLabel(activeRoute())+' · '+label;
  $('menu').innerHTML='<div class="firstLinks">'+allowed.map(id=>navButton(id,uiLabel(id))).join('')+'</div>';
- const short={factory3d:'โรงงาน',weekly:'สัปดาห์',production:'หางาน',orders:'ใบงาน',planning:'แผน',engineering:'เอกสาร',qc:'ตรวจ QC',scan:'สแกน',issue:'แจ้งปัญหา',rework:'งานแก้',tasks:'ติดตาม',stock:'คลัง',purchasing:'จัดซื้อ',packing:'แพ็ก',delivery:'จัดส่ง',spot:'เชื่อมนอต'};
+ const short={capacity:'กำลังผลิต',flow:'คิวงาน',pmix:'PMIX',factory3d:'โรงงาน',weekly:'สัปดาห์',production:'หางาน',orders:'ใบงาน',planning:'แผน',engineering:'เอกสาร',qc:'ตรวจ QC',scan:'สแกน',issue:'แจ้งปัญหา',rework:'งานแก้',tasks:'ติดตาม',stock:'คลัง',purchasing:'จัดซื้อ',packing:'แพ็ก',delivery:'จัดส่ง',spot:'เชื่อมนอต'};
  const bar=$('mobileMenu'),links=roleShortcuts(allowed);
  bar.style.gridTemplateColumns='repeat('+(links.length+1)+',minmax(0,1fr))';
  bar.innerHTML=links.map(id=>navButton(id,short[id]||uiLabel(id))).join('')+'<button class="nav-item" type="button" data-menu>'+glyph('menu')+'เมนู</button>';

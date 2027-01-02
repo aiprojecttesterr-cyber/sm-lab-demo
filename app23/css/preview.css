@@ -37,3 +37,6 @@ body:has(#roleView[open]){overflow:hidden}
  .trial-main .trial-header .pageName h1{font-size:16px}
  .trial-main .trial-header .pageName small{font-size:11px}
 }
+
+#rvControls #rvDeptField[hidden]{display:none}
+#rvControls label:has(+ #rvDeptField[hidden]){grid-column:1/-1}
