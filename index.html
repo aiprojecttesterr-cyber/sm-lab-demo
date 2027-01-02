@@ -1308,26 +1308,26 @@ body:has(#roleView[open]){overflow:hidden}
 
 /* Mobile floor queue only. Keep the drawing uncropped alongside all job details. */
 @media(max-width:760px){
- #content .fh #fhList .job:has(>.part .job-thumb img:not([hidden])){
+ #content .fh #fhList .job:has(>.part .job-thumb){
   grid-template-columns:minmax(0,min(42%,210px)) minmax(0,1fr);
   gap:5px 10px;padding:10px;align-items:center;
  }
- #fhList .job:has(>.part .job-thumb img:not([hidden]))>.part{display:contents}
- #fhList .job>.part:has(.job-thumb img:not([hidden]))>div{min-width:0;overflow-wrap:anywhere}
+ #fhList .job:has(>.part .job-thumb)>.part{display:contents}
+ #fhList .job>.part:has(.job-thumb)>div{min-width:0;overflow-wrap:anywhere}
  #fhList .job>.part button[data-open]{max-width:100%;overflow-wrap:anywhere}
- #fhList .job>.part .job-thumb:has(img:not([hidden])){
+ #fhList .job>.part .job-thumb{
   grid-area:1/1/4/2;width:100%;height:auto;align-self:stretch;
   min-height:120px;position:relative;
  }
- #fhList .job>.part .job-thumb img:not([hidden]){position:absolute;inset:0;object-fit:contain}
+ #fhList .job>.part .job-thumb img[data-job-image]{position:absolute;inset:0;object-fit:contain}
  #fhList .job>.part~.holeButtons{grid-column:1/-1}
  #fhList .job+.job{margin-top:8px}
 }
 
 /* Shared on-screen drawing sizes. Print sheets use their own physical dimensions. */
 #content .sm-detail-table .sm-job-cell .job-with-thumb{align-items:center;min-width:0}
-#content .sm-detail-table .job-with-thumb>.job-thumb:has(img:not([hidden])),
-#content #fhList .part>.job-thumb:has(img:not([hidden])),
+#content .sm-detail-table .job-with-thumb>.job-thumb,
+#content #fhList .part>.job-thumb,
 #detailBody>.job-thumb.large,#fhForm>.job-thumb.large,
 #detailBody .pl-detail-image>.pl-image-large,.sf5 .job-thumb.large{
  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
@@ -1337,23 +1337,23 @@ body:has(#roleView[open]){overflow:hidden}
 #detailBody .pl-detail-image img,#fhForm .job-thumb img,.sf5 .job-thumb img{
  min-width:0;min-height:0;object-fit:contain;object-position:center;
 }
-#detailBody>.job-thumb.large:has(img:not([hidden])),
-#fhForm>.job-thumb.large:has(img:not([hidden])),
-#detailBody .pl-detail-image>.pl-image-large:has(img:not([hidden])),
-.sf5 .job-thumb.large:has(img:not([hidden])){
+#detailBody>.job-thumb.large:has(img[data-job-image]),
+#fhForm>.job-thumb.large:has(img[data-job-image]),
+#detailBody .pl-detail-image>.pl-image-large:has(img[data-job-image]),
+.sf5 .job-thumb.large:has(img[data-job-image]){
  width:100%;height:clamp(160px,32vh,320px);max-width:100%;flex:none;
 }
 @media(max-width:760px){
- #content .sm-detail-table .job-with-thumb>.job-thumb:has(img:not([hidden])){
+ #content .sm-detail-table .job-with-thumb>.job-thumb{
   flex:0 0 min(42%,210px);width:min(42%,210px);height:auto;
   aspect-ratio:1;align-self:stretch;position:relative;
  }
- #content .sm-job-cell .job-thumb img:not([hidden]){position:absolute;inset:0}
+ #content .sm-job-cell .job-thumb img[data-job-image]{position:absolute;inset:0}
  #content .sm-detail-table .sm-job-info button{max-width:100%;overflow-wrap:anywhere;white-space:normal}
 }
 @media(min-width:761px){
- #content .sm-detail-table .job-with-thumb>.job-thumb:has(img:not([hidden])),
- #content #fhList .part>.job-thumb:has(img:not([hidden])){
+ #content .sm-detail-table .job-with-thumb>.job-thumb,
+ #content #fhList .part>.job-thumb{
   flex:0 0 clamp(92px,10vw,144px);width:clamp(92px,10vw,144px);height:clamp(84px,9vw,132px);
  }
  #content #fhList .part>div{min-width:0;overflow-wrap:anywhere}
@@ -1401,6 +1401,13 @@ button.pmix-one:disabled{opacity:.65;cursor:wait}
 #floorDialog .fhDetails .job-thumb.large{width:100%;height:clamp(160px,34vh,380px);grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 #floorDialog .fhDetails .job-thumb img{width:100%;height:100%;object-fit:contain}
 #floorDialog .fhDetails summary{min-height:44px;padding:10px 0;cursor:pointer}
+
+@media screen{
+ #content #fhList .job-thumb:empty,#content .sm-detail-table .job-thumb:empty{display:grid}
+ #content #fhList .job-thumb:empty::before,#content .sm-detail-table .job-thumb:empty::before{content:'ไม่มีรูป';font-size:14px;color:#53677b}
+ .job-thumb:has(>img[data-job-image][hidden]):not(:has(button))::before{content:'กำลังโหลดรูป';font-size:13px;color:#48627a}
+ .job-thumb .thumbRetry{font-size:14px;color:#185493;padding:8px;min-height:44px;max-width:100%;background:#eef6ff;border:0;border-radius:6px}
+}
 
 @media print{.deliveryInfo,.duePick{display:none!important}}
 .deliveryInfo,.duePick,.duePick form{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;min-width:0}
@@ -1541,10 +1548,15 @@ const drawingBase=code=>/^([A-Z]+\d+)(?:[A-Z]{1,2}\d*)?$/.exec(code)?.[1]||code;
 async function loadJobImages(){
   const epoch=imageEpoch;
   try{
-    const files=await req('/storage/v1/object/list/'+IMAGE_BUCKET,{
-      limit:1000,offset:0,prefix:'',sortBy:{column:'name',order:'asc'}
-    },true);
-    if(epoch!==imageEpoch||!Array.isArray(files))return;
+    const files=[];
+    for(;;){
+      const batch=await req('/storage/v1/object/list/'+IMAGE_BUCKET,{
+        limit:1000,offset:files.length,prefix:'',sortBy:{column:'name',order:'asc'}
+      },true);
+      if(epoch!==imageEpoch||!Array.isArray(batch))return;
+      files.push(...batch);
+      if(batch.length<1000)break;
+    }
     imageNames=new Set();
     imagesByDrawing=new Map();
     imageFamilies=new Map();
@@ -1602,7 +1614,20 @@ async function showThumb(img){
   }
   if(img.isConnected&&epoch===imageEpoch){
     const placeholder=img.parentElement?.querySelector('.pl-image-loading');
-    if(url){img.src=url;img.hidden=false;if(placeholder)placeholder.hidden=true;}
+    const holder=img.parentElement;
+    const retry=()=>{
+      if(!holder?.matches?.('.job-thumb')||!img.isConnected||holder.querySelector('.thumbRetry'))return;
+      img.hidden=true;
+      const b=img.ownerDocument.createElement('button');
+      b.type='button';b.className='thumbRetry';b.textContent='โหลดรูปอีกครั้ง';
+      b.onclick=ev=>{ev.stopPropagation();b.remove();showThumb(img)};
+      holder.appendChild(b);
+    };
+    if(url){
+      if(holder?.matches?.('.job-thumb'))img.onerror=()=>{if(imageUrls.get(name)===url)imageUrls.delete(name);retry()};
+      img.src=url;img.hidden=false;if(placeholder)placeholder.hidden=true;
+    }
+    else if(holder?.matches?.('.job-thumb'))retry();
     else if(placeholder)placeholder.textContent='โหลดรูปไม่ได้';
   }
 }
@@ -1617,7 +1642,10 @@ function watchJobThumbs(scope,reset=false){
       showThumb(entry.target.querySelector('img'));
     }
   },{rootMargin:'120px'});
-  imgs.forEach(img=>imageWatcher.observe(img.parentElement));
+  imgs.forEach((img,i)=>{
+    if(i<4&&img.parentElement?.matches?.('.job-thumb'))showThumb(img);
+    else imageWatcher.observe(img.parentElement);
+  });
 }
 function clearJobImages(){
   imageEpoch++;

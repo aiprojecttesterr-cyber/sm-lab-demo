@@ -30,10 +30,15 @@ const drawingBase=code=>/^([A-Z]+\d+)(?:[A-Z]{1,2}\d*)?$/.exec(code)?.[1]||code;
 async function loadJobImages(){
   const epoch=imageEpoch;
   try{
-    const files=await req('/storage/v1/object/list/'+IMAGE_BUCKET,{
-      limit:1000,offset:0,prefix:'',sortBy:{column:'name',order:'asc'}
-    },true);
-    if(epoch!==imageEpoch||!Array.isArray(files))return;
+    const files=[];
+    for(;;){
+      const batch=await req('/storage/v1/object/list/'+IMAGE_BUCKET,{
+        limit:1000,offset:files.length,prefix:'',sortBy:{column:'name',order:'asc'}
+      },true);
+      if(epoch!==imageEpoch||!Array.isArray(batch))return;
+      files.push(...batch);
+      if(batch.length<1000)break;
+    }
     imageNames=new Set();
     imagesByDrawing=new Map();
     imageFamilies=new Map();
@@ -91,7 +96,20 @@ async function showThumb(img){
   }
   if(img.isConnected&&epoch===imageEpoch){
     const placeholder=img.parentElement?.querySelector('.pl-image-loading');
-    if(url){img.src=url;img.hidden=false;if(placeholder)placeholder.hidden=true;}
+    const holder=img.parentElement;
+    const retry=()=>{
+      if(!holder?.matches?.('.job-thumb')||!img.isConnected||holder.querySelector('.thumbRetry'))return;
+      img.hidden=true;
+      const b=img.ownerDocument.createElement('button');
+      b.type='button';b.className='thumbRetry';b.textContent='โหลดรูปอีกครั้ง';
+      b.onclick=ev=>{ev.stopPropagation();b.remove();showThumb(img)};
+      holder.appendChild(b);
+    };
+    if(url){
+      if(holder?.matches?.('.job-thumb'))img.onerror=()=>{if(imageUrls.get(name)===url)imageUrls.delete(name);retry()};
+      img.src=url;img.hidden=false;if(placeholder)placeholder.hidden=true;
+    }
+    else if(holder?.matches?.('.job-thumb'))retry();
     else if(placeholder)placeholder.textContent='โหลดรูปไม่ได้';
   }
 }
@@ -106,7 +124,10 @@ function watchJobThumbs(scope,reset=false){
       showThumb(entry.target.querySelector('img'));
     }
   },{rootMargin:'120px'});
-  imgs.forEach(img=>imageWatcher.observe(img.parentElement));
+  imgs.forEach((img,i)=>{
+    if(i<4&&img.parentElement?.matches?.('.job-thumb'))showThumb(img);
+    else imageWatcher.observe(img.parentElement);
+  });
 }
 function clearJobImages(){
   imageEpoch++;

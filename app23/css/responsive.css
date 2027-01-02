@@ -92,26 +92,26 @@
 
 /* Mobile floor queue only. Keep the drawing uncropped alongside all job details. */
 @media(max-width:760px){
- #content .fh #fhList .job:has(>.part .job-thumb img:not([hidden])){
+ #content .fh #fhList .job:has(>.part .job-thumb){
   grid-template-columns:minmax(0,min(42%,210px)) minmax(0,1fr);
   gap:5px 10px;padding:10px;align-items:center;
  }
- #fhList .job:has(>.part .job-thumb img:not([hidden]))>.part{display:contents}
- #fhList .job>.part:has(.job-thumb img:not([hidden]))>div{min-width:0;overflow-wrap:anywhere}
+ #fhList .job:has(>.part .job-thumb)>.part{display:contents}
+ #fhList .job>.part:has(.job-thumb)>div{min-width:0;overflow-wrap:anywhere}
  #fhList .job>.part button[data-open]{max-width:100%;overflow-wrap:anywhere}
- #fhList .job>.part .job-thumb:has(img:not([hidden])){
+ #fhList .job>.part .job-thumb{
   grid-area:1/1/4/2;width:100%;height:auto;align-self:stretch;
   min-height:120px;position:relative;
  }
- #fhList .job>.part .job-thumb img:not([hidden]){position:absolute;inset:0;object-fit:contain}
+ #fhList .job>.part .job-thumb img[data-job-image]{position:absolute;inset:0;object-fit:contain}
  #fhList .job>.part~.holeButtons{grid-column:1/-1}
  #fhList .job+.job{margin-top:8px}
 }
 
 /* Shared on-screen drawing sizes. Print sheets use their own physical dimensions. */
 #content .sm-detail-table .sm-job-cell .job-with-thumb{align-items:center;min-width:0}
-#content .sm-detail-table .job-with-thumb>.job-thumb:has(img:not([hidden])),
-#content #fhList .part>.job-thumb:has(img:not([hidden])),
+#content .sm-detail-table .job-with-thumb>.job-thumb,
+#content #fhList .part>.job-thumb,
 #detailBody>.job-thumb.large,#fhForm>.job-thumb.large,
 #detailBody .pl-detail-image>.pl-image-large,.sf5 .job-thumb.large{
  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
@@ -121,23 +121,23 @@
 #detailBody .pl-detail-image img,#fhForm .job-thumb img,.sf5 .job-thumb img{
  min-width:0;min-height:0;object-fit:contain;object-position:center;
 }
-#detailBody>.job-thumb.large:has(img:not([hidden])),
-#fhForm>.job-thumb.large:has(img:not([hidden])),
-#detailBody .pl-detail-image>.pl-image-large:has(img:not([hidden])),
-.sf5 .job-thumb.large:has(img:not([hidden])){
+#detailBody>.job-thumb.large:has(img[data-job-image]),
+#fhForm>.job-thumb.large:has(img[data-job-image]),
+#detailBody .pl-detail-image>.pl-image-large:has(img[data-job-image]),
+.sf5 .job-thumb.large:has(img[data-job-image]){
  width:100%;height:clamp(160px,32vh,320px);max-width:100%;flex:none;
 }
 @media(max-width:760px){
- #content .sm-detail-table .job-with-thumb>.job-thumb:has(img:not([hidden])){
+ #content .sm-detail-table .job-with-thumb>.job-thumb{
   flex:0 0 min(42%,210px);width:min(42%,210px);height:auto;
   aspect-ratio:1;align-self:stretch;position:relative;
  }
- #content .sm-job-cell .job-thumb img:not([hidden]){position:absolute;inset:0}
+ #content .sm-job-cell .job-thumb img[data-job-image]{position:absolute;inset:0}
  #content .sm-detail-table .sm-job-info button{max-width:100%;overflow-wrap:anywhere;white-space:normal}
 }
 @media(min-width:761px){
- #content .sm-detail-table .job-with-thumb>.job-thumb:has(img:not([hidden])),
- #content #fhList .part>.job-thumb:has(img:not([hidden])){
+ #content .sm-detail-table .job-with-thumb>.job-thumb,
+ #content #fhList .part>.job-thumb{
   flex:0 0 clamp(92px,10vw,144px);width:clamp(92px,10vw,144px);height:clamp(84px,9vw,132px);
  }
  #content #fhList .part>div{min-width:0;overflow-wrap:anywhere}
@@ -185,3 +185,10 @@ button.pmix-one:disabled{opacity:.65;cursor:wait}
 #floorDialog .fhDetails .job-thumb.large{width:100%;height:clamp(160px,34vh,380px);grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 #floorDialog .fhDetails .job-thumb img{width:100%;height:100%;object-fit:contain}
 #floorDialog .fhDetails summary{min-height:44px;padding:10px 0;cursor:pointer}
+
+@media screen{
+ #content #fhList .job-thumb:empty,#content .sm-detail-table .job-thumb:empty{display:grid}
+ #content #fhList .job-thumb:empty::before,#content .sm-detail-table .job-thumb:empty::before{content:'ไม่มีรูป';font-size:14px;color:#53677b}
+ .job-thumb:has(>img[data-job-image][hidden]):not(:has(button))::before{content:'กำลังโหลดรูป';font-size:13px;color:#48627a}
+ .job-thumb .thumbRetry{font-size:14px;color:#185493;padding:8px;min-height:44px;max-width:100%;background:#eef6ff;border:0;border-radius:6px}
+}
