@@ -35,6 +35,7 @@ floor.reset();floor.prefs();test('restored legacy preference',floor.debug().limi
 stored['smFloorView:sample']='{"limit":48,"sort":"latest"}';floor.reset();floor.prefs();test('account preference',floor.debug().limit===48&&floor.debug().sortBy==='latest');
 const sample={order_no:'TEST-A',po:'DEMO-01',remaining:6,source_status:'REMAIN',last_process:30,due:'2026-12-30',invoice_date:'2026-12-29',name:'EXAMPLE',last_scan:'2026-12-29T12:00:00+07:00'};
 snapshot={jobs:[sample,{...sample,order_no:'TEST-B',material:'B'}]};let board=planEnsure();
+test('P32 holiday block skips closed dispatch days only',nextShippingDay('2027-01-02',['2027-01-04','2027-01-05'])==='2027-01-06'&&nextShippingDay('2027-01-02',[])==='2027-01-04');
 test('P32 Saturday defaults to Monday',nextShippingDay('2027-01-02')==='2027-01-04');
 test('P32 invoice date never substitutes for SMT',!smWorkSmt(sample));
 test('P32 IV cannot return to planning',!planLiveJobs([{...sample,has_invoice:true}]).length);

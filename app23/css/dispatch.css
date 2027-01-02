@@ -43,3 +43,8 @@ body.intro32 #workspace{display:block;background:#101e32;height:100dvh;overflow:
 .dpCard .dpLag{position:absolute;top:4cqw;left:.5cqw;background:#fff9ee;color:#9c3315;font-size:2.4cqw;font-weight:700}
 .dpTools [data-nav]{background:#e6f0ff;color:#134e9d;max-width:30%;overflow:hidden;white-space:nowrap}
 @media screen and (max-width:380px){.dpTools input{padding:0 1px;font-size:13px}.dpTools>div{gap:4px}}
+#dpFilters,.dpHoliday>div{display:flex;flex-wrap:wrap;gap:6px}
+#dpFilters button,.dpHoliday button{flex:1;min-height:44px;color:#18406b;font:inherit;border:1px solid #bccce0;background:white;border-radius:9px;white-space:nowrap}
+#dpFilters button[aria-pressed=true],.dpHoliday button[aria-pressed=true]{background:#175cb6;color:white}
+#dpCount{text-align:center;font-weight:700}
+#dpReturn[hidden]{display:none!important}

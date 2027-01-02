@@ -1,8 +1,10 @@
 // P32. Dispatch reads published revisions only, including while the planner edits.
-let dispatchIntro=false,dispatchDay='',dispatchWeek=false,dispatchSort='plan',dispatchTicket=0;
-function nextShippingDay(day=today()){
- const next=planAddDays(day,1);
- return planAt(next).getUTCDay()===0?planAddDays(next,1):next;
+let dispatchIntro=false,dispatchDay='',dispatchWeek=false,dispatchSort='plan',dispatchTicket=0,dispatchFilter='all',dispatchRange='';
+function nextShippingDay(day=today(),closed=published?.data?.shipOff){
+ const off=new Set(Array.isArray(closed)?closed:[]);
+ let next=planAddDays(day,1);
+ while(planAt(next).getUTCDay()===0||off.has(next))next=planAddDays(next,1);
+ return next;
 }
 function dispatchWork(){
  const meta=session?.user?.app_metadata||{};
@@ -11,7 +13,7 @@ function dispatchWork(){
  return '<button data-nav="'+esc(id)+'">'+esc(({planning:'จัดแผน',engineering:'วิศวกร',production:'หางาน',qc:'QC',spot:'Spot'})[id]||uiLabel(id))+'</button>';
 }
 function beginDispatch(floorSynced){
- dispatchDay=nextShippingDay();dispatchIntro=true;
+ dispatchDay=nextShippingDay();dispatchSort='plan';dispatchFilter='all';dispatchIntro=true;
  document.body.classList.add('intro32');
  navigate('factory3d',{floorSynced});
  const next=document.createElement('button');
@@ -32,7 +34,7 @@ function dispatchForecast(plans,board,now=Date.now()){
  const spent=minutes-480-Math.min(60,Math.max(0,minutes-720))-Math.min(15,Math.max(0,minutes-900));
  const cursor=planAt(days[0]).getUTCDay()?Math.max(0,Math.min(shift,spent)):shift;
  const dayIndex=new Map([[days[0],0]]);
- const extend=()=>{const d=nextShippingDay(days.at(-1));dayIndex.set(d,days.length);days.push(d)};
+ const extend=()=>{const d=nextShippingDay(days.at(-1),[]);dayIndex.set(d,days.length);days.push(d)};
  const at=(d,t)=>{
   if(d<days[0])return -1;
   while(days.at(-1)<d)extend();
@@ -71,15 +73,16 @@ function dispatchForecast(plans,board,now=Date.now()){
 function dispatchTone(r,day,plan){
  const code=status(r)[0],id=r.order_no;
  const repair=['fail','hold','repair','recheck'].includes(floor.quality(id));
- const ready=!repair&&!r.conflict&&!floor.movement(r)?.partial&&(code==='PKF'||(Number(r.remaining)>0&&floor.balance(id)>=Number(r.remaining)));
+ const stock=Number(r.remaining)>0&&floor.balance(id)>=Number(r.remaining);
+ const ready=!repair&&!r.conflict&&!floor.movement(r)?.partial&&(code==='PKF'||stock);
  const fill=r.conflict?'wait':ready?'ready':repair||['GRF','QCS','QCF','PKS'].includes(code)?'near':['POS','PMIXS','PMIXF'].includes(code)?'wait':'work';
  const first=plan?.first, start=first?first.date+'T'+smCapacity.wall(first.start):'';
- const gap=start?Math.ceil((Date.now()-Date.parse(start+':00+07:00'))/3600000):0;
+ const gap=start?(Date.now()-Date.parse(start+':00+07:00'))/3600000:0;
  const lateDays=Math.round((planAt(today())-planAt(day))/86400000);
  const forecast=ready||repair||r.conflict?null:plan?.estimate;
- const risk=day<today()?'over':ready?'ok':repair||r.conflict||!start?'unknown':forecast?.delay?'late':gap>=-2?'tight':'ok';
+ const risk=day<today()?'over':ready?'ok':repair||r.conflict||!start||!forecast?'unknown':forecast?.delay?'late':gap>=-2?'tight':'ok';
  const hint=risk==='over'?'เลย SMT '+lateDays+' วัน':risk==='late'?'คาดว่าเกินเวลาผลิต '+forecast.delay:risk==='tight'?'ใกล้เวลาเริ่ม':risk==='ok'?'ตามแผน':'ยังประเมินเวลาไม่ได้';
- return {fill,risk,hint,start,ready,finish:forecast?.finish,delay:risk==='over'?'+'+lateDays+' วัน':forecast?.delay||''};
+ return {fill,risk,hint,start,ready,source:ready?(code==='PKF'?'แพ็กแล้ว':'มีสต๊อกครบ'):'',finish:forecast?.finish,delay:risk==='over'?'+'+lateDays+' วัน':forecast?.delay||''};
 }
 async function deliveryRows(a,b){
  if(previewMode)return previewMode.dispatchRows(a,b);
@@ -108,7 +111,7 @@ async function dispatchHistory(id){
 }
 function dispatchDetail(r){
  $('detailTitle').textContent=r.order_no;
- const facts=[['ชื่องาน',r.name],['PO',r.po],['แบบ',r.drawing],['จำนวน',r.qty],['SMT',r.smt],['สถานะ',r.state],['IV',r.iv],['วันที่บิล',r.iv&&r.date],['สแกนล่าสุด',r.track],['เริ่มตามแผน',r.start?.replace('T',' ')],['คาดว่าผลิตเสร็จ',r.finish],['เวลา',r.hint]];
+ const facts=[['ชื่องาน',r.name],['PO',r.po],['แบบ',r.drawing],['จำนวน',r.qty],['SMT',r.smt],['สถานะ',r.state],['พร้อมจาก',r.source],['IV',r.iv],['วันที่บิล',r.iv&&r.date],['สแกนล่าสุด',r.track],['เริ่มตามแผน',r.start?.replace('T',' ')],['คาดว่าผลิตเสร็จ',r.finish],['เวลา',r.hint]];
  $('detailBody').innerHTML='<div class="dpDetail"><div class="pl-detail-image">'+planImage(r,true)+'</div>'+facts.filter(x=>x[1]!=null&&x[1]!=='').map(([k,v])=>'<div><b>'+k+'</b> '+esc(v)+'</div>').join('')+'<div id="dispatchHistory"></div>'+(!r.iv?pmixShortcut(r.order_no):'')+'</div>';
  watchJobThumbs($('detailBody'));$('detail').showModal();dispatchHistory(r.order_no);
 }
@@ -132,11 +135,11 @@ function clearDispatchPrint(){
  document.body.classList.remove('dpPrinting');
 }
 async function dispatchPrint(button){
- const root=$('dispatchPrint');button.disabled=true;
+ const root=$('dispatchPrint'),current=$('dpSheets').firstElementChild;button.disabled=true;
  try{
   root.innerHTML=$('dpSheets').innerHTML;
   await loadPMIXPrintImages(root);
-  if(!button.isConnected||!session){clearDispatchPrint();return}
+  if(!button.isConnected||!current?.isConnected||!session){clearDispatchPrint();return}
   root.hidden=false;document.body.classList.add('dpPrinting');
   window.addEventListener('afterprint',clearDispatchPrint,{once:true});
   window.print();
@@ -145,10 +148,11 @@ async function dispatchPrint(button){
 }
 async function renderDispatch(){
  const ticket=++dispatchTicket,host=$('content');
+ const oldRange=dispatchRange,oldY=host.querySelector?.('#dpSheets')?window.scrollY:0;
  if(!dispatchDay)dispatchDay=nextShippingDay();
  const a=dispatchWeek?planMonday(dispatchDay):dispatchDay,b=dispatchWeek?planAddDays(a,6):a;
  const tool=(id,icon,label)=>'<button id="'+id+'" aria-label="'+label+'" title="'+label+'">'+glyph(icon)+'</button>';
- host.innerHTML='<div class="dpWrap"><div class="dpTools"><div><button id="dpDay" aria-pressed="'+!dispatchWeek+'">วัน</button><button id="dpWeek" aria-pressed="'+dispatchWeek+'">สัปดาห์</button><select id="dpSort" aria-label="เรียงตาม">'+options([['plan','ตามกระดาน'],['po','เลข PO'],['name','ชื่องาน'],['qty','จำนวนมาก']],dispatchSort)+'</select>'+tool('dpPrint','printer','พิมพ์ A4')+'</div><div>'+tool('dpPrev','previous','ก่อนหน้า')+'<input aria-label="วันส่ง" type="date" id="dpDate" value="'+dispatchDay+'">'+tool('dpNext','arrow','ถัดไป')+dispatchWork()+'</div></div><div id="dpStatus" role="status">กำลังอ่านแผน…</div><div id="dpSheets"></div></div>';
+ host.innerHTML='<div class="dpWrap"><div class="dpTools"><div><button id="dpDay" aria-pressed="'+!dispatchWeek+'">วัน</button><button id="dpWeek" aria-pressed="'+dispatchWeek+'">สัปดาห์</button><select id="dpSort" aria-label="เรียงตาม">'+options([['plan','ตามกระดาน'],['po','เลข PO'],['name','ชื่องาน'],['qty','จำนวนมาก']],dispatchSort)+'</select>'+tool('dpPrint','printer','พิมพ์ A4')+'</div><div>'+tool('dpPrev','previous','ก่อนหน้า')+'<input aria-label="วันส่ง" type="date" id="dpDate" value="'+dispatchDay+'">'+tool('dpNext','arrow','ถัดไป')+dispatchWork()+'</div></div><div id="dpFilters"></div><div id="dpStatus" role="status">กำลังอ่านแผน…</div><div id="dpCount"></div><div id="dpSheets"></div></div>';
  const step=dispatchWeek?7:1;
  $('dpSort').disabled=true;
  $('dpPrev').onclick=()=>{dispatchDay=planAddDays(dispatchDay,-step);renderDispatch()};
@@ -164,11 +168,26 @@ async function renderDispatch(){
  const rows=[...(plan.value||[]).filter(r=>!closed.has(r.order_no)),...done];
  const warning=[planOffline||!published||plan.status==='rejected'||sfReadFailed?'ตรวจแผนล่าสุดไม่ได้':'',actual.status==='rejected'?'อ่าน IV ไม่สำเร็จ':'',actual.value?.undated?'IV ไม่มีวันที่ '+actual.value.undated+' ใบ':''].filter(Boolean).join(' · ');
  $('dpStatus').textContent=[deliveryLabel(a,b),published?.saved?'ยืนยัน '+clock(published.saved):'',warning].filter(Boolean).join(' · ');
+ const range=a+'|'+b;
+ if(dispatchRange!==range){dispatchRange=range;dispatchFilter='all'}
+ let mode=dispatchFilter;
+ const bar=$('dpFilters');
+ if(mode!=='all'||(done.length&&rows.length>done.length)){
+  bar.innerHTML=['ทั้งหมด','แผนส่ง','ส่งจริง'].map((s,i)=>'<button data-kind="'+['all','plan','actual'][i]+'" aria-pressed="'+(['all','plan','actual'][i]===mode)+'">'+s+'</button>').join('');
+  bar.onclick=e=>{
+   if(!e.target.dataset.kind)return;
+   mode=dispatchFilter=e.target.dataset.kind;
+   for(const el of bar.children)el.setAttribute('aria-pressed',String(el.dataset.kind===mode));
+   paint();
+  };
+ }
  const paint=()=>{
-  const sorted=rows.slice();
+  const sorted=rows.filter(r=>mode==='all'||(mode==='actual')===!!r.iv);
   if(dispatchSort!=='plan')sorted.sort((x,y)=>dispatchSort==='qty'?Number(y.qty)-Number(x.qty):String(x[dispatchSort]||'').localeCompare(String(y[dispatchSort]||''),'th',{numeric:true}));
   const box=$('dpSheets');
-  box.innerHTML=dispatchSheets(sorted)||'<p class="dpEmpty">'+(warning?'ข้อมูลไม่ครบ':'ไม่มีรายการส่ง')+'</p>';
+  const qty=sorted.reduce((n,r)=>n+Number(r.qty??0),0);
+  $('dpCount').textContent=sorted.length?num(sorted.length)+' ใบ · '+(sorted.every(r=>r.qty!=null&&r.qty!==''&&Number.isFinite(Number(r.qty)))?num(qty)+' ชิ้น':'จำนวนไม่ครบ'):'';
+  box.innerHTML=dispatchSheets(sorted)||'<p class="dpEmpty">'+(warning?'ข้อมูลไม่ครบ':!dispatchWeek&&(planAt(a).getUTCDay()===0||published?.data?.shipOff?.includes(a))?'วันหยุดส่ง':'ไม่มีรายการส่ง')+'</p>';
   box.onclick=e=>{const card=e.target.closest('[data-dp]');if(card)dispatchDetail(sorted[Number(card.dataset.dp)])};
   watchJobThumbs(box,true);
   $('dpPrint').disabled=!sorted.length||planOffline||sfReadFailed||plan.status==='rejected'||actual.status==='rejected';
@@ -176,4 +195,5 @@ async function renderDispatch(){
  $('dpSort').disabled=false;
  $('dpSort').onchange=e=>{dispatchSort=e.target.value;paint()};
  $('dpPrint').onclick=e=>dispatchPrint(e.currentTarget);paint();
+ if(oldY&&oldRange===range)window.scrollTo(0,oldY);
 }

@@ -84,7 +84,7 @@ function planEnsure(){
     job&&typeof job.id==='string'&&(job.day===null||planValidDate(job.day)));
   const week=usable&&planValidDate(saved.week)?planMonday(saved.week):currentWeek;
   const day=usable&&planWeek(week).includes(saved.day)?saved.day:planLocalDate(week);
-  planBoard={key,raw,legacy,base:published?.revision??0,source:snapshot,jobs:planLiveJobs(jobs(),usable?saved.jobs:[]),week,day,sort:'due',search:'',
+  planBoard={key,raw,legacy,base:published?.revision??0,source:snapshot,jobs:planLiveJobs(jobs(),usable?saved.jobs:[]),week,day,shipOff:Array.isArray(saved?.shipOff)?saved.shipOff.filter(planValidDate):[],sort:'due',search:'',
     pcCut:usable&&['17','noon'].includes(saved.pcCut)?saved.pcCut:'prev',pcOT:usable&&saved.pcOT===true,undo:[],selected:null,dirty:false,note:''};
   if(usable&&PLAN_SORTS.some(option=>option[0]===saved.sort))planBoard.sort=saved.sort;
   return planBoard;
@@ -110,6 +110,7 @@ function planCommit(jobs,note,sort=planBoard.sort){
 function planMove(id,day,neighbor=null,after=false){
   const b=planBoard, job=b.jobs.find(row=>row.id===id);
   if(!job||neighbor===id)return;
+  if(day&&b.shipOff?.includes(day)){showToast('วันหยุดส่ง · เลือกวันอื่น',true);return}
   b.selected=null;
   if(day&&planWeek(b.week).includes(day))b.day=day;
   const reorderingQueue=day===null&&neighbor!==null;
@@ -126,6 +127,7 @@ function planMove(id,day,neighbor=null,after=false){
 function planUndo(){
   const b=planBoard,old=b.undo.pop();
   if(!old)return;
+  if(old.shipOff)b.shipOff=old.shipOff;
   b.pcDrill=null;if(old.pcCut){b.pcCut=old.pcCut;b.pcOT=old.pcOT}b.jobs=old.jobs;b.sort=old.sort;b.dirty=old.dirty;b.selected=null;b.note='ย้อนการแก้ไขล่าสุดแล้ว';
   renderPlanningBoard();
 }
@@ -174,7 +176,7 @@ function planCaption(){
 }
 function serializePlan(b){
  const source=b.sort==='manual'?b.jobs:b.jobs.filter(j=>j.day||j.smtDate||j.note);
- return {jobs:source.map(({id,day,note,smtDate})=>({id,day,note,smtDate:day})),sort:b.sort,week:b.week,day:b.day,pcCut:b.pcCut,pcOT:b.pcOT};
+ return {shipOff:b.shipOff||[],jobs:source.map(({id,day,note,smtDate})=>({id,day,note,smtDate:day})),sort:b.sort,week:b.week,day:b.day,pcCut:b.pcCut,pcOT:b.pcOT};
 }
 async function planSave(){
  const b=planBoard;
@@ -182,6 +184,7 @@ async function planSave(){
  if(b.base!==published.revision){b.note='มีแผนใหม่แล้ว · ตรวจแผนล่าสุดก่อน';renderPlanningBoard();return}
  const gen=sessionGeneration;
  const plan=serializePlan(b);
+ if(plan.jobs.some(j=>j.day&&plan.shipOff.includes(j.day))){showToast('ยังมีงานในวันหยุดส่ง · ย้ายงานก่อนยืนยัน',true);return}
  const snapshotAtSave=JSON.stringify(plan);
  planSaving=true;b.note='กำลังบันทึกแผน…';renderPlanningBoard();
  try{
@@ -307,7 +310,7 @@ function planLane(day,index,b){
   const jobs=b.jobs.filter(job=>job.day===day);
   const className='pl-lane'+(day===b.day?' day-current':'')+(day===today()?' day-today':'');
   return '<section class="'+className+'" data-pl-drop="'+day+'"><button type="button" class="pl-lane-date" data-pl-day="'+day+'" aria-pressed="'+(b.day===day)+'">'
-    +'<span>'+PLAN_DAYS[index]+'</span><strong>'+planLabel(day)+'</strong><small>'+jobs.length+' งาน · '+num(jobs.reduce((sum,job)=>sum+job.qty,0))+' ชิ้นส่ง</small><span class="pc-peak" data-peak="'+day+'"></span></button>'
+    +'<span>'+(b.shipOff.includes(day)?'หยุดส่ง':PLAN_DAYS[index])+'</span><strong>'+planLabel(day)+'</strong><small>'+jobs.length+' งาน · '+num(jobs.reduce((sum,job)=>sum+job.qty,0))+' ชิ้นส่ง</small><span class="pc-peak" data-peak="'+day+'"></span></button>'
     +'<div class="pl-lane-items">'+(jobs.length?jobs.map(job=>planCard(job,b)).join(''):'<div class="pl-drop-hint">ลากงานมาวางที่นี่</div>')+'</div></section>';
 }
 function planRenderQueue(b){
@@ -329,13 +332,14 @@ function renderPlanningBoard(){
     +'<section class="pl-top"><div class="pl-context"><span class="pl-demo">PO จริงจาก Supabase</span><span>'+(b.original?'ทดลองเท่านั้น':esc(planCaption()))+'</span></div><div class="pl-top-actions">'
     +'<button class="pl-btn" type="button" data-pl-action="undo" '+(b.undo.length?'':'disabled')+'>ย้อนการจัดแผน</button>'
     +planBtn('พิมพ์','print')+(!b.original&&published?.edit?(b.legacy?planBtn('เรียกแผนเดิมในเครื่อง','legacy'):'')+(b.base!==published.revision?planBtn('โหลดแผนล่าสุด','reload'):planSaving?'กำลังบันทึก…':planBtn('ยืนยันแผน','save','pl-primary')):'')+'</div></section>'
+    +(!b.original&&published?.edit?'<details class="help dpHoliday"><summary>วันหยุดส่ง</summary><div>'+days.map(d=>'<button type="button" data-offday="'+d+'" aria-pressed="'+b.shipOff.includes(d)+'">'+esc(planLabel(d))+(b.shipOff.includes(d)?' ✓':'')+'</button>').join('')+'</div></details>':'')
     +'<details class="help"><summary>สถานะรูปงาน</summary><div class="pl-image-audit" role="status">รูปใน Storage '+imageNames.size+' ไฟล์ · จับคู่ PO ได้ '+b.jobs.filter(j=>!!(imageNameFor({drawing:j.drawing,material:j.material})||imageNameFor({drawing:j.material,material:j.drawing}))).length+'/'+b.jobs.length+' งาน</div></details>'
     +'<div class="pl-weekbar"><div class="pl-week-actions">'+planBtn('ก่อนหน้า','prev')+'<b>'+planLabel(days[0])+' – '+planLabel(days[5])+' '+planYear.format(planAt(days[5]))+'</b>'
     +planBtn('ถัดไป','next')+planBtn('วันนี้','today')+'</div><div class="pl-stats"><span>รอจัดแผน <b>'+queue.length+'</b></span><span>ส่งสัปดาห์นี้ <b>'+scheduled.length+'</b></span><span>จำนวนชิ้น <b>'+num(scheduled.reduce((sum,job)=>sum+job.qty,0))+'</b></span></div></div>'
-    +'<div class="pl-status" role="status"><span>'+esc(selected?'เลือก '+selected.name+' แล้ว · แตะวันส่งลูกค้า':b.note||'ลากการ์ดไปวันส่งลูกค้า หรือกด “จัดวันส่ง” • แตะวันเริ่มบนการ์ดเพื่อดูขั้นตอน')+'</span>'
+    +'<div class="pl-status" role="status"><span>'+esc(selected?'เลือก '+selected.name+' แล้ว · แตะวันส่ง SMT':b.note||'ลากการ์ดไปวันส่ง SMT หรือกด “จัดวันส่ง” • แตะวันเริ่มบนการ์ดเพื่อดูขั้นตอน')+'</span>'
     +(selected?planBtn('ยกเลิก','cancel'):'')+(!b.original&&b.dirty?'<b>รอยืนยันแผน</b>':'')+'</div>'
     +'<section id="pcRoot" aria-label="แผนกำลังผลิต"></section>'
-    +'<div class="pl-daystrip">'+days.map((day,index)=>'<button type="button" data-pl-day="'+day+'" data-pl-drop="'+day+'" aria-pressed="'+(day===b.day)+'"><small>'+PLAN_DAYS[index]+'</small><b>'+planLabel(day)+'</b></button>').join('')+'</div>'
+    +'<div class="pl-daystrip">'+days.map((day,index)=>'<button type="button" data-pl-day="'+day+'" data-pl-drop="'+day+'" aria-pressed="'+(day===b.day)+'"><small>'+(b.shipOff.includes(day)?'หยุดส่ง':PLAN_DAYS[index])+'</small><b>'+planLabel(day)+'</b></button>').join('')+'</div>'
     +'<div class="pl-workboard"><aside class="pl-backlog" data-pl-drop="queue"><header><h2>งานรอจัดแผน</h2><span>'+queue.length+'</span></header><div class="pl-queue-tools">'
     +'<select id="planSort" aria-label="เรียงงานรอจัดแผน">'+options(PLAN_SORTS,b.sort)+'</select><input id="planSearch" type="search" aria-label="ค้นหางาน" placeholder="ค้นหา PO / ใบผลิต" value="'+esc(b.search||'')+'"></div>'
     +(selected?.day?planBtn('คืนงานที่เลือก','return','pl-return'):'')+'<div class="pl-backlog-items" id="planQueueItems"></div></aside>'
@@ -354,10 +358,18 @@ function renderPlanningBoard(){
 function planClick(event){
   const button=event.target.closest('button');if(!button)return;
   const d=button.dataset,b=planBoard;
+  if(d.offday&&published?.edit&&!b.original&&!planSaving&&planWeek(b.week).includes(d.offday)){
+    if(b.jobs.some(j=>j.day===d.offday)){showToast('ย้ายงานออกจากวันนี้ก่อนเลือกวันหยุดส่ง',true);return}
+    b.undo.push({jobs:b.jobs,sort:b.sort,dirty:b.dirty,shipOff:b.shipOff});
+    b.shipOff=b.shipOff.includes(d.offday)?b.shipOff.filter(v=>v!==d.offday):b.shipOff.concat(d.offday);
+    b.dirty=true;b.note='รอยืนยันแผน';renderPlanningBoard();
+    const box=document.querySelector('.dpHoliday');if(box)box.open=true;
+    return;
+  }
   if(d.pickDay){
     const j=b.jobs.find(x=>x.id===d.pickDay);if(!j)return;
-    $('detailTitle').textContent='เลือกวันส่งลูกค้า · '+j.id;
-    $('detailBody').innerHTML='<b>'+esc(j.name)+'</b><div class="dayChoices">'+planWeek(b.week).map((day,i)=>'<button type="button" class="btn secondary" data-schedule="'+day+'" '+(day===j.day?'disabled':'')+'>'+PLAN_DAYS[i]+' '+esc(planLabel(day))+'</button>').join('')+'</div>'+(j.day?btn('คืนงานเข้าคิว','data-schedule=""'):'');
+    $('detailTitle').textContent='เลือกวันส่ง SMT · '+j.id;
+    $('detailBody').innerHTML='<b>'+esc(j.name)+'</b><div class="dayChoices">'+planWeek(b.week).map((day,i)=>'<button type="button" class="btn secondary" data-schedule="'+day+'" '+(day===j.day||b.shipOff.includes(day)?'disabled':'')+'>'+PLAN_DAYS[i]+' '+esc(planLabel(day))+'</button>').join('')+'</div>'+(j.day?btn('คืนงานเข้าคิว','data-schedule=""'):'');
     $('detailBody').querySelectorAll('[data-schedule]').forEach(el=>el.onclick=()=>{$('detail').close();planMove(j.id,el.dataset.schedule||null)});
     $('detail').showModal();return;
   }
