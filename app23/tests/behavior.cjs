@@ -56,7 +56,7 @@ watchJobThumbs=()=>{};pmixFilter.group='all';elm('pmixPhoneSort').focus=()=>{};r
 test('phone sort visible in PMIX',elm('results').innerHTML.includes('pmixPhoneSort'));
 for(const dir of [1,-1,0]){elm('pmixPhoneSort').onclick({currentTarget:{id:'pmixPhoneSort'}});test('PMIX sort '+dir,pmixFilter.smtSort===dir)}
 
-view='scan';sample.drawing='D-123';
+session.user.app_metadata={employee_code:'T01',sm_lab_area:'cutting'};view='scan';sample.drawing='D-123';
 watchJobThumbs=()=>{};let ends=0;stream={getTracks:()=>[{stop:()=>ends++}]};
 rpc=async(name,body)=>{if(name==='sm_lab_floor')return [];if(name==='sm_lab_scan_v2'&&body.p_data.op==='employee')return {valid:body.p_data.employee==='T01'};throw Error('mock forbidden')};
 await acceptScan('ORDER:BAD');test('bad scan held',scanValues.length===0&&ends===0);
@@ -66,8 +66,11 @@ await acceptScan('DWG:D-123','camera');test('camera paused for qty',scanValues.l
 await acceptScan('7','quantity');test('over qty blocked',scanValues.length===2);
 await acceptScan('6','quantity');test('correct qty',scanValues.length===3);
 await acceptScan('EMP:UNKNOWN');test('bad employee blocked',scanValues.length===3);
-stream={getTracks:()=>[{stop:()=>ends++}]};await acceptScan('EMP:T01','camera');test('verified employee',scanValues.length===4&&ends===1);
-await acceptScan('PROC:CUF','camera');test('5 checks, camera closes, review before save',ends===2&&scanValues.length===5&&(elm('content').innerHTML.match(/checked5/g)||[]).length===5&&elm('content').innerHTML.includes('id="saveScan"'));
+await acceptScan('EMP:T01','camera');await acceptScan('PROC:CUF','camera');
+test('only three steps, no scanner on review',scanValues.length===3&&ends===1&&(elm('content').innerHTML.match(/checked5/g)||[]).length===3&&!elm('content').innerHTML.includes('startCamera'));
+scanAction({dataset:{do5:'phase1'}});test('finish selected',scanChoice==='1');
+session.user.id='changed';await saveScan();test('changed account blocked',!scanPending&&scanError.includes('บัญชี'));session.user.id='sample';
+scanAction({dataset:{do5:'back'}});test('back to qty',scanValues.length===2);
 resetScan();await acceptScan('PO:DEMO-01');test('separate orders require selection',scanPicks.length===2&&scanValues.length===0);
 });
 }

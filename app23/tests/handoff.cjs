@@ -48,8 +48,8 @@ exec(async()=>{
  await push('qc','pass',6);view='packing';test('QC to packing',floor.matches(smMonitorItem(r),'queue'));
  await push('packing','finish',6);view='delivery';test('packing to delivery',floor.matches(smMonitorItem(r),'queue'));
  await push('delivery','finish',6);test('no invoice invented',!r.has_invoice&&status(r)[0]==='PKF'&&floor.phase(r,view)==='finish');
-view='scan';session.user.app_metadata={employee_code:'EMP17'};scanValues=['SAMPLE','D1'];
- nextScan(2,'2');test('linked account skips employee step',scanValues.length===4&&scanValues[3]==='EMP17');
+view='scan';session.user.app_metadata={employee_code:'EMP17',sm_lab_area:'cutting'};scanValues=['SAMPLE','D1'];
+ nextScan(2,'2');test('linked account skips employee step',scanValues.length===3&&scanAccount().employee==='EMP17'&&scanAccount().pair.join()==='30,35');
  session.user.app_metadata={};scanValues=['SAMPLE','D1'];nextScan(2,'2');
- test('shared login keeps employee identification',scanValues.length===3);
+ test('unlinked account blocked',!scanAccount().valid&&!elm('content').innerHTML.includes('saveScan'));
 }).catch(e=>{console.error(e.stack);process.exitCode=1});
