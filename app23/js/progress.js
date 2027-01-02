@@ -221,7 +221,7 @@ function smMonthlyRender(rows){
   }).join('');
   const late=data.stages.filter(s=>s.state==='late').length,risk=data.stages.filter(s=>s.state==='risk').length;
   return '<section class="trial-card sm-month-plan" id="smMonthlyPlan" aria-labelledby="smMonthlyTitle"><div class="sm-month-head"><div><p class="sm-month-kicker">แผนรายเดือน</p><h2 id="smMonthlyTitle">แผนทั้งเดือนตามขั้น · เฉพาะ PO ค้าง</h2><p class="sm-month-scope">ข้อมูล Supabase ปัจจุบันมีเฉพาะใบสั่งผลิตที่ยังค้าง ไม่รวมงานที่ส่งครบแล้ว</p></div>'
-    +'<div class="sm-month-tools"><label>เดือนแผน<input type="month" id="smMonthlyMonth" value="'+esc(month)+'"></label><button type="button" class="btn secondary" id="smMonthlySettings">ตั้งค่าปฏิทิน</button></div></div>'
+    +'<div class="sm-month-tools"><label>เดือนแผน<input type="month" id="smMonthlyMonth" value="'+esc(month)+'"></label><button type="button" class="btn secondary" id="smMonthlySettings" aria-label="ตั้งค่าปฏิทิน" title="ตั้งค่าปฏิทิน" data-ui-tool="gear">'+glyph("gear")+'ปฏิทิน</button></div></div>'
     +deliveryInfo(data.cohort,'วันส่งในเดือนที่เลือก',num(total)+' ใบงาน')
     +'<span class="smSwipe">ปัดซ้าย–ขวาเพื่อดูครบ 7 ขั้นตอน</span><div class="sm-month-grid" tabindex="0" aria-label="แผนรายเดือน 7 ขั้นตอน เลื่อนซ้ายขวาได้">'+cards+'</div>'
     +'<p class="sm-month-summary">'+esc(smMonitorMonth(month))+' · '+num(total)+' PO ค้าง · ขั้นที่เลยวันแผน '+num(late)+' · ใกล้วันแผน '+num(risk)+' · วันที่ตั้งแผนนี้ไม่เปลี่ยนวันส่งราย PO</p>'

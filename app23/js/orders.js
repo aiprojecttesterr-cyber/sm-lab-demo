@@ -184,7 +184,7 @@ function productionResults(){
     +'<label>เรียงตาม<select id="jobSort">'+options(Object.entries(SM_WORK_SORTS),f.sort)+'</select></label>'
     +'<button type="button" class="btn secondary tiny" id="smWorkDirection" aria-label="สลับลำดับ">'+(smWorkDirection===1?'น้อย → มาก':'มาก → น้อย')+'</button>'
     +'<label><input type="checkbox" id="smWorkPrintDocs" '+(smWorkPrintDocs?'checked':'')+'>แสดงหลักฐานเอกสารในใบพิมพ์</label>'
-    +'<button type="button" class="btn secondary tiny phoneOnly" data-sm-work-filter="po">กรอง PO</button><button type="button" class="btn secondary tiny phoneOnly" data-sm-work-filter="name">กรองชื่องาน</button><button type="button" class="btn secondary tiny" id="smWorkPrint" '+(!visible.length||smWorkPrinting?'disabled':'')+'>พิมพ์หน้านี้</button></div>'
+    +'<button type="button" class="btn secondary tiny phoneOnly" data-sm-work-filter="po">กรอง PO</button><button type="button" class="btn secondary tiny phoneOnly" data-sm-work-filter="name">กรองชื่องาน</button><button type="button" class="btn secondary tiny" id="smWorkPrint" '+(!visible.length||smWorkPrinting?'disabled':'')+' aria-label="พิมพ์หน้านี้" title="พิมพ์หน้านี้" data-ui-tool="printer">'+glyph("printer")+'พิมพ์</button></div>'
     +'<div class="trial-table sm-detail-table" tabindex="0" aria-label="รายละเอียดงาน เลื่อนซ้ายขวาได้"><table><thead>'+smWorkHeader()+'</thead><tbody>'
     +(visible.length?visible.map(item=>smWorkRow(item)).join(''):'<tr><td colspan="6" class="empty-state">ไม่พบงานตรงกับตัวกรอง</td></tr>')+'</tbody></table></div>'
     +(max>1?'<div class="paging">'+btn('ก่อนหน้า','data-page="-1" '+(f.page===0?'disabled':''))+'<b>หน้า '+(f.page+1)+' / '+max+'</b>'

@@ -20,8 +20,8 @@ function pmixResults(){
   });
   showPMIXTable(rows,f,now);
 }
-function btn(label,attr,cls='secondary tiny'){
-  return '<button class="btn '+cls+'" type="button" '+attr+'>'+esc(label)+'</button>';
+function btn(label,attr,cls='secondary tiny',symbol=''){
+  return '<button class="btn '+cls+'" type="button" '+attr+'>'+(symbol?glyph(symbol):'')+esc(label)+'</button>';
 }
 function showPMIXTable(rows,filter,reference){
   const pageSize=60, max=Math.max(1,Math.ceil(rows.length/pageSize));
@@ -70,7 +70,7 @@ function openJob(order){
   const qr=dwgQR(row);
   const fields=[['ชื่องาน',row.name],['คงเหลือ',num(row.remaining)+' ชิ้น'],['รหัสชิ้นงาน',row.material],['Drawing',row.drawing],['PO',row.po],['วันส่ง Sodick',due(row.due)],['วันส่ง SMT',due(smWorkSmt(row))],['สถานะล่าสุด',status(row)[1]],['เวลาสแกน',clock(row.last_scan)],['รหัสผู้สแกนล่าสุด',row.conflict?'ข้อมูลขัดกัน':row.last_employee||'—'],['วันที่ PMIX',due(row.pmix_date)]];
   $('detailBody').innerHTML=(imageNameFor(row)?jobThumb(row,true):'')+(qr?'<div class="dwgLabel">'+qr+'<b>QR เลข DWG<br>'+esc(row.drawing)+'</b></div>':'')+'<div class="job-fields">'+fields.map(([label,value])=>'<div><b>'+esc(label)+'</b> '+esc(value||'—')+'</div>').join('')+'</div><div class="scan-tools">'
-    +pmixShortcut(row.order_no)+btn('สแกนงานนี้','data-scan-order="'+esc(row.order_no)+'"','')
+    +pmixShortcut(row.order_no)+btn('สแกน','data-ui-tool="scan" aria-label="สแกนใบงานนี้" data-scan-order="'+esc(row.order_no)+'"','','scan')
     +btn('ตรวจ QC','data-task="qc" data-task-job="'+esc(row.order_no)+'"')
     +btn('เปิดงานปรับปรุง','data-task="tasks" data-task-job="'+esc(row.order_no)+'"')+docLink(row)+'</div>';
   $('detail').scrollTop=0;

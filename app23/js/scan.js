@@ -81,7 +81,7 @@ function renderScan(){
   const done=step>i,active=step===i&&!blocked&&!scanPicks.length;
   return '<li '+(active?'aria-current="step"':'')+' class="'+(done?'checked5':'')+'"><b>'+(done?'✓':i+1)+'</b><span>'+v+'</span><output data-slot="'+i+'">'+(done?esc(values[i]):'')+'</output>'+(!done?'<small>'+(active?(i===2?'กรอกจำนวน':'รอสแกน'):'ล็อก')+'</small>':'')+'</li>';
  }).join('')+'</ol>';
- const camera='<div class="cam"><span id="cameraIdle">'+btn('เปิดกล้องสแกน','id="startCamera"','')+'</span><video id="video" playsinline muted hidden></video><span id="cameraGuide" class="cam-guide" hidden></span></div><button hidden id="stopCamera" type="button" class="btn secondary">ปิดกล้อง</button>';
+ const camera='<div class="cam"><span id="cameraIdle">'+btn('เปิดกล้อง','id="startCamera" data-ui-tool="camera" aria-label="เปิดกล้องสแกน"','','camera')+'</span><video id="video" playsinline muted hidden></video><span id="cameraGuide" class="cam-guide" hidden></span></div><button hidden id="stopCamera" type="button" class="btn secondary">ปิดกล้อง</button>';
  const form='<details class="manual5"><summary>พิมพ์รหัสเอง</summary><form id="scanForm" class="scan-entry"><label>ตัวรับรหัสกลาง<input id="scanInput" placeholder="พิมพ์หรือวางรหัส" autocomplete="off" autocapitalize="off" spellcheck="false" required></label><button class="btn">ตรวจรหัส</button></form></details>';
  const heading=ready?'ตรวจสอบก่อนยืนยัน':blocked?'ตรวจสอบใบงาน':scanPicks.length?'เลือกใบผลิต':step===2?(issue?'จำนวนที่พบปัญหา':'จำนวนผลิต'):'สแกน '+scanLabels[step];
  let body='';

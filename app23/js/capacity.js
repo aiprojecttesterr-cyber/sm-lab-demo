@@ -131,7 +131,7 @@ const smCapacity=(()=>{
   }).join('');
   const counts=new Map();if(issue)for(const x of list)counts.set(x.reason,1+(counts.get(x.reason)||0));
   const hint=issue?'<p>'+Array.from(counts,([k,n])=>esc(k)+' '+fmt(n)).join(' · ')+'</p>':list.some(x=>x.from1||x.split)?'<p>จำนวนชิ้นเป็นยอดค้างทั้งใบงาน นาทีแสดงเฉพาะส่วนที่จัดให้ทีมนี้ เป็นการจำลองเวลาทำงาน</p>':'';
-  return '<div class="cp-box cp-details"><button type="button" class="btn secondary" id="cpClose">ปิดรายละเอียด</button><h3>'+esc(title)+' · '+fmt(list.length)+' ใบงาน</h3>'+hint+'<div class="cp-scroll"><table><thead><tr><th>ใบงาน</th><th>Item / Drawing</th><th>กำหนดส่ง</th><th>ล่าสุด</th><th>ชิ้นค้าง</th>'+(issue?'<th>เหตุผลที่ไม่นับ</th><th>แถว BOM ที่พบ</th>':'<th>นาที/ชิ้น</th><th>นาทีที่รับ</th><th>แถว BOM</th>')+'</tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+  return '<div class="cp-box cp-details"><button type="button" class="btn secondary" id="cpClose" aria-label="ปิดรายละเอียด" title="ปิดรายละเอียด" data-ui-tool="close">'+glyph("close")+'</button><h3>'+esc(title)+' · '+fmt(list.length)+' ใบงาน</h3>'+hint+'<div class="cp-scroll"><table><thead><tr><th>ใบงาน</th><th>Item / Drawing</th><th>กำหนดส่ง</th><th>ล่าสุด</th><th>ชิ้นค้าง</th>'+(issue?'<th>เหตุผลที่ไม่นับ</th><th>แถว BOM ที่พบ</th>':'<th>นาที/ชิ้น</th><th>นาทีที่รับ</th><th>แถว BOM</th>')+'</tr></thead><tbody>'+rows+'</tbody></table></div></div>';
  }
  async function render(){
   const ticket=++request,host=$('content'),active=()=>ticket===request&&view==='capacity'&&!!session&&!!snapshot;
@@ -145,11 +145,11 @@ const smCapacity=(()=>{
    [start,end]=rangeFor(period,all);
   }
   days=workdays(start,end);
-  host.innerHTML='<section class="smcp"><div class="cp-box"><div class="cp-header"><div><h2>กำลังการผลิต</h2><p>SM-BOM · '+fmt(bom.rows.length)+' แถว · สำเนาข้อมูล ณ '+esc(clock(bom.updated))+' น. (เวลาไทย) • ไม่ซิงก์ Drive อัตโนมัติ</p></div><button class="btn secondary" type="button" id="cpRefresh">รีเฟรชจาก Supabase</button></div>'+
+  host.innerHTML='<section class="smcp"><div class="cp-box"><div class="cp-header"><div><h2>กำลังการผลิต</h2><p>SM-BOM · '+fmt(bom.rows.length)+' แถว · สำเนาข้อมูล ณ '+esc(clock(bom.updated))+' น. (เวลาไทย) • ไม่ซิงก์ Drive อัตโนมัติ</p></div><button class="btn secondary" type="button" id="cpRefresh" aria-label="อัปเดตข้อมูล" title="อัปเดตข้อมูล" data-ui-tool="refresh">'+glyph("refresh")+'</button></div>'+
    '<button type="button" class="pc-enter" id="pcJump">แผนผลิตตามวันส่งที่จัดไว้ <b>ดูรายวัน / สัปดาห์ ↗</b></button>'+
    '<form id="cpSetup"><label>เดือนส่งตาม PO<select name="month">'+months.map(k=>'<option value="'+esc(k)+'" '+(k===period?'selected':'')+'>'+esc(monthLabel(k))+'</option>').join('')+'</select></label>'+
    '<label>เริ่มนับกำลัง<input type="date" name="from" required value="'+start+'"></label><label>ถึงวันที่<input type="date" name="until" required value="'+end+'"></label><button class="btn" type="submit">ประเมินกำลัง</button></form>'+
-   '<p id="cpMessage" role="status"></p></div><div id="cpSummary"></div><div class="viewSwitch" id="capacitySwitch"><button type="button" aria-pressed="true" data-panel="cpChart">กราฟภาระงาน</button><button type="button" aria-pressed="false" data-panel="cpBoard">ตั้งค่าเครื่องและทีม</button></div><div id="cpChart"></div><div id="cpBoard" hidden></div><div id="cpDetail"></div>'+
+   '<p id="cpMessage" role="status"></p></div><div id="cpSummary"></div><div class="viewSwitch" id="capacitySwitch"><button type="button" aria-pressed="true" data-panel="cpChart">กราฟภาระงาน</button><button type="button" aria-pressed="false" data-panel="cpBoard" aria-label="ตั้งค่าเครื่องและทีม" title="ตั้งค่าเครื่องและทีม" data-ui-tool="gear">'+glyph("gear")+'เครื่องและทีม</button></div><div id="cpChart"></div><div id="cpBoard" hidden></div><div id="cpDetail"></div>'+
    '<details class="cp-box cp-notes"><summary>วิธีคิดและข้อจำกัด</summary><p>ใช้ชิ้นค้างของใบงานที่ยังไม่จบ × นาทีต่อชิ้นในแต่ละคอลัมน์ G–V โดยไม่ใช้ Total Time เลือกเดือนตามวันส่งของ PO เท่านั้น ไม่ใช่ตารางจัดคิวตามวันผลิต</p>'+
    '<p>หลังจบตัด พับ เชื่อม เจียร และ QC จะตัดภาระของขั้นที่ผ่านแล้วออกตามลำดับ งานที่เริ่มแล้วยังคิดเต็มจำนวนค้าง รวม Spot ในกลุ่มที่จบเมื่อเชื่อมเสร็จเพราะไม่มีรหัสจบ Spot แยก</p>'+
    '<p>จับคู่ Item และ Drawing โดยตัด REF. หน้าเลขแบบออก หากต้นทางขาดรหัสหนึ่งจะใช้อีกรหัสเมื่อไม่ขัดกัน แถวซ้ำที่เวลาแตกต่างกันจะพักไว้ให้ตรวจ ข้อมูลว่างไม่ถูกประเมินเพิ่ม หากลงเวลาบวกหลายเครื่องจะนับทุกช่อง</p>'+
@@ -365,7 +365,7 @@ const smCapacity=(()=>{
   const issue=i==='review',m=issue?null:s.machines[Number(i)];
   const lines=issue?s.issues:[...(m?.work||[])].sort((x,y)=>x.date.localeCompare(y.date)||x.start-y.start);
   if(!lines.length)return '';
-  return '<section class="pc-drill"><button type="button" class="pc-close" data-pc-hide>ปิด ×</button><b>'+pcLabel(s)+' · '+(issue?'ยังไม่คำนวณ':m.name+' · '+hours(m.mins)+' ชม.')+'</b>'+
+  return '<section class="pc-drill"><button type="button" class="pc-close" data-pc-hide aria-label="ปิด" title="ปิด" data-ui-tool="close">'+glyph("close")+'</button><b>'+pcLabel(s)+' · '+(issue?'ยังไม่คำนวณ':m.name+' · '+hours(m.mins)+' ชม.')+'</b>'+
    lines.map(({item,minutes,date,start,end,reason,from1,split})=>'<button type="button" class="pc-job" data-pc-job="'+esc(item.row.order_no)+'"><span><b>'+esc(item.row.order_no)+' · '+esc(item.row.name)+'</b><small>'+esc(status(item.row)[1])+' · '+esc(trackText(item.row))+'</small></span><span>ส่ง '+planLabel(item.day)+' · '+(issue?esc(reason):planLabel(date)+' '+wall(start)+'–'+wall(end,true)+' • '+fmt(minutes)+' นาที'+(from1?' จากเชื่อม 1':'')+(split?' (แบ่งเวลา)':''))+'</span></button>').join('')+'</section>';
  }
  function weeklyTargets(b,dates){
@@ -439,7 +439,7 @@ const smCapacity=(()=>{
      const missing=s.machines.filter(m=>!m.known).map(m=>m.name);
      body+='<details><summary>วิธีคิด · SM-BOM '+esc(clock(planSource))+'</summary><p>การ์ดอยู่วันส่งลูกค้า ตารางเป็นประมาณการวันผลิต คิดเฉพาะการ์ดที่วางแล้วทุกสัปดาห์ เรียงวันส่งใกล้ก่อน วันเดียวกันให้สิทธิ์ตามลำดับการ์ด ใช้จำนวนคงเหลือ × นาทีต่อชิ้น ย้อนจาก QC ถึงขั้นที่ยังไม่จบ ทำครบล็อตก่อนย้ายขั้น งานเริ่มแล้วใช้ยอดค้างเต็มจนสแกนจบ • เปิด OT จะวางงานชิดเวลาจบกะ แม้กำลังปกติยังว่าง</p><p>ใช้เวลาทุกช่องที่มีค่าใน BOM ตามลำดับเครื่อง เวลาทีมแบ่งตามกำลังว่าง เชื่อม 2 ช่วยส่วนเกินเชื่อม 1 ไม่ดึงทีม 3 • คิด จ.–ส. หักพักเที่ยงและ 15:00–15:15 รองรับงานข้ามสัปดาห์ • ยังไม่รวมวันหยุดพิเศษ รอวัตถุดิบ แพ็ก ขนส่ง และขั้นที่ไม่มีเวลา</p><p>100% = 7 ชม. 45 นาที ต่อคนหรือเครื่องต่อวัน • รวม OT 10 ชม. 45 นาที (138.71%) • สัปดาห์คิดจากเวลารวม 6 วัน รวมวันที่ยังว่าง ตั้งจำนวนเครื่องและทีมที่หน้ากำลังผลิต มีผลระหว่างเข้าใช้ครั้งนี้</p>'+(missing.length?'<p>ไม่มีเวลาใน BOM ทั้งชุด จึงไม่แสดง '+missing.join(', ')+'</p>':'')+'<p>ใช้สำเนา BOM บน Supabase • แผนอยู่ในเบราว์เซอร์นี้เท่านั้น</p></details>';
     }
-    body+='<div class="pc-end"><small>ต้นทาง '+esc(clock(snapshot.source?.completed_at))+' · อ่านล่าสุด '+esc(clock(snapshotReadAt))+'</small><button type="button" data-pc-refresh>อัปเดต</button><button type="button" data-nav="capacity">ตั้งค่ากำลัง ↗</button></div>';
+    body+='<div class="pc-end"><small>ต้นทาง '+esc(clock(snapshot.source?.completed_at))+' · อ่านล่าสุด '+esc(clock(snapshotReadAt))+'</small><button type="button" data-pc-refresh aria-label="อัปเดต" title="อัปเดต" data-ui-tool="refresh">'+glyph("refresh")+'</button><button type="button" data-nav="capacity" aria-label="ตั้งค่ากำลังผลิต" title="ตั้งค่ากำลังผลิต" data-ui-tool="gear">'+glyph("gear")+'</button></div>';
    }
    el.innerHTML=controls+body+(weekly?'<details><summary>เป้าส่งเข้า QC · ก่อนส่ง 2 วันทำงาน (แยกจากกำลังผลิต)</summary>'+weeklyTargets(b,dates)+'</details>':'');
    if(weekly){

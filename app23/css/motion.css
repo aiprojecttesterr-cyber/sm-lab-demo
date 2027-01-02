@@ -5,3 +5,17 @@
 .pl-card.sm-job-signal,.fh .job.sm-job-signal{border:2px solid var(--sm-signal);border-radius:8px}
 .pl-card.is-picked.sm-job-signal{outline-offset:2px}
 @media print{.pl-card.sm-job-signal,.fh .job.sm-job-signal{border-color:#aaa}}
+@media screen{
+ #content button[data-ui-tool]{min-width:44px;min-height:44px}
+ #content .smcp .cp-header #cpRefresh{width:46px;padding:0;margin-inline-start:auto}
+ button[data-ui-tool] .uiIcon{vertical-align:middle}
+ button:is([data-ui-tool=gear],[data-ui-tool=printer],[data-ui-tool=scan],[data-ui-tool=camera],[data-ui-tool=orders]) .uiIcon{margin-inline-end:5px}
+ button[data-ui-tool]:focus-visible{outline:3px solid #1766bf;outline-offset:2px}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ button[data-ui-tool] .uiIcon{transition:transform .12s ease-out}
+ button[data-ui-tool]:enabled:active .uiIcon{transform:scale(.86)}
+ #cpRefresh:disabled .uiIcon{animation:smToolSpin .9s linear infinite}
+ #navBody .group summary .uiIcon:last-child{transition:transform .14s ease-out}
+ @keyframes smToolSpin{to{transform:rotate(360deg)}}
+}
