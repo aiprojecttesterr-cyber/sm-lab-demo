@@ -192,3 +192,14 @@ button.pmix-one:disabled{opacity:.65;cursor:wait}
  .job-thumb:has(>img[data-job-image][hidden]):not(:has(button))::before{content:'กำลังโหลดรูป';font-size:13px;color:#48627a}
  .job-thumb .thumbRetry{font-size:14px;color:#185493;padding:8px;min-height:44px;max-width:100%;background:#eef6ff;border:0;border-radius:6px}
 }
+
+/* Keep feedback inside the tapped control. */
+@media screen{
+ #content .fhSteps button[aria-busy=true]{position:relative;overflow:hidden;cursor:progress;color:#134984;background:#e4f0ff;border-color:#639ada}
+ #content .fhSteps button[aria-busy=true]::after{content:"";position:absolute;bottom:0;left:0;width:100%;height:3px;background:#246ac0}
+ #content .fhSteps button:enabled:active{box-shadow:inset 0 0 0 2px #235b91}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ #content .fhSteps button[aria-busy=true]::after{width:42%;animation:handoffWait 900ms ease-in-out infinite alternate}
+ @keyframes handoffWait{from{transform:translateX(0)}to{transform:translateX(138%)}}
+}

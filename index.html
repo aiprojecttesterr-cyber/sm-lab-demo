@@ -1409,6 +1409,17 @@ button.pmix-one:disabled{opacity:.65;cursor:wait}
  .job-thumb .thumbRetry{font-size:14px;color:#185493;padding:8px;min-height:44px;max-width:100%;background:#eef6ff;border:0;border-radius:6px}
 }
 
+/* Keep feedback inside the tapped control. */
+@media screen{
+ #content .fhSteps button[aria-busy=true]{position:relative;overflow:hidden;cursor:progress;color:#134984;background:#e4f0ff;border-color:#639ada}
+ #content .fhSteps button[aria-busy=true]::after{content:"";position:absolute;bottom:0;left:0;width:100%;height:3px;background:#246ac0}
+ #content .fhSteps button:enabled:active{box-shadow:inset 0 0 0 2px #235b91}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ #content .fhSteps button[aria-busy=true]::after{width:42%;animation:handoffWait 900ms ease-in-out infinite alternate}
+ @keyframes handoffWait{from{transform:translateX(0)}to{transform:translateX(138%)}}
+}
+
 @media print{.deliveryInfo,.duePick{display:none!important}}
 .deliveryInfo,.duePick,.duePick form{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;min-width:0}
 .deliveryInfo{padding:9px 12px;margin:6px 0 10px;background:#edf5fc;color:#385576;border-left:3px solid #4885bf;border-radius:5px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
@@ -4639,19 +4650,27 @@ async function handoff(b){
  if(!['ack','start'].includes(k))return;
  const id=epoch,rev=log(j)[0]?.seq||0;
  if(b.isConnected===false)return;
+ const caption=b.textContent;
  savingEvent=true;b.disabled=true;
+ b.textContent='บันทึก…';
+ b.setAttribute?.('aria-busy','true');
  try{
   const result=await rpc('sm_lab_floor',{p_data:{token:crypto.randomUUID(),job:j,area:stepArea(a),action:k,qty:0,note:'',revision:rev}});
   if(id!==epoch)return;
   if(!result?.seq||result.job!==j)throw Error('BAD_RESPONSE');
   const ok=await sync();if(id!==epoch)return;
-  repaint();showToast(ok?labels[k]+' · '+j:'บันทึกแล้ว กรุณาซิงก์อีกครั้ง',!ok);
+  repaint();showToast(ok?'✓ '+labels[k]+'แล้ว · '+j:'บันทึกแล้ว กรุณาซิงก์อีกครั้ง',!ok);
  }catch(err){
   if(id!==epoch)return;
   const recovered=await sync();if(id!==epoch)return;
-  if(recovered&&phase(r,a)===k){repaint();showToast(labels[k]+' · '+j);return}
+  if(recovered&&phase(r,a)===k){repaint();showToast('✓ '+labels[k]+'แล้ว · '+j);return}
   repaint();showToast(err.message==='STALE_JOB'?'มีข้อมูลใหม่ ตรวจสถานะอีกครั้ง':uiError(err),true);
- }finally{if(id===epoch){savingEvent=false;b.disabled=false}}
+ }finally{
+  if(id===epoch){
+   savingEvent=false;b.disabled=false;b.textContent=caption;
+   b.removeAttribute?.('aria-busy');
+  }
+ }
 }
 
 function matches(i,m){

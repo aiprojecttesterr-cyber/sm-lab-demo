@@ -113,19 +113,27 @@ async function handoff(b){
  if(!['ack','start'].includes(k))return;
  const id=epoch,rev=log(j)[0]?.seq||0;
  if(b.isConnected===false)return;
+ const caption=b.textContent;
  savingEvent=true;b.disabled=true;
+ b.textContent='บันทึก…';
+ b.setAttribute?.('aria-busy','true');
  try{
   const result=await rpc('sm_lab_floor',{p_data:{token:crypto.randomUUID(),job:j,area:stepArea(a),action:k,qty:0,note:'',revision:rev}});
   if(id!==epoch)return;
   if(!result?.seq||result.job!==j)throw Error('BAD_RESPONSE');
   const ok=await sync();if(id!==epoch)return;
-  repaint();showToast(ok?labels[k]+' · '+j:'บันทึกแล้ว กรุณาซิงก์อีกครั้ง',!ok);
+  repaint();showToast(ok?'✓ '+labels[k]+'แล้ว · '+j:'บันทึกแล้ว กรุณาซิงก์อีกครั้ง',!ok);
  }catch(err){
   if(id!==epoch)return;
   const recovered=await sync();if(id!==epoch)return;
-  if(recovered&&phase(r,a)===k){repaint();showToast(labels[k]+' · '+j);return}
+  if(recovered&&phase(r,a)===k){repaint();showToast('✓ '+labels[k]+'แล้ว · '+j);return}
   repaint();showToast(err.message==='STALE_JOB'?'มีข้อมูลใหม่ ตรวจสถานะอีกครั้ง':uiError(err),true);
- }finally{if(id===epoch){savingEvent=false;b.disabled=false}}
+ }finally{
+  if(id===epoch){
+   savingEvent=false;b.disabled=false;b.textContent=caption;
+   b.removeAttribute?.('aria-busy');
+  }
+ }
 }
 
 function matches(i,m){
